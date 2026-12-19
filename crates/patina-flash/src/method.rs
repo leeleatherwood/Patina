@@ -173,11 +173,12 @@ impl Progress {
 
 /// Let `time` pass listening on `ch`, dropping what arrives: a wait between polls, or for a
 /// controller to restart. Waiting on the channel rather than sleeping keeps a simulated
-/// controller (whose time passes only while it is listened to) in step.
+/// controller (whose time passes only while it is listened to) in step; `time` is on the
+/// channel's clock.
 pub fn listen(ch: &mut dyn CanChannel, time: Duration) {
-    let end = std::time::Instant::now() + time;
+    let end = ch.now() + time;
     loop {
-        let left = end.saturating_duration_since(std::time::Instant::now());
+        let left = end.saturating_duration_since(ch.now());
         if left.is_zero() || ch.recv(left).is_err() {
             return;
         }

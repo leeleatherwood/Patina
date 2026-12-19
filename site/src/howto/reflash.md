@@ -183,18 +183,19 @@ after its flow control. Use an interface that answers within a few milliseconds.
 Against the virtual car in real time, a full backup and write takes about half an hour, as
 it would on a vehicle: the image crosses the bus a few dozen bytes at a time. For
 development, the `reflash` example runs the same flash engine in lockstep with the emulated
-controller, which passes time only while Patina waits. It reads the backup, writes the
-8-gear patched image, and reads it back:
+controller, which passes time only while Patina waits. Every wait counts the controller's
+time, not the computer's, so two runs are the same exchange to the cycle, however fast the
+computer is. It reads the backup, writes the 8-gear patched image, and reads it back:
 
 ```sh
 cargo run --release -p patina-virtual --example reflash -- 9GC4B.bin --backup backup.bin
 ```
 
 ```text
-flashed 1015296 bytes; backup ea261894…; read back 8d4e02b3… (171 bytes differ from the image, all in the loader's own spans)
+flashed 1015296 bytes; backup ea261894…; read back a15bfad0… (171 bytes differ from the image, all in the loader's own spans)
 ```
 
-That run took about seven and a half minutes on a desktop PC.
+That run took about four minutes on a desktop PC.
 
 ## Related
 

@@ -195,10 +195,10 @@ impl Obd {
             }
         };
         isotp::send(&mut **ch, a.functional_id(), &[SVC_CURRENT_DATA, 0x00])?;
-        let deadline = std::time::Instant::now() + self.timeout;
+        let deadline = ch.now() + self.timeout;
         let mut found = std::collections::BTreeSet::new();
         loop {
-            let now = std::time::Instant::now();
+            let now = ch.now();
             if now >= deadline {
                 break;
             }
@@ -286,10 +286,10 @@ impl Obd {
             Link::J1850(_) => return self.request_j1850(service, data),
         };
         isotp::send(&mut **ch, self.req_id, &payload)?;
-        let deadline = std::time::Instant::now() + self.timeout;
+        let deadline = ch.now() + self.timeout;
         let echo = &data[..echo_len(service).min(data.len())];
         loop {
-            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            let left = deadline.saturating_duration_since(ch.now());
             if left.is_zero() {
                 return Err(Error::Timeout);
             }

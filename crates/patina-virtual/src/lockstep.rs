@@ -1,7 +1,9 @@
 //! The controller alone on its diagnostic wire, in lockstep with the tester: emulated time
 //! passes only while the tester waits for an answer, and a timeout is emulated time. What a
 //! long, exact exchange needs (reading or reprogramming a whole image): it is deterministic,
-//! never late because the computer was busy, and as fast as the emulator runs. The board has
+//! never late because the computer was busy, and as fast as the emulator runs. The channel's
+//! clock ([`CanChannel::now`]) is the board's, so a wait made of several receives covers the
+//! same emulated time however fast the computer is. The board has
 //! its key on and its engine stopped, as a controller is reprogrammed; no other controller is
 //! on its bus. A watchdog reset (a loader starting new software) restarts it from reset with
 //! its RAM and flash as they are, as the chip does.
@@ -29,16 +31,16 @@ type Sent = Vec<(u64, u16, Vec<u8>)>;
 
 enum Req {
     Frame(u16, Vec<u8>),
-    /// Run this much emulated time, or (true) until the controller sends on its diagnostic
-    /// wire.
-    Run(f64, bool),
+    /// Run this many cycles, or (true) until the controller sends on its diagnostic wire.
+    Run(u64, bool),
     Inspect(Inspect),
     With(With),
     TakeWatched,
 }
 
 enum Rep {
-    /// Frames with the emulated cycle they were sent at (since the board was first started).
+    /// Frames with the emulated cycle they were sent at, and the board's clock after the run
+    /// (cycles since it was first started).
     Frames(Sent, u64),
     Text(String),
     Value(Box<dyn Any + Send>),
@@ -53,6 +55,20 @@ pub struct Lockstep {
     tx: Sender<Req>,
     rx: Receiver<Rep>,
     inbox: std::collections::VecDeque<(u64, u16, Vec<u8>)>,
+    /// The host's time when the board started: its cycle 0 on the channel's clock.
+    epoch: Instant,
+    /// The board's clock, cycles since it was first started.
+    clock: u64,
+}
+
+/// `n` cycles as a duration.
+fn duration(n: u64) -> Duration {
+    Duration::from_nanos((u128::from(n) * 1_000_000_000 / u128::from(CPU_HZ)) as u64)
+}
+
+/// A duration in whole cycles, rounded up: a wait shorter than a cycle still runs one.
+fn cycles_in(d: Duration) -> u64 {
+    (d.as_nanos() * u128::from(CPU_HZ)).div_ceil(1_000_000_000) as u64
 }
 
 struct Board {
@@ -81,8 +97,8 @@ impl Board {
         (w, r)
     }
 
-    fn run(&mut self, ms: f64, until_frame: bool) -> std::result::Result<Sent, String> {
-        let end = self.clock() + cycles(ms);
+    fn run(&mut self, n: u64, until_frame: bool) -> std::result::Result<Sent, String> {
+        let end = self.clock() + n;
         let step = cycles(0.02);
         let mut out = Vec::new();
         while self.clock() < end && (!until_frame || out.is_empty()) {
@@ -151,13 +167,10 @@ impl Lockstep {
                             b.sim.chip.borrow_mut().receive(b.k, ChipFrame { cycle: now, id, data });
                             continue;
                         }
-                        Req::Run(ms, until) => {
-                            let from = b.clock();
-                            match b.run(ms, until) {
-                                Ok(f) => Rep::Frames(f, b.clock() - from),
-                                Err(e) => Rep::Failed(e),
-                            }
-                        }
+                        Req::Run(n, until) => match b.run(n, until) {
+                            Ok(f) => Rep::Frames(f, b.clock()),
+                            Err(e) => Rep::Failed(e),
+                        },
                         Req::Inspect(f) => Rep::Text(format!("{} (resets {})", f(&mut b.sim), b.resets)),
                         Req::With(f) => Rep::Value(f(&mut b.sim)),
                         Req::TakeWatched => {
@@ -184,6 +197,8 @@ impl Lockstep {
             tx,
             rx,
             inbox: Default::default(),
+            epoch: Instant::now(),
+            clock: 0,
         })
     }
 
@@ -196,9 +211,8 @@ impl Lockstep {
     /// diagnostic wire; what it sends is kept for [`Lockstep::take_frames`] / `recv`. The
     /// emulated time that passed, ms.
     pub fn run_for(&mut self, ms: f64, until_frame: bool) -> Result<f64> {
-        let (frames, ran) = self.run(ms, until_frame)?;
-        self.inbox.extend(frames);
-        Ok(ran)
+        let ran = self.run(cycles(ms), until_frame)?;
+        Ok(ran as f64 * 1000.0 / CPU_HZ as f64)
     }
 
     /// The frames sent and not yet received, taken out: (emulated ms since the board was
@@ -207,10 +221,16 @@ impl Lockstep {
         self.inbox.drain(..).map(|(c, id, d)| (c as f64 * 1000.0 / CPU_HZ as f64, id, d)).collect()
     }
 
-    fn run(&mut self, ms: f64, until_frame: bool) -> Result<(Sent, f64)> {
-        self.tx.send(Req::Run(ms, until_frame)).map_err(|_| TransportError::Closed)?;
+    /// Run `n` cycles (or until a frame), keeping what is sent; the cycles that ran.
+    fn run(&mut self, n: u64, until_frame: bool) -> Result<u64> {
+        self.tx.send(Req::Run(n, until_frame)).map_err(|_| TransportError::Closed)?;
         match self.rx.recv().map_err(|_| TransportError::Closed)? {
-            Rep::Frames(f, ran) => Ok((f, ran as f64 * 1000.0 / CPU_HZ as f64)),
+            Rep::Frames(f, clock) => {
+                self.inbox.extend(f);
+                let ran = clock - self.clock;
+                self.clock = clock;
+                Ok(ran)
+            }
             Rep::Failed(e) => Err(TransportError::Protocol(e)),
             _ => Err(TransportError::Protocol("out of step".into())),
         }
@@ -268,19 +288,22 @@ impl CanChannel for Lockstep {
 
     /// The next frame the controller sends, waiting up to `timeout` of emulated time.
     fn recv(&mut self, timeout: Duration) -> Result<Option<Received>> {
-        let mut left = timeout.as_secs_f64() * 1000.0;
+        let mut left = cycles_in(timeout);
         loop {
-            if let Some((_, id, data)) = self.inbox.pop_front() {
-                return Ok(Some(Received { frame: CanFrame::new(u32::from(id), &data), at: Instant::now(), device_timestamp_ms: None }));
+            if let Some((c, id, data)) = self.inbox.pop_front() {
+                return Ok(Some(Received { frame: CanFrame::new(u32::from(id), &data), at: self.epoch + duration(c), device_timestamp_ms: None }));
             }
-            if left <= 0.0 {
+            if left == 0 {
                 return Ok(None);
             }
-            let (frames, ran) = self.run(left.min(5.0), true)?;
-            // Less than a cycle left: done.
-            left = if ran > 0.0 { left - ran } else { 0.0 };
-            self.inbox.extend(frames);
+            let ran = self.run(left.min(cycles(5.0)), true)?;
+            left = if ran > 0 { left.saturating_sub(ran) } else { 0 };
         }
+    }
+
+    /// The board's clock: emulated time, which passes only while the tester waits.
+    fn now(&self) -> Instant {
+        self.epoch + duration(self.clock)
     }
 
     fn close(&mut self) -> Result<()> {
@@ -316,5 +339,46 @@ pub fn adapter_kind() -> patina_transport::AdapterKind {
         open_kline: None,
         open_j1850: None,
         network_of: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A reset vector into an endless `bra .`: the board runs, and says nothing.
+    fn idle_image() -> Vec<u8> {
+        let mut rom = vec![0u8; 0x80000];
+        rom[0..4].copy_from_slice(&0x0000_0100u32.to_be_bytes());
+        rom[4..8].copy_from_slice(&0xffff_bffcu32.to_be_bytes());
+        rom[0x100..0x104].copy_from_slice(&[0xaf, 0xfe, 0x00, 0x09]);
+        rom
+    }
+
+    fn quiet() -> Lockstep {
+        let lib = patina_defs::Library::load_default().unwrap();
+        let rig = Rig::load(&lib, "nissan-ecm-vk56de-armada-2011", None).unwrap();
+        Lockstep::on_rig(idle_image(), rig, "test", CanConfig::normal(500_000)).unwrap()
+    }
+
+    #[test]
+    fn the_channels_clock_is_emulated_time_and_a_wait_covers_exactly_its_timeout() {
+        let mut ch = quiet();
+        let t0 = ch.now();
+        // The computer's time does not count.
+        std::thread::sleep(Duration::from_millis(30));
+        assert_eq!(ch.now(), t0);
+        // A wait made of short receives, as the flash method listens, ends on its deadline:
+        // no later, however long each receive took on the computer.
+        let end = t0 + Duration::from_millis(100);
+        while let Some(left) = end.checked_duration_since(ch.now()).filter(|d| !d.is_zero()) {
+            assert!(ch.recv(left.min(Duration::from_micros(333))).unwrap().is_none());
+        }
+        let over = ch.now() - end;
+        assert!(over < duration(cycles(0.02)), "the wait ran {over:?} past its deadline");
+        // Less than a cycle still lets one pass, so such a loop always ends.
+        let t = ch.now();
+        ch.recv(Duration::from_nanos(1)).unwrap();
+        assert!(ch.now() > t);
     }
 }

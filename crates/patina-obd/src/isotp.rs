@@ -64,7 +64,7 @@ pub fn send_with_flow(ch: &mut dyn CanChannel, id: u32, fc_id: u32, payload: &[u
     loop {
         // Flow control: FS 0 continue, 1 wait (another one follows), 2 overflow.
         let fc = loop {
-            let deadline = Instant::now() + timeout;
+            let deadline = ch.now() + timeout;
             let f = next_frame(ch, fc_id, deadline, &|_| None)?;
             match f[0] {
                 0x30 => break f,
@@ -114,7 +114,7 @@ pub fn recv(ch: &mut dyn CanChannel, resp_id: u32, fc_id: u32, timeout: Duration
 /// Otherwise that module waits for it and serves nothing else meanwhile. Its answer is not
 /// read here; its frames are dropped with the rest of the other ids'.
 pub fn recv_answering(ch: &mut dyn CanChannel, resp_id: u32, fc_id: u32, timeout: Duration, others: &dyn Fn(&CanFrame) -> Option<u32>) -> Result<Vec<u8>> {
-    let deadline = Instant::now() + timeout;
+    let deadline = ch.now() + timeout;
     let next = |ch: &mut dyn CanChannel| next_frame(ch, resp_id, deadline, others);
     // A consecutive or flow-control frame before any first frame belongs to an exchange that
     // is over (a multi-frame answer to a broadcast, finishing late): ignored, as ISO 15765-2
@@ -158,11 +158,11 @@ pub fn recv_answering(ch: &mut dyn CanChannel, resp_id: u32, fc_id: u32, timeout
     }
 }
 
-/// Read frames until one arrives on `id`, or the deadline passes; grant flow control to
+/// Read frames until one arrives on `id`, or the deadline (on the channel's clock) passes; grant flow control to
 /// another module's first frame where `others` says where it goes.
 fn next_frame(ch: &mut dyn CanChannel, id: u32, deadline: Instant, others: &dyn Fn(&CanFrame) -> Option<u32>) -> Result<[u8; 8]> {
     loop {
-        let now = Instant::now();
+        let now = ch.now();
         if now >= deadline {
             return Err(Error::Timeout);
         }

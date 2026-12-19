@@ -505,9 +505,11 @@ impl Sim {
                 return Some(Stop::StopAddress { at: self.machine.pc });
             }
             self.resume = false;
-            // Asleep, the CPU skips ahead to the next thing the chip or the board does.
+            // Asleep, the CPU skips ahead to the next thing the chip or the board does. Until
+            // then nothing above has anything to do: the CPU runs on to it (or to a stop
+            // address, or a write the flash controller may act on).
             self.machine.wake_by = next_ms.min(next_turn).min(next_in).min(end).min(self.flash_busy.map_or(u64::MAX, |b| b.1));
-            if let Err(s) = self.machine.step() {
+            if let Err(s) = self.machine.run_to(self.machine.wake_by) {
                 return Some(s);
             }
             if self.flash.borrow().requested.is_some() {

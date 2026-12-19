@@ -27,7 +27,8 @@ impl Memory {
         Memory { flat_base, flat: vec![0; len], flat_set: vec![0; len.div_ceil(64)], ram: HashMap::new(), pins: Vec::new(), unpinned: BTreeSet::new() }
     }
 
-    fn flat_index(&self, a: u32) -> Option<usize> {
+    /// Where `a` is in the flat area, if it is.
+    pub(crate) fn flat_index(&self, a: u32) -> Option<usize> {
         a.checked_sub(self.flat_base).map(|k| k as usize).filter(|&k| k < self.flat.len())
     }
 
@@ -37,6 +38,29 @@ impl Memory {
             Some(k) => (self.flat_set[k / 64] >> (k % 64) & 1 == 1).then(|| self.flat[k]),
             None => self.ram.get(&a).copied(),
         }
+    }
+
+    /// The bytes of the flat area from `a` (`size` of them, `a` aligned to it) as one value,
+    /// when every one is set; `None` otherwise (read them one by one with [`Memory::byte`]).
+    pub(crate) fn flat_value(&self, a: u32, size: u8) -> Option<u32> {
+        let k = self.flat_index(a)?;
+        let n = usize::from(size);
+        let bits = ((1u64 << n) - 1) << (k % 64);
+        let b = self.flat.get(k..k + n)?;
+        if self.flat_set[k / 64] & bits != bits {
+            return None;
+        }
+        Some(match *b {
+            [x] => u32::from(x),
+            [x, y] => u32::from(u16::from_be_bytes([x, y])),
+            [w, x, y, z] => u32::from_be_bytes([w, x, y, z]),
+            _ => return None,
+        })
+    }
+
+    /// The flat area's length.
+    pub(crate) fn flat_len(&self) -> usize {
+        self.flat.len()
     }
 
     /// Store a byte, the holds on it kept.
@@ -99,6 +123,9 @@ mod tests {
         let mut m = Memory::new(0xffff_0000, 0x1_0000);
         m.set(0x1000, 0x12);
         assert_eq!((m.byte(0x1000), m.byte(0x1001)), (Some(0x12), None));
+        m.set(0xffff_0010, 0x12);
+        m.set(0xffff_0011, 0x34);
+        assert_eq!((m.flat_value(0xffff_0010, 2), m.flat_value(0xffff_0010, 4)), (Some(0x1234), None));
         m.pin(0xffff_8000, 0x0f, 0x05);
         m.store(0x100, 0xffff_8000, 0xa0);
         assert_eq!(m.byte(0xffff_8000), Some(0xa5));
