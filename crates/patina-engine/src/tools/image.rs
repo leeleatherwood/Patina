@@ -82,6 +82,14 @@ pub(super) static TOOLS: &[Tool] = &[
         run: |e, _, a| crate::pidmap::map_obd_pids(e, a),
     },
     Tool {
+        name: "map_analog_inputs",
+        title: "Map analog inputs to PIDs",
+        tier: Tier::Analyze,
+        description: "What a controller reads on each of its analog inputs, asked of the controller itself: runs the image on its rig (key on, engine stopped), sets one A/D input at a time low and high in place of the definition's sensor there (on an input behind the board's analog multiplexer, every position at once, then each alone), and reports the OBD-II mode 01 PIDs whose answers follow it, each read across the input's range (volts against the PID's value: the sensor's curve as the controller sees it), beside what the controller's definition wires to that input. Use it to find a board's sensor wiring, or to check a definition copied from another board. Works on any rig the definitions describe (SH7058 or CPU32) that answers mode 01 over CAN or J1850. Takes a minute or more of host time for every input (give channels to sweep fewer). Reads the image file only.",
+        schema: schema_map_analog_inputs,
+        run: |e, _, a| crate::pidmap::map_analog_inputs(e, a),
+    },
+    Tool {
         name: "decode_lookup",
         title: "Decode a table lookup",
         tier: Tier::Analyze,
@@ -234,6 +242,19 @@ fn schema_map_obd_pids() -> Value {
     )
 }
 
+fn schema_map_analog_inputs() -> Value {
+    obj(
+        json!({
+            "image": image_schema(),
+            "vehicle": { "type": "string", "description": "A vehicle definition id to run the controller in (its bus carries the diagnostic wire), or \"none\" (default: the one vehicle whose definition runs this controller)." },
+            "channels": { "type": "array", "items": { "type": "integer" }, "description": "The analog inputs to sweep, by number (5 for AN5); default every one the chip has." },
+            "pids": { "type": "array", "items": { "type": "integer" }, "description": "The PIDs to ask (numbers, e.g. 73 for 49); default every supported one but the support bitmaps and status PIDs." },
+            "boot_ms": { "type": "number", "description": "Emulated ms to run before the sweep (default 2000)." },
+        }),
+        &["image"],
+    )
+}
+
 fn schema_lookup() -> Value {
     obj(
         json!({
@@ -269,6 +290,7 @@ fn schema_find_references() -> Value {
             "cpu": { "type": "string", "description": "sh2, sh2a or cpu32 (or a chip: sh7058, mc68336…); default: from the image's definition." },
             "context": { "type": "integer", "description": "Instructions shown before and after each (default 2, at most 8)." },
             "limit": { "type": "integer", "description": "At most this many references (default 100, at most 500)." },
+            "offset": { "type": "integer", "description": "Skip this many references first (default 0): the next page of a truncated answer." },
         }),
         &["image", "address"],
     )

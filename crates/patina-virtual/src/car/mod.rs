@@ -17,7 +17,7 @@ mod runner;
 mod view;
 
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::{BTreeMap, HashSet, VecDeque},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
@@ -29,7 +29,7 @@ use std::{
 
 use patina_re::board::Board;
 use patina_re::{
-    plant::engine::{Controls, Engine},
+    plant::engine::{Controls, Engine, Sensor},
     rig::Rig,
 };
 use patina_transport::Network;
@@ -275,7 +275,14 @@ pub struct UnpacedCar {
     ms: f64,
     wire: Receiver<(u16, Vec<u8>)>,
     wire_j1850: Receiver<Vec<u8>>,
+    /// Analog inputs set by hand: (channel, position) → the reading that was set there before
+    /// and the engine's sensors taken off it.
+    analog_set: BTreeMap<(usize, Option<u32>), AnalogSet>,
 }
+
+/// An analog input set by hand: the reading set there before, and the engine's sensors taken
+/// off it.
+type AnalogSet = (Option<u16>, Vec<Sensor>);
 
 impl UnpacedCar {
     /// Power the car up (key on).
@@ -285,7 +292,7 @@ impl UnpacedCar {
         let snap = Arc::new(Mutex::new(Snapshot { controls: spec.controls, ..Snapshot::default() }));
         let mut runner = Runner::new(spec, snap, wire_tx, j1850_tx, false, Arc::default());
         runner.boot();
-        UnpacedCar { runner, ms: 0.0, wire, wire_j1850 }
+        UnpacedCar { runner, ms: 0.0, wire, wire_j1850, analog_set: BTreeMap::new() }
     }
 
     pub fn set_controls(&mut self, c: Controls) {
@@ -357,6 +364,11 @@ impl UnpacedCar {
         self.runner.sim.as_ref().and_then(Board::engine)
     }
 
+    /// The controller's board (None while it is powered down).
+    pub fn board(&self) -> Option<&Board> {
+        self.runner.sim.as_ref()
+    }
+
     /// `size` bytes at `addr` as the CPU reads them, big-endian (on a CPU32 board an external
     /// chip's registers too). None: nothing there, or the board is powered down.
     pub fn peek(&self, addr: u32, size: u8) -> Option<u32> {
@@ -416,6 +428,40 @@ impl UnpacedCar {
         for a in addr..addr + n {
             if let Some(board) = self.runner.sim.as_mut() {
                 board.unpin_byte(a);
+            }
+        }
+    }
+
+    /// Set analog input `channel` (at `position` of the board's multiplexer) to a 10-bit
+    /// `reading` in place of the engine's sensor wired there; None gives it back: the
+    /// sensor, or the reading it had.
+    pub fn set_analog(&mut self, channel: usize, position: Option<u32>, reading: Option<u16>) {
+        let Some(board) = self.runner.sim.as_mut() else { return };
+        match reading {
+            Some(v) => {
+                if let std::collections::btree_map::Entry::Vacant(slot) = self.analog_set.entry((channel, position)) {
+                    let before = board.analog(channel, position);
+                    let taken = match board.engine_mut() {
+                        Some(e) => {
+                            let (take, keep) = std::mem::take(&mut e.spec.sensors)
+                                .into_iter()
+                                .partition(|x| x.frequency.is_none() && x.channel == channel && x.position == position);
+                            e.spec.sensors = keep;
+                            take
+                        }
+                        None => Vec::new(),
+                    };
+                    slot.insert((before, taken));
+                }
+                board.set_analog(channel, position, Some(v));
+            }
+            None => {
+                if let Some((before, taken)) = self.analog_set.remove(&(channel, position)) {
+                    board.set_analog(channel, position, before);
+                    if let Some(e) = board.engine_mut() {
+                        e.spec.sensors.extend(taken);
+                    }
+                }
             }
         }
     }

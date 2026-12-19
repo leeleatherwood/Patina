@@ -23,7 +23,7 @@ const ANSWER_MS: usize = 250;
 /// PIDs whose answers are bit fields or codes, not a quantity: answered, not mapped (monitor
 /// status, freeze-frame code, fuel system status, oxygen sensors present, OBD standard,
 /// auxiliary input, this drive's monitors, fuel type).
-const STATUS: [u8; 10] = [0x01, 0x02, 0x03, 0x12, 0x13, 0x1c, 0x1d, 0x1e, 0x41, 0x51];
+pub(crate) const STATUS: [u8; 10] = [0x01, 0x02, 0x03, 0x12, 0x13, 0x1c, 0x1d, 0x1e, 0x41, 0x51];
 /// Variables listed per PID at most.
 const MAX_VARS: usize = 8;
 
@@ -42,17 +42,17 @@ impl Var {
     }
 }
 
-struct Asker<'a> {
-    bench: UnpacedCar,
-    j1850: bool,
+pub(crate) struct Asker<'a> {
+    pub(crate) bench: UnpacedCar,
+    pub(crate) j1850: bool,
     /// A fresh car, booted: for when a hold has left the controller unable to answer.
-    make: Box<dyn Fn() -> Result<UnpacedCar, String> + 'a>,
-    restarts: usize,
+    pub(crate) make: Box<dyn Fn() -> Result<UnpacedCar, String> + 'a>,
+    pub(crate) restarts: usize,
 }
 
 impl Asker<'_> {
     /// The data bytes of the controller's answer to mode 01 `pid`.
-    fn ask(&mut self, pid: u8) -> Option<Vec<u8>> {
+    pub(crate) fn ask(&mut self, pid: u8) -> Option<Vec<u8>> {
         self.bench.take_can();
         self.bench.take_j1850();
         if self.j1850 {
@@ -221,7 +221,7 @@ pub fn map<'a>(make: impl Fn() -> Result<UnpacedCar, String> + 'a, pids: Option<
 }
 
 /// The PIDs the controller says it supports, from its support maps 00, 20, 40 …
-fn supported_pids(k: &mut Asker<'_>) -> Result<BTreeSet<u8>, String> {
+pub(crate) fn supported_pids(k: &mut Asker<'_>) -> Result<BTreeSet<u8>, String> {
     let mut supported: BTreeSet<u8> = BTreeSet::new();
     let mut base = 0u8;
     while let Some(map) = k.ask(base).filter(|m| m.len() >= 4) {

@@ -1,6 +1,6 @@
 <!-- Generated from the code by `PATINA_BLESS=1 cargo test -p patina-cli docs`. Do not edit: change the code and generate it again. -->
 
-67 tools, by tier.
+68 tools, by tier.
 
 ## Observe tier
 
@@ -211,6 +211,7 @@ MCP hints: `readOnlyHint: true`, `idempotentHint: true`.
 | [`check_board`](#check_board) | Check a board |
 | [`run_routine`](#run_routine) | Run a routine |
 | [`map_obd_pids`](#map_obd_pids) | Map OBD-II PIDs to RAM |
+| [`map_analog_inputs`](#map_analog_inputs) | Map analog inputs to PIDs |
 | [`decode_lookup`](#decode_lookup) | Decode a table lookup |
 | [`evaluate_lookup`](#evaluate_lookup) | Evaluate a table lookup |
 | [`find_references`](#find_references) | Find references |
@@ -369,6 +370,20 @@ Which RAM variable each OBD-II mode 01 PID of a controller image answers from, a
 | `pids` | array of integer |  | The PIDs to map (numbers, e.g. 12 for 0C); default every supported one but the support bitmaps. |
 | `vehicle` | string |  | A vehicle definition id to run the controller in (its bus carries the diagnostic wire), or "none" (default: the one vehicle whose definition runs this controller). |
 
+### `map_analog_inputs`
+
+**Map analog inputs to PIDs**
+
+What a controller reads on each of its analog inputs, asked of the controller itself: runs the image on its rig (key on, engine stopped), sets one A/D input at a time low and high in place of the definition's sensor there (on an input behind the board's analog multiplexer, every position at once, then each alone), and reports the OBD-II mode 01 PIDs whose answers follow it, each read across the input's range (volts against the PID's value: the sensor's curve as the controller sees it), beside what the controller's definition wires to that input. Use it to find a board's sensor wiring, or to check a definition copied from another board. Works on any rig the definitions describe (SH7058 or CPU32) that answers mode 01 over CAN or J1850. Takes a minute or more of host time for every input (give channels to sweep fewer). Reads the image file only.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `boot_ms` | number |  | Emulated ms to run before the sweep (default 2000). |
+| `channels` | array of integer |  | The analog inputs to sweep, by number (5 for AN5); default every one the chip has. |
+| `image` | string | yes | Path of the controller image file (a whole flash image, e.g. a .bin read from the controller). |
+| `pids` | array of integer |  | The PIDs to ask (numbers, e.g. 73 for 49); default every supported one but the support bitmaps and status PIDs. |
+| `vehicle` | string |  | A vehicle definition id to run the controller in (its bus carries the diagnostic wire), or "none" (default: the one vehicle whose definition runs this controller). |
+
 ### `decode_lookup`
 
 **Decode a table lookup**
@@ -410,6 +425,7 @@ Every instruction of a controller image that uses an address or a range: reads, 
 | `cpu` | string |  | sh2, sh2a or cpu32 (or a chip: sh7058, mc68336…); default: from the image's definition. |
 | `image` | string | yes | Path of the controller image file (a whole flash image, e.g. a .bin read from the controller). |
 | `limit` | integer |  | At most this many references (default 100, at most 500). |
+| `offset` | integer |  | Skip this many references first (default 0): the next page of a truncated answer. |
 | `size` | integer |  | Bytes from the address that count (default 1): 2 for a word variable, a table's length for any access inside it. |
 
 ### `trace_variable`

@@ -155,6 +155,8 @@ the engine stopped. Nothing was written to it.
 | The TCU refuses that read (service `23`) in every diagnostic session it enters without security access: 81, 85, 86 and C0 | [O] |
 | In Patina's emulator, on the VK56DE ECM's board, the 11LS2E boots, feeds its watchdog and sends its messages at the truck's periods and lengths | [O], simulator |
 | On that board it reads the crank (the same 36-1-1 wheel and input), but nothing fires yet: its own board is being worked out (the bring-up's log in `projects/vk56vd-re7r01b/BRING-UP.md`) | [O], simulator |
+| Its analog multiplexers share the VK56DE ECM's select pins but sit in front of other inputs: AN0, AN1, AN12, AN13 and AN23 | [O], simulator |
+| Its sensors, by sweeping each input and asking it over OBD-II: coolant and intake air behind the multiplexer (AN0, AN1), pedal on AN5 / AN21, throttle on AN19 / AN6, air/fuel on AN10 / AN22, supply and a manifold pressure sensor behind the multiplexer (AN12, AN13), air flow on AN15 with a conversion of its own. Wired so, it reads them as the engine model has them | [O], simulator |
 
 Its shaft speeds, forward gear codes and torque cut were not seen with the engine off.
 

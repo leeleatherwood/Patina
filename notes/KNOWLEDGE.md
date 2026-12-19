@@ -1756,6 +1756,41 @@ unless marked]:
 - On that board it reports P0605 (×3), P2128, P2138, P0643, P1606 stored, P0075, P0081, P0603
   pending, and U0101 without the TCU's messages: each a lead to where its board differs from
   the 9GC4B's [I].
+- Fault records [O]: 392 of 3 bytes at 0xFFFEF924 (walked at 0x46C3E); record n's code is
+  bytes 2–3 of entry n of the 12-byte table at 0x1E1E0 (record 0 P0500, as the 9GC4B's). Every
+  code mode 03 / 07 reports is a record so set, in record order. Report routines: 0xDB724 (the
+  counterpart of the 9GC4B's 0x88960: record in r4, −1 skipped, a few redirected) calling
+  0xF0CFA, which sets byte 1 bit 4. Report sites: P0075 (54) 0xF547A, P0081 (55) 0xF549E,
+  P0603 (137) 0xF3232, P0605 (94) 0xF7188, (144) 0xF6966, (154) 0xF5C46 / 0xF5C6C, P2128
+  (242) 0x1168A0 / 0x116B0A, U1001 (93) 0xF7946, U1003 (106) 0xF7A3C, P1564 (150) 0xF5AC4;
+  by tail call (`jmp`): P2138 (244) 0x116A22, P0643 (247) 0x12C2B6, P1606 (311) 0x108A86, P1610
+  (42) 0x139B7C / 0x139C16; P1612 (44) 0x139B4A / 0x139BE4, P0605 (142) 0x12E110 / 0x12E318,
+  P0461 (72) 0x11DC78. 102 of the 496 calls into 0xDB724 are tail calls.
+- Its sensor inputs differ from the 9GC4B's: on the 9GC4B's wiring, key on, pedal released, it
+  reads pedal D about 0 V, pedal E full scale, both throttle sensors 0xE3 at rest and coolant
+  −20 °C (the model at 88 °C); only the supply (12.24 V) reads right [O, simulator].
+- RAM test (one variant seen): 0xAAAAAAAA stored at 0xF2768, 0x55555555 at 0xF2770, restored
+  at 0xF27A8 [O].
+- Its board's analog multiplexers (2026-12-19) [O, simulator]: the same select as the 9GC4B's
+  (0xFFFFF74E bits 15–13, stepped through all eight), stepped by 0x33A40 every 1 ms and left at
+  0 between calls, but in front of AN0, AN1, AN12, AN13 and AN23 (the 9GC4B's: AN3, AN15). Before
+  each step it reads AN12 and AN1 at every position, AN0 at 1–7, AN13 at 0 and 2–4, AN23 at 1,
+  4 and 7 (`sim_probe` reads of the A/D results with writes of the select). Nothing reads AN3,
+  AN7, AN8, AN18 or AN24–31. So the 9GC4B's AN0 and AN13 loop-backs are not this board's.
+- Its sensor inputs, by `map_analog_inputs` on that board, key on (PIDs answering) [O,
+  simulator]: coolant (05) AN0 at position 4 and intake air (0F) AN1 at position 5, both 89 °C
+  at 1 V, 56 at 2, 32 at 3 (the 9GC4B's conversion); rear O2 bank 1 / 2 (15 / 19) AN0 at
+  positions 5 / 6, the input's volts; pedal D / E (49 / 4A) AN5 / AN21, 0 % to 0.98 / 0.49 V,
+  25 / 49.6 % a volt; throttle A (11) AN19 rising, 0 % to 0.6 V, and B (47, with 45) AN6
+  falling, 0 % from 4.45 V; air/fuel bank 1 / 2 (24 / 28) AN10 / AN22, lambda 0.885 / 0.854 at
+  1 V with the 9GC4B's reference presets; supply (42) AN12 at position 2, 8.16 V a volt in a
+  byte of 0.08 V (wrapping at 20.4 V); manifold pressure (0B) AN13 at position 2, 22.35 kPa a
+  volt from 1.8 (the VK56DE's ECM has none); air flow (10) AN15: 5.31 g/s at 1 V, 15.3 at 1.5,
+  116.07 at 3, 279.77 at 4 (the 9GC4B: 11.2 g/s at 1.5 V). Read but followed by no PID: AN2,
+  AN4, AN9, AN11, AN14, AN16, AN17, AN20, AN23 and the other positions. Wired so
+  (nissan-ecm-vk56vd-qx56-2011), it reads coolant, intake, manifold, throttle, pedal, supply and
+  baro as the engine model has them; P2128 / P2138 no longer set, P2103 (record 256, throttle
+  motor relay) does: its read-back is not on AN13 here.
 
 The TCM (RE7R01B; Jatco JR711E [W]):
 - Hardware Hitachi `ETC94-110N` [W: a parts seller, maktrans.net].

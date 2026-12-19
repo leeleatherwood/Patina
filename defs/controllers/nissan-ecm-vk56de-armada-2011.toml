@@ -184,6 +184,7 @@ power_hold = [0xffff_f75e, 0x40]
 register = 0xffff_f74e
 shift = 13
 mask = 7
+channels = [3, 15]
 
 # AN0 reads port 0xFFFFF74E bit 4 back: the firmware toggles it every check (0x9F930) and
 # raises P0605 when AN0 does not follow (0x9F82C) [O]. Levels assumed [I].

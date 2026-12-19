@@ -191,7 +191,7 @@ Every key is optional; an empty board is the chip alone. No key in this table ta
 |---|---|---|
 | `pins` | array of [integer, integer, integer] | Port pins driven from outside: [port data register, pin mask, levels]. |
 | `analog` | array of [integer, integer] | A/D inputs held at a reading: [channel, 10-bit reading 0–1023]. |
-| `mux` | table | An analog multiplexer in front of some A/D channels, switched by port pins. See [`mux`](#mux). |
+| `mux` | table | Analog multiplexers in front of some A/D channels, switched by the same port pins. See [`mux`](#mux). |
 | `muxed` | array of [integer, integer, integer] | Readings behind the multiplexer: [channel, position, 10-bit reading]. A channel with no reading at the position selected reads its `analog` value. |
 | `looped` | array of tables | A/D inputs that read one of the controller's own port outputs back. See [`looped`](#looped). |
 | `shift_registers` | array of [integer, integer, integer] | Shift-register chips on a clock-synchronous serial channel: [serial channel, select port data register, select mask], selected while low. While selected, one clocks out what it was sent the previous time. |
@@ -212,13 +212,17 @@ definition.
 #### `mux`
 
 The multiplexer's position is `(register >> shift) & mask`, the port data register as the
-controller last wrote it.
+controller last wrote it. A board may have several, one in front of each channel listed, all
+switched by the same pins. To find the channels, probe the reads of the A/D result registers
+(`sim_probe` `reads`) with the writes of the select register: a channel behind one is read in
+the routine that steps the position, at each step.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `register` | integer | yes | The port data register whose bits select the position. |
 | `shift` | integer | yes | How far right to shift the register. |
 | `mask` | integer | yes | The bits left after the shift. |
+| `channels` | array of integer | yes | The A/D channels behind a multiplexer. The others read their own value whatever the pins select. |
 
 #### `looped`
 

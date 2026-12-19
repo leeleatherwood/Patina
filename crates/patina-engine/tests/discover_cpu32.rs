@@ -168,4 +168,14 @@ fn the_code_tools_read_the_p59() {
     let r = tool(&e, &mut c, "find_references", json!({ "image": path, "address": "0x16d6", "limit": 500 }));
     let calls = r["references"].as_array().unwrap().iter().filter(|x| x["access"] == "call");
     assert!(calls.clone().any(|x| x["known"].as_array().unwrap().iter().any(|a| a.as_str().unwrap_or_default().contains("0x8442"))), "{r}");
+
+    // Pages: a reference past the limit is reached with offset, each page saying where the
+    // next starts.
+    let both = tool(&e, &mut c, "find_references", json!({ "image": path, "address": "0x16d6", "limit": 2 }));
+    let first = tool(&e, &mut c, "find_references", json!({ "image": path, "address": "0x16d6", "limit": 1 }));
+    let second = tool(&e, &mut c, "find_references", json!({ "image": path, "address": "0x16d6", "limit": 1, "offset": 1 }));
+    assert_eq!(both["references"][0], first["references"][0]);
+    assert_eq!(both["references"][1], second["references"][0]);
+    assert!(first["truncated"].as_str().unwrap().contains("offset 1"), "{first}");
+    assert_eq!(second["offset"], 1);
 }

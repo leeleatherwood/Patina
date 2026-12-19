@@ -13,12 +13,16 @@ fn repo() -> PathBuf {
 }
 
 fn map(args: Value) -> Value {
+    call("map_obd_pids", args)
+}
+
+fn call(tool: &str, args: Value) -> Value {
     let lib = Library::load(repo().join("defs")).unwrap();
     let e = Engine::new(lib, patina_vendor::behaviors(&[&patina_nissan::Nissan]), None).unwrap();
     let mut c = Connection::default();
     let init = json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "test", "version": "0" } } });
     mcp::handle(&e, &mut c, &init).unwrap();
-    let msg = json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "map_obd_pids", "arguments": args } });
+    let msg = json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": tool, "arguments": args } });
     let r = mcp::handle(&e, &mut c, &msg).unwrap();
     let res = &r["result"];
     assert!(!res["isError"].as_bool().unwrap(), "{}", res["content"][0]["text"]);
@@ -85,4 +89,33 @@ fn status_pids_are_answered_not_mapped() {
     let m = map(json!({ "image": path, "pids": [0x01] }));
     let e = &m["pids"][0];
     assert!(e["answer"].is_string() && e["variables"].is_null() && e["note"].as_str().unwrap().contains("status"), "{e}");
+}
+
+/// `map_analog_inputs` finds the 9GC4B's sensor wiring as its definition has it from the sweep
+/// done by hand (KNOWLEDGE §2a): pedal D on AN5, throttle A on AN6, the battery on AN14, coolant
+/// at position 0 of the multiplexer in front of AN3; AN0 is wired back from a port.
+#[test]
+fn analog_inputs_are_found_by_what_follows_them() {
+    let Some(path) = patina_re::rig::find_image(&patina_defs::Library::load_default().unwrap(), "9GC4B") else {
+        eprintln!("no image of software 9GC4B in a project's images/: skipped");
+        return;
+    };
+    let m = call("map_analog_inputs", json!({ "image": path, "channels": [0, 3, 5, 6, 9, 14], "pids": [0x05, 0x0f, 0x11, 0x42, 0x49] }));
+    let inputs = m["inputs"].as_array().unwrap();
+    let follows = |input: &str| -> Vec<String> {
+        inputs.iter().filter(|i| i["input"] == input).flat_map(|i| i["pids"].as_array().unwrap().iter().map(|p| p["pid"].as_str().unwrap().to_string())).collect()
+    };
+    assert_eq!(follows("AN5"), ["49"], "{m}");
+    assert!(follows("AN6").contains(&"11".to_string()), "{m}");
+    assert_eq!(follows("AN14"), ["42"], "{m}");
+    assert_eq!(follows("AN3 at position 0"), ["05"], "{m}");
+    assert_eq!(follows("AN3 at position 1"), ["0F"], "{m}");
+    assert!(m["quiet"].as_array().unwrap().iter().any(|q| q["input"] == "AN9"), "{m}");
+    assert_eq!(m["looped"], json!(["AN0"]));
+    let an5 = inputs.iter().find(|i| i["input"] == "AN5").unwrap();
+    assert_eq!(an5["wired"], json!(["pedal"]));
+    // Pedal D as the 9GC4B reads it: 0 % at 1 V (released), rising with the voltage.
+    let points = an5["pids"][0]["points"].as_array().unwrap();
+    let at = |v: f64| points.iter().find(|p| p[0].as_f64() == Some(v)).unwrap()[1].as_f64().unwrap();
+    assert!(at(1.0) < 2.0 && at(4.0) > at(2.0), "{an5}");
 }

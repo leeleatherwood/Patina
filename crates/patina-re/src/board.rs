@@ -127,6 +127,78 @@ impl Board {
     }
 
     /// The byte at `addr` as the code reads it (devices aside); `None` where unset.
+    /// How many analog inputs the chip has.
+    pub fn analog_inputs(&self) -> usize {
+        match self {
+            Board::Sh(s) => s.chip.borrow().analog.len(),
+            Board::Cpu32(r) => r.chip.borrow().analog.len(),
+        }
+    }
+
+    /// The positions of the board's analog multiplexer in front of input `channel` (0: none
+    /// there).
+    pub fn mux_positions(&self, channel: usize) -> u32 {
+        match self {
+            Board::Sh(s) => s.chip.borrow().mux.as_ref().filter(|m| m.channels.contains(&channel)).map_or(0, |m| m.mask + 1),
+            Board::Cpu32(_) => 0,
+        }
+    }
+
+    /// The analog inputs behind the board's multiplexer.
+    pub fn mux_channels(&self) -> Vec<usize> {
+        match self {
+            Board::Sh(s) => s.chip.borrow().mux.as_ref().map_or(Vec::new(), |m| m.channels.clone()),
+            Board::Cpu32(_) => Vec::new(),
+        }
+    }
+
+    /// Whether the board wires analog input `channel` back from a port output: it reads the
+    /// port, not what is set on it.
+    pub fn analog_looped(&self, channel: usize) -> bool {
+        match self {
+            Board::Sh(s) => s.chip.borrow().looped.iter().any(|l| l.channel == channel),
+            Board::Cpu32(_) => false,
+        }
+    }
+
+    /// The 10-bit reading set on analog input `channel` (at `position` of the board's
+    /// multiplexer: None when the position has no reading of its own and falls back to the
+    /// channel's).
+    pub fn analog(&self, channel: usize, position: Option<u32>) -> Option<u16> {
+        match (self, position) {
+            (Board::Sh(s), Some(p)) => s.chip.borrow().muxed.get(&(channel, p)).copied(),
+            (Board::Sh(s), None) => s.chip.borrow().analog.get(channel).copied(),
+            (Board::Cpu32(r), None) => r.chip.borrow().analog.get(channel).copied(),
+            (Board::Cpu32(_), Some(_)) => None,
+        }
+    }
+
+    /// Set the 10-bit reading on analog input `channel` (at `position` of the board's
+    /// multiplexer); None at a position takes the position's own reading away. An engine
+    /// sensor wired there writes over it at its next step: take it off the engine first.
+    pub fn set_analog(&mut self, channel: usize, position: Option<u32>, reading: Option<u16>) {
+        match (self, position) {
+            (Board::Sh(s), Some(p)) => {
+                let mut c = s.chip.borrow_mut();
+                match reading {
+                    Some(v) => c.muxed.insert((channel, p), v),
+                    None => c.muxed.remove(&(channel, p)),
+                };
+            }
+            (Board::Sh(s), None) => {
+                if let (Some(a), Some(v)) = (s.chip.borrow_mut().analog.get_mut(channel), reading) {
+                    *a = v;
+                }
+            }
+            (Board::Cpu32(r), None) => {
+                if let (Some(a), Some(v)) = (r.chip.borrow_mut().analog.get_mut(channel), reading) {
+                    *a = v;
+                }
+            }
+            (Board::Cpu32(_), Some(_)) => {}
+        }
+    }
+
     pub fn peek(&self, addr: u32) -> Option<u8> {
         match self {
             Board::Sh(s) => s.machine.peek(addr, 1).map(|b| b as u8),

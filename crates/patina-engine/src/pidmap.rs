@@ -1,8 +1,10 @@
-//! `map_obd_pids`: the tool over [`patina_virtual::pidmap`], on the car the image runs in.
+//! `map_obd_pids` and `map_analog_inputs`: the tools over [`patina_virtual::pidmap`] and
+//! [`patina_virtual::inputmap`], on the car the image runs in.
 
 use patina_defs::Library;
 use patina_obd::pid::Pid as PidDef;
 use patina_transport::Network;
+use patina_virtual::inputmap;
 use patina_virtual::pidmap::{self, Pid, Variable};
 use patina_virtual::{CarSpec, UnpacedCar, vehicle};
 use serde_json::{Value, json};
@@ -42,6 +44,89 @@ pub fn map_obd_pids(e: &crate::Engine, args: &Value) -> Result<Value, String> {
         "note": NOTE,
     }))
 }
+
+pub fn map_analog_inputs(e: &crate::Engine, args: &Value) -> Result<Value, String> {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct A {
+        image: String,
+        vehicle: Option<String>,
+        channels: Option<Vec<usize>>,
+        pids: Option<Vec<u8>>,
+        boot_ms: Option<f64>,
+    }
+    let a: A = parse(args)?;
+    let bytes = image_bytes(&a.image)?;
+    let lib = &e.library;
+    let rig = patina_re::rig::for_image(lib, &bytes)?;
+    let vehicle = vehicle_for(lib, a.vehicle.as_deref(), &rig.controller);
+    let name = match &vehicle {
+        Some(v) => Some(vehicle::build(lib, &e.behaviors, v, &rig)?.name),
+        None => None,
+    };
+    // What the definition wires to each input, to set beside what the controller reads there.
+    let sensors: Vec<(usize, Option<u32>, String)> =
+        rig.engine.as_ref().map(|s| s.sensors.iter().filter(|x| x.frequency.is_none()).map(|x| (x.channel, x.position, x.quantity.clone())).collect()).unwrap_or_default();
+    let wired = |ch: usize, pos: Option<u32>| -> Vec<&str> {
+        sensors.iter().filter(|(c, p, _)| *c == ch && (pos.is_none() || *p == pos)).map(|(_, _, q)| q.as_str()).collect()
+    };
+    let label = |ch: usize, pos: Option<u32>| match pos {
+        Some(p) => format!("AN{ch} at position {p}"),
+        None => format!("AN{ch}"),
+    };
+    let controller = rig.controller.clone();
+    let boot_ms = a.boot_ms.unwrap_or(2000.0).clamp(0.0, 20_000.0);
+    let make = || start_car(e, &bytes, vehicle.as_deref(), name.clone(), boot_ms);
+    let m = inputmap::map(make, a.channels, a.pids)?;
+    let inputs: Vec<Value> = m
+        .inputs
+        .iter()
+        .map(|i| {
+            let pids: Vec<Value> = i
+                .pids
+                .iter()
+                .map(|f| {
+                    let def = patina_obd::pid::lookup(f.pid);
+                    json!({
+                        "pid": format!("{:02X}", f.pid),
+                        "name": def.map(|d| d.name),
+                        "unit": def.map(|d| d.unit),
+                        "points": f.points.iter().map(|(v, d)| json!([v, def.map_or_else(|| json!(patina_core::hex::spaced(d)), |x| json!(round((x.decode)(d), 3)))])).collect::<Vec<_>>(),
+                    })
+                })
+                .collect();
+            json!({ "input": label(i.channel, i.position), "channel": i.channel, "position": i.position, "wired": wired(i.channel, i.position), "pids": pids })
+        })
+        .collect();
+    let quiet: Vec<Value> = m.quiet.iter().map(|(c, p)| json!({ "input": label(*c, *p), "wired": wired(*c, *p) })).collect();
+    Ok(json!({
+        "controller": controller,
+        "vehicle": name,
+        "network": if m.network == Network::J1850Vpw { "J1850 VPW" } else { "CAN" },
+        "multiplexer": { "channels": m.multiplexed.iter().map(|c| format!("AN{c}")).collect::<Vec<_>>(), "positions": m.positions },
+        "asked": m.asked.iter().map(|p| format!("{p:02X}")).collect::<Vec<_>>(),
+        "unsteady": m.unsteady.iter().map(|(p, s)| json!({ "pid": format!("{p:02X}"), "wanders": s })).collect::<Vec<_>>(),
+        "inputs": inputs,
+        "quiet": quiet,
+        "looped": m.looped.iter().map(|c| format!("AN{c}")).collect::<Vec<_>>(),
+        "restarts": m.restarts,
+        "note": INPUTS_NOTE,
+    }))
+}
+
+/// How the input map was learned, for the tool's answer.
+const INPUTS_NOTE: &str = "Learned by asking the controller running on its rig (key on, engine stopped): each \
+                           analog input set at 1 V and 4 V in place of whatever the definition wires \
+                           there (on an input behind the board's multiplexer, every position at once, then each \
+                           alone), held 0.5 s, and the mode 01 PIDs whose answers differ are what the \
+                           controller reads on it; each is then read at 0.25–4.75 V: points are [volts, \
+                           value by the PID's standard formula]. wired: the quantities the controller's \
+                           definition puts on that input ([[sim.wiring.sensors]]). A reading no PID \
+                           reports (a switch, a reference, a sensor read only while the engine runs) shows \
+                           as quiet; a monitor a setting trips can move other PIDs. each input is set on a \
+                           fresh controller, so a fault one input sets does not colour the next. unsteady: \
+                           PIDs whose answers wander with nothing set, by how much (their first two bytes); \
+                           such a PID follows an input only when the input moves it four times as far.";
 
 /// How the map was learned, for the tool's answer.
 const NOTE: &str = "Learned by asking the controller running on its rig (key on, engine stopped): per \

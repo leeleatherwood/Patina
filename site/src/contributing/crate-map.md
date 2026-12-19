@@ -309,7 +309,8 @@ its evidence. This is the largest crate, and it is optimized even in dev builds.
 - `arch` — `Arch` (SH-2, SH-2A, CPU32), `detect` from the reset vector, `decode` and
   `disassemble` per CPU; `Code32`, CPU32 code found by following it from the vectors, and the
   tables it looks up (`find_tables`: `LookupRoutine`, `TableUse`).
-- `code` — literal-pool `references`, `call_sites` with the register values a call is given.
+- `code` — literal-pool `references`, `call_sites` with the register values a call is given, and
+  `tail_calls` (a `jmp @rn` to a routine, the caller's frame popped) the same way.
 - `maps` — lookup routines, their argument conventions, and every table looked up with its
   axes (`find`).
 - `checksum` — checksums that hold on an image, found from the stored values (`find`; `Found`,
@@ -369,7 +370,8 @@ Top level:
   the runners dispatch on.
 - `board` — a controller image on its emulated board, whichever chip: `Target` (what the
   bring-up report reads, with `Frame`, `Wire`, `Region`), `Board` (an SH7058 `Sim` or an
-  MC68336 `Rig32`, run by the virtual car and the simulation sessions alike) and `driven`.
+  MC68336 `Rig32`, run by the virtual car and the simulation sessions alike; its analog
+  inputs read and set, with the multiplexer's positions and the looped inputs) and `driven`.
 - `bringup` — what an image is missing from its board: `observe` (spin loops, vectors,
   unmodelled registers, watchdog gaps), `ask_codes`, `trace`, for any `Target`.
 
@@ -405,6 +407,8 @@ it would reach a real car.
   reflashing.
 - `pidmap` — `map`: each OBD-II mode 01 PID's RAM variable and scale (`PidMap`), found by
   asking the image on its rig with variables held.
+- `inputmap` — `map`: what the controller reads on each analog input (`InputMap`): each set
+  low and high, on a fresh controller, and the PIDs that follow it read across its range.
 - `channel` — a running car's connector in process: `CarCan`, `CarJ1850`.
 - `responder` — `ObdResponder`, OBD-II answers for a node that runs no firmware.
 - `SimChannel` — a `Car` as a `CanChannel`, opened as `sim:`; an image whose diagnostic link is
@@ -475,7 +479,8 @@ connection to a vehicle. Every front end, AI clients included, is its client.
   backup; `record` is a tune project's record of a write (none when nothing was changed).
 - `discover` and `discover32` — the image-analysis tools, routed by CPU (`arch_of`); SH-2-only
   tools refuse CPU32 images (`sh_only`).
-- `pidmap` — `map_obd_pids`, the tool over `patina_virtual::pidmap` on the car the image runs in.
+- `pidmap` — `map_obd_pids` and `map_analog_inputs`, the tools over `patina_virtual::pidmap`
+  and `patina_virtual::inputmap` on the car the image runs in.
 - `project` — `OpenProject`, a tune project worked on through the session (versions, variants,
   builds, flash history; the desktop app keeps one open), and the tools `list_versions`,
   `save_version`, `restore_version`, `create_variant`, `switch_variant`.

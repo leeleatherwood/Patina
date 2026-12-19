@@ -78,7 +78,15 @@ const WINDOW: u64 = 40;
 /// Follow the straight-line code that ends with the call at `at` (and its delay slot).
 pub fn call_site(image: &Image, at: u64) -> Option<CallSite> {
     let call = sh::decode(image, at)?;
-    let Effect::Call { target, via } = call.effect else { return None };
+    let (target, via) = match call.effect {
+        Effect::Call { target, via } => (target, via),
+        // `jmp @rn`: a tail call when rn holds a routine's address (the caller's frame popped,
+        // its arguments set, the callee returning to the caller's caller).
+        Effect::End { target: None, delayed: true } if image.u16(at).is_some_and(|op| op & 0xf0ff == 0x402b) => {
+            (None, Some(((image.u16(at)? >> 8) & 0xf) as Reg))
+        }
+        _ => return None,
+    };
     // Start after the last instruction that ends straight-line code.
     let mut start = at.saturating_sub(2 * WINDOW).max(image.base);
     let mut a = at;
@@ -262,6 +270,24 @@ pub fn call_sites(image: &Image) -> Vec<CallSite> {
     while a + 2 <= image.base + image.len() as u64 {
         if let Some(op) = image.u16(a)
             && (op & 0xf0ff == 0x400b || op >> 12 == 0xb)
+            && let Some(c) = call_site(image, a)
+            && c.target.is_some_and(|t| image.holds(t))
+        {
+            out.push(c);
+        }
+        a += 2;
+    }
+    out
+}
+
+/// Every tail call: a `jmp @rn` whose register the straight-line code before it sets to an
+/// address in the image. A jump to a constant address inside a routine looks the same; the
+/// instruction's text (`jmp`) tells the two apart for whoever reads it.
+pub fn tail_calls(image: &Image) -> Vec<CallSite> {
+    let mut out = Vec::new();
+    let mut a = image.base;
+    while a + 2 <= image.base + image.len() as u64 {
+        if image.u16(a).is_some_and(|op| op & 0xf0ff == 0x402b)
             && let Some(c) = call_site(image, a)
             && c.target.is_some_and(|t| image.holds(t))
         {

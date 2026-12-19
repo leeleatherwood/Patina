@@ -1048,14 +1048,18 @@ fn an_analog_multiplexer_switches_inputs_and_can_irr_flags_waiting_frames() {
     use patina_re::sh::emu::Device;
     use patina_re::sh::sh7058::chip::{AnalogMux, CanFrame, Sh7058};
     let mut c = Sh7058::new();
-    // A multiplexer on port bits 15-13 of 0xFFFFF74E in front of AN3.
-    c.mux = Some(AnalogMux { register: 0xffff_f74e, shift: 13, mask: 7 });
+    // A multiplexer on port bits 15-13 of 0xFFFFF74E in front of AN3; AN4 is plain.
+    c.mux = Some(AnalogMux { register: 0xffff_f74e, shift: 13, mask: 7, channels: vec![3] });
     c.analog[3] = 100;
     c.muxed.insert((3, 1), 700);
+    c.analog[4] = 200;
+    c.muxed.insert((4, 1), 800);
     let an3 = |c: &mut Sh7058| c.read(0xffff_f806, 2, 0) >> 6;
+    let an4 = |c: &mut Sh7058| c.read(0xffff_f808, 2, 0) >> 6;
     assert_eq!(an3(&mut c), 100); // position 0: none set there, the plain reading
     c.write(0xffff_f74e, 2, 0x2000, 0);
     assert_eq!(an3(&mut c), 700);
+    assert_eq!(an4(&mut c), 200); // not behind it: whatever it selects
     c.write(0xffff_f74e, 2, 0x4000, 0);
     assert_eq!(an3(&mut c), 100);
     // HCAN1 IRR bit 1: a received frame waits in an unmasked mailbox, until RXPR is cleared.
@@ -1458,4 +1462,18 @@ fn the_9gc4b_split_pair_checksum_is_found_where_its_sums_meet() {
     let found = checksum::find(&img);
     // [O] notes/KNOWLEDGE.md: from 0x8204, the word at 0x20000 left out, the pair at 0x9690 / 0x9688.
     assert!(found.iter().any(|f| f.kind == checksum::Kind::SplitPair && f.split == Some(0x20000) && (f.sum_at, f.xor_at) == (0x9690, 0x9688)), "{found:#?}");
+}
+
+#[test]
+fn a_tail_call_is_a_call_with_its_arguments() {
+    // 0x100: mov.l @(pool),r2 ; mov #77,r4 ; jmp @r2 ; nop ; pool: 0x00000400 (the routine).
+    let mut rom = vec![0u8; 0x800];
+    rom[0x100..0x108].copy_from_slice(&[0xd2, 0x01, 0xe4, 0x4d, 0x42, 0x2b, 0x00, 0x09]);
+    rom[0x108..0x10c].copy_from_slice(&0x400u32.to_be_bytes());
+    rom[0x400..0x404].copy_from_slice(&[0x00, 0x0b, 0x00, 0x09]); // rts ; nop
+    let img = Image::new(rom);
+    let tails = patina_re::analysis::code::tail_calls(&img);
+    let c = tails.iter().find(|c| c.at == 0x104).expect("the jmp is a tail call");
+    assert_eq!(c.target, Some(0x400));
+    assert_eq!(c.regs[&4], Value::Const { value: 77 });
 }

@@ -1038,26 +1038,7 @@ impl Runner {
             e.spec.sensors = keep;
             self.taken.extend(take);
         }
-        match chip {
-            board::Board::Sh(s) => {
-                let mut c = s.chip.borrow_mut();
-                match pos {
-                    Some(p) => {
-                        c.muxed.insert((ch, p), v);
-                    }
-                    None => {
-                        if let Some(a) = c.analog.get_mut(ch) {
-                            *a = v;
-                        }
-                    }
-                }
-            }
-            board::Board::Cpu32(r) => {
-                if let Some(a) = r.chip.borrow_mut().analog.get_mut(ch) {
-                    *a = v;
-                }
-            }
-        }
+        chip.set_analog(ch, pos, Some(v));
     }
 
     fn release_analog(&mut self, ch: usize, pos: Option<u32>) -> bool {

@@ -162,7 +162,15 @@ registers were found this way, by what the software wrote, not by disassembly.
   `map_obd_pids` finds each PID's memory variable and scale for you: it runs the image on
   its rig, asks it every PID, and watches which memory the answer comes from.
 - **Sensor curves by read-back.** Set one input at a time to known voltages and read the PID.
-  That is the sensor's curve as the controller sees it.
+  That is the sensor's curve as the controller sees it. `map_analog_inputs` does it for every
+  input: each set low and high on a fresh controller (a fault one input's extremes set would
+  colour the next), the PIDs that follow it, and each read across 0.25–4.75 V, beside what the
+  definition wires there. Run it on a board copied from a sibling before trusting the copy.
+- **Find the multiplexed inputs by watching, not guessing.** A plain input the firmware
+  samples while the multiplexer rests at one position looks, to a sweep, like an input behind
+  it at that position. `sim_probe` `reads` of the A/D result registers, with `writes` of the
+  select register, shows the routine that steps the position and the inputs it reads at each
+  step: those go in `[sim.board.mux]` `channels`.
 - **Pending codes are a to-do list.** Each one is a circuit or plausibility test the board
   fails.
 - **Map the fault reporting first, as data.** Put the fault record table in memory and the
@@ -263,7 +271,7 @@ the diagnostic ones are in the [observe tier](../reference/mcp-tools.md#observe-
 | 0 | `inspect_image`, `disassemble`, `find_references`, `find_checksums`, `find_tables`, `trace_variable` (SH-2, SH-2A and CPU32 code) |
 | 1–2 | `check_board`; a simulation session (`sim_open`, with `controller` `"bare"` for a chip with no board yet; `sim_run`; `sim_probe` `writes` and `reads`; `sim_read`); `run_routine` |
 | 3 | the session: `sim_run` with `start` set, `until` an engine speed |
-| 4 | `map_obd_pids`; the session: `sim_run` setting `analog` (a reading or volts, multiplexer positions), `frequency` or `pins`; `sim_obd` |
+| 4 | `map_obd_pids`, `map_analog_inputs`; the session: `sim_run` setting `analog` (a reading or volts, multiplexer positions), `frequency` or `pins`; `sim_obd` |
 | 5 | the session: `sim_read` `pins` and `cylinders`; `sim_probe` `pins` |
 | 6, 8 | `trace_variable`; `read_trouble_codes` on the virtual car; the session: `sim_run` setting `hold`, `sim_probe` `writes`, `stops` and `records` |
 | 7 | the session: steady states (`pedal`, `load_nm`, `hold_rpm`), `sim_read` `values` and `cylinders`; a `schedule` for a timed script, `sim_probe` `engine` and `burns` for the engine's truth beside the controller's figures; `decode_lookup`, and on CPU32 images `evaluate_lookup`, for the controller's own tables |

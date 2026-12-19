@@ -652,14 +652,17 @@ pub struct PinWave {
     pub period: u64,
 }
 
-/// An external analog multiplexer: which of its inputs reaches the A/D channels behind it is
-/// set by port pins, `(register >> shift) & mask` (the data register as last written).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// External analog multiplexers sharing their select pins: which of their inputs reaches the
+/// A/D channels behind them is set by port pins, `(register >> shift) & mask` (the data
+/// register as last written). `channels`: the A/D inputs behind one; the others read plain
+/// whatever the pins select.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AnalogMux {
     pub register: u32,
     pub shift: u32,
     pub mask: u32,
+    pub channels: Vec<usize>,
 }
 
 /// The SH7058's peripherals as far as they are modelled: interrupt priorities, compare-match
@@ -824,7 +827,7 @@ impl Sh7058 {
         if let Some(l) = self.looped.iter().find(|l| l.channel == ch) {
             return if self.io.get(l.register, 2) & l.mask != 0 { l.high } else { l.low };
         }
-        if let Some(m) = self.mux {
+        if let Some(m) = self.mux.as_ref().filter(|m| m.channels.contains(&ch)) {
             let at = (self.io.get(m.register, 2) >> m.shift) & m.mask;
             if let Some(&v) = self.muxed.get(&(ch, at)) {
                 return v;

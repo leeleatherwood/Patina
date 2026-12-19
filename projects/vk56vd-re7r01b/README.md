@@ -39,7 +39,9 @@ Done: the bus logged with the key on, the modules' calibration ids read, the ECM
 1. Log the bus idling and in each gear: shaft speeds, forward gear codes and the torque-cut
    exchange are still unseen ([Monitor a CAN bus](../../site/src/howto/monitor-can.md)).
 2. Carry on the ECM's bring-up ([`BRING-UP.md`](BRING-UP.md)): it boots and talks as the
-   truck's does, and reads the crank in its vehicle, but nothing fires yet. Then its tables,
-   messages and enhanced data against the 9GC4B's.
+   truck's does, reads the crank in its vehicle and its own sensors (found by
+   `map_analog_inputs`), but nothing fires yet: its direct injectors, the throttle relay's
+   read-back and the remaining sensors come next. Then its tables, messages and enhanced data
+   against the 9GC4B's.
 3. Find the TCU's read path from a reference (a Consult-III trace or an image of its hardware),
    not by probing the vehicle.

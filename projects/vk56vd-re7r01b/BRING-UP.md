@@ -30,6 +30,7 @@ says which), [I] inferred.
 | 4. Boot it on an emulated board | `check_board` | runs for a minute, no reset [O, emulated] |
 | 5. It behaves as the real one on the bus | `check_board` with the vehicle's capture | periods and lengths match [O] |
 | 6. It runs the engine in the virtual car | definitions, then sessions (`sim_open`, `sim_run`, `sim_obd`) | in its vehicle; reads the crank; nothing fires yet |
+| 6a. Its sensors read true | `map_analog_inputs`, `sim_probe` reads | coolant, intake, MAP, air flow, throttle, pedal, battery, air/fuel: each reads the engine model's value [O, emulated] |
 
 ## Step log
 
@@ -168,6 +169,142 @@ chip, EEPROM) or its RAM test; and nothing firing — the cam's pattern, the inj
 (direct injection), or a cut. Next: the 11LS2E's own fault records (its code table, as the
 9GC4B's at 0x122E4) so `sim_probe` `records` names what fails where, then each lead.
 
+### 8. Its fault records (2026-12-18)
+
+The bring-up guide's rule: map the fault reporting first, as data, so every later "why" starts
+at a report site. The 9GC4B's: 270 records of 3 bytes at 0xFFFF6098, codes in a 12-byte table
+at 0x122E4.
+
+- **The code table.** Patina has no search for patterns in an image, so `scripts/dtctable.py`
+  looks for runs of fixed-stride entries holding valid-looking codes. Calibrated on the 9GC4B
+  it finds its table exactly (0x122E4, 270 entries, record 0 P0500). On the 11LS2E: **392
+  entries of the same shape at 0x1E1E0**, record 0 P0500 as well [O].
+- **The records.** `find_references` on the table finds the routine at 0x46C3E walking the
+  records: count `98 << 2` = 392, base **0xFFFEF924**, 3 bytes each, the code looked up with
+  the record's offset / 3 [O]. `check_board` had already seen code scanning
+  0xFFFEFAF9–0xFFFEFDBA, inside it.
+- Into the definition as `[sim.software.faults]`; reloaded (the relay restarts the engine).
+- **Checked against the ECM itself** (`sim_probe` `records`, then `sim_obd` 03 / 07): every code
+  it reports is a record the probe shows, in record order: P0075 (54), P0081 (55), P0605 (94),
+  P0603 (137), P0605 (142, 144), P2128 (242), P2138 (244), P0643 (247), P1606 (311) [O]. Set
+  but not reported: P1610 (42), P1612 (44), P0461 (72), U1001 (93), U1003 (106), P1564 (150),
+  P0605 (154).
+- **Report sites.** A write probe on those records shows one "detected" write (byte 1 bit 4)
+  at 0xF0D22, in the routine at **0xF0CFA** (record in r4, base + 3 × r4). Most checks call it
+  through **0xDB724**, the 11LS2E's counterpart of the 9GC4B's fail routine 0x88960 (record
+  in r4; −1 skipped; a few records redirected). `find_references` on 0xDB724 gives each call
+  with its record: P0075 0xF547A, P0081 0xF549E, U1001 0xF7946, P0605 (94) 0xF7188, U1003
+  0xF7A3C, P0603 0xF3232, P0605 (144) 0xF6966, P1564 0xF5AC4, P0605 (154) 0xF5C46 / 0xF5C6C,
+  P2128 0x1168A0 / 0x116B0A [O].
+- The same write probe catches the 11LS2E's **RAM test**: 0xAAAAAAAA at 0xF2768, 0x55555555
+  at 0xF2770, the word restored at 0xF27A8, as the 9GC4B's P0605 test does. Its other variants
+  are still to find before `ram_test` can be filled in [O, one variant seen].
+
+Patina changes, each found by this step:
+
+- `find_references` stopped at 500 references with no way to see the rest; 0xDB724 has more.
+  It now takes `offset`. (The AI client kept the tool's old arguments until Patina was
+  reconnected once; after that the relay's notice of changed tools was enough.)
+- It also missed **tail calls**: `mov #77,r4 ... jmp @r2` with r2 a report routine (0xFF3C4),
+  the caller's frame popped first. They showed only as the routine's address loaded. Now a
+  `jmp @rn` whose register holds a routine's address is a call with its arguments
+  (`code::tail_calls`). 0xDB724's references went from 985 to 1101, and its calls from 431 to
+  496, **102 of them tail calls**. Only `find_references` uses it; the other analyses are as
+  they were.
+
+With both, every record set on this board has its report site [O]:
+
+| Record | Code | Reported at |
+|---|---|---|
+| 42 | P1610 | 0x139B7C, 0x139C16 (tail), with records 43–47 |
+| 44 | P1612 | 0x139B4A, 0x139BE4 |
+| 54 / 55 | P0075 / P0081 | 0xF547A / 0xF549E |
+| 72 | P0461 | 0x11DC78 |
+| 93 / 106 | U1001 / U1003 | 0xF7946 / 0xF7A3C |
+| 94, 142, 144, 154 | P0605 | 0xF7188; 0x12E110, 0x12E318; 0xF6966; 0xF5C46, 0xF5C6C |
+| 137 | P0603 | 0xF3232 |
+| 150 | P1564 | 0xF5AC4 |
+| 242 | P2128 | 0x1168A0, 0x116B0A |
+| 244 | P2138 | 0x116A22 (tail) |
+| 247 | P0643 | 0x12C2B6 (tail) |
+| 311 | P1606 | 0x108A86 (tail) |
+
+The calls with no constant record are the RAM test's, in three variants as on the 9GC4B: at
+0xF2586 (0xAAAAAAAA at 0xF2590, its complement at 0xF2598, restored at 0xF25DE), at 0xF2768
+(seen running) and at 0xF29BE (records 141 and 147); each reports a record and the record six
+above it.
+
+### 9. What its inputs read: the controller as the instrument (2026-12-18)
+
+Before reading the pedal check's code, asked the ECM what it reads (`sim_obd` `01 49 4A 11 47
+42 05`, key on, pedal released, 2 s) [O]: pedal D 0x01 (about 0 V), pedal E 0xFF (full scale),
+throttle A and B 0xE3 with the plate at rest, coolant −20 °C with the model at 88 °C, module
+supply 12.24 V. Only the supply reads right. So P2128 / P2138 / P0643 are not checks failing
+on their own: **the 11LS2E reads its sensors on other A/D inputs than the 9GC4B** (or behind
+the multiplexer at other positions), and the copied `[[sim.wiring.sensors]]` feed the wrong
+ones. The 9GC4B's map was found by sweeping each input and reading the PIDs; there is no tool
+for that sweep yet.
+
+### 10. Its sensors: `map_analog_inputs`, and a board of its own (2026-12-19)
+
+The sweep became a tool: `map_analog_inputs` runs the image on its rig, sets each A/D input
+low and high in place of whatever the definition wires there, and reports the PIDs that
+follow it, each read across 0.25–4.75 V. Proved first on the 9GC4B against its known map (a
+test: AN5 → 49, AN6 → 11, AN14 → 42, AN3 positions 0 / 1 → 05 / 0F, AN9 quiet, AN0 looped).
+
+Run on the 11LS2E it took four passes, each fixing the tool, not the answer:
+
+1. Inputs labelled with multiplexer positions they have nothing to do with, from noise. Now a
+   position is named only when, set alone, it moves the reading exactly as far as the whole
+   input does.
+2. Readings past the first input in limp-home values: an earlier input's extremes set a
+   fault (two pedal sensors disagreeing) that changed what the ECM reported for the rest of
+   the run. Now each input, each position test and each curve runs on a fresh controller.
+3. Coolant, air flow and both rear oxygen sensors never seen: their answers moved by
+   themselves, so they were left out. Now each PID's own wander is measured and an input
+   must move it four times as far.
+4. Plain inputs labelled "at position 0". The firmware leaves the multiplexer at 0 between
+   steps, so an input sampled elsewhere is read there. Settled by watching the firmware, not
+   by guessing: `sim_probe` reads of the A/D results (0xFFFFF800–0xFFFFF84F) with writes of
+   the select register (0xFFFFF74E) show the routine that steps it (0x33A40, every 1 ms)
+   reading **AN0, AN1, AN12, AN13 and AN23** at its positions [O, emulated]. The 9GC4B's
+   multiplexes AN3 and AN15. Nothing reads AN3, AN7, AN8, AN18 or AN24–31. So the definition
+   format gained `channels` on `[sim.board.mux]`, and the two copied loop-backs on AN0 and AN13
+   went: AN0, looped to a toggling port bit, had been flipping the coolant reading between
+   −20 and 123 °C.
+
+The fourth pass, on this board's own multiplexer [O, emulated]:
+
+| Input | PID | Read as |
+|---|---|---|
+| AN0 at position 4 | 05 coolant | 89 °C at 1 V, 56 at 2, 32 at 3: the 9GC4B's conversion |
+| AN0 at positions 5 / 6 | 15 / 19 rear O2, bank 1 / 2 | the input's volts |
+| AN1 at position 5 | 0F intake air | the same conversion as coolant |
+| AN5 / AN21 | 49 / 4A pedal D / E | 0 % to 0.98 V / 0.49 V; E is half D |
+| AN19 / AN6 | 11 / 47 (45) throttle A rising / B falling | 0 % at 0.6 V / from 4.45 V |
+| AN10 / AN22 | 24 / 28 air/fuel, bank 1 / 2 | lambda 0.885 / 0.854 at 1 V |
+| AN12 at position 2 | 42 supply | 8.16 V a volt, wrapping at 20.4 V |
+| AN13 at position 2 | 0B manifold pressure | 22.35 kPa a volt from 1.8 |
+| AN15 | 10 air flow | 5.31 g/s at 1 V, 116 at 3: not the 9GC4B's conversion |
+
+Quiet (read, no PID follows): AN2, AN4, AN9, AN11, AN14, AN16, AN17, AN20, AN23 and the other
+multiplexer positions; among them must be fuel temperature, steering pressure, battery current,
+EVAP pressure (PID 32 moved only erratically) and the direct-injection fuel rail pressure.
+
+Wired into the definition (`[[sim.wiring.sensors]]`, each [O] with the volts it was read at),
+then read back in a session on it, key on, 3 s (`sim_obd` `01 05 0F 0B 10 11 47`, `01 49 4A 42
+24 28 33`) [O, emulated]: coolant 88 °C (model 88), intake 30 °C (30), manifold 101 kPa
+(101.3), throttle A 6.3 % (plate 6.2 %), B 5.1 %, pedal D and E 0.4 %, supply 12.56 V, baro
+100 kPa. Before, pedal E read full scale, throttle 89 % and coolant −20 °C.
+
+Cranked (`sim_run` `start`): 220 rpm, no firing (the injector drives are still the 9GC4B's,
+and the VK56VD injects directly). The fault records moved with the wiring: P2128 / P2138
+(the pedal sensors disagreeing) no longer set; P2103 (record 256, the throttle motor relay)
+now does, as AN13, which the copied board looped back from the relay, is a multiplexer
+input here: the relay's read-back is elsewhere on this board. P0327 / P0332 (knock) set
+after cranking.
+
+
 ## Scripts, and what became of them
 
 Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
@@ -176,6 +313,8 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
 |---|---|---|
 | `onchip.py` | which on-chip addresses the code points at (the RAM map) | — |
 | `capstats.py` | each identifier's period, length and constant bytes in a candump log | the `capture` argument of `check_board`: step 5 taken again with it |
+| `dtctable.py` | where an image keeps its trouble-code table (runs of strided entries holding codes) | — (a candidate: it found both tables; a tool would put the result straight into `[sim.software.faults]`) |
+| (filters of `find_references` output, inline) | each record's report sites from the report routine's calls | — (`find_references` gives the calls; a record → code → site table is what a fault-mapping tool would return) |
 
 ## Patina changes made for this bring-up
 
@@ -192,3 +331,11 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
   refused. Three engines on different ports had opened this project at once on the first day,
   and their events interleaved in its journal (kept as `.patina/session.jsonl.interleaved`).
 - The workspace's minimum Rust is 1.89 (for the file lock), with the lints that brings applied.
+- `find_references` takes `offset`: the references past its 500-per-answer limit (step 8).
+- `find_references` counts tail calls (`jmp @rn` to a routine) as calls, with their arguments (step 8).
+- `map_analog_inputs`: the analog-input sweep (step 10), on any rig that answers mode 01.
+  Underneath, `patina_virtual::inputmap`, and analog inputs a virtual car can set and release
+  (`UnpacedCar::set_analog`, `Board::set_analog`), taking the engine's sensor off the input
+  while set.
+- `[sim.board.mux]` names the inputs behind the multiplexer (`channels`); the others read
+  their own value whatever its pins select (step 10). The 9GC4B's: AN3 and AN15.

@@ -278,7 +278,7 @@ impl Sim {
                 *a = v;
             }
         }
-        chip.mux = board.mux;
+        chip.mux = board.mux.clone();
         chip.looped = board.looped.clone();
         chip.pwm_senses = board.pwm_senses.clone();
         chip.fed = board.watchdog.map(|w| (w.register, w.mask));

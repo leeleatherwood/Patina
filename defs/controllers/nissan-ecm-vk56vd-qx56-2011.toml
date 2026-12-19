@@ -54,7 +54,7 @@ note = "the 9GC4B's, assumed; on its board without the TCU's messages the 11LS2E
 cpu = "sh7058"
 engine = "vk56vd"
 diagnostic_can = 1
-note = "Board and wiring copied from the 9GC4B's (2011 Armada) [I]; being brought up (projects/vk56vd-re7r01b/BRING-UP.md)."
+note = "Board and wiring copied from the 9GC4B's (2011 Armada) [I], but for its own analog multiplexers and sensors [O]; being brought up (projects/vk56vd-re7r01b/BRING-UP.md)."
 
 [sim.board]
 # Port H bit 0 high lets the electronic throttle start (0x3AE88 → 0xFFFF47D1 bit 3) [O].
@@ -98,33 +98,23 @@ key = [0xffff_f75e, 0x10]
 # again [O].
 power_hold = [0xffff_f75e, 0x40]
 
-# An analog multiplexer in front of AN3 and AN15, its position on port bits 15–13 of
-# 0xFFFFF74E: the firmware steps it through all eight, sampling both at each (0x2A79C) [O].
+# Analog multiplexers sharing one select, port bits 15–13 of 0xFFFFF74E, as on the 9GC4B's
+# board, but in front of other inputs [O, simulator, 2026-12-19]: the routine that steps the
+# position (0x33A40, every 1 ms) reads, before each step, AN12 and AN1 at every position, AN0
+# at 1–7, AN13 at 0 and 2–4, and AN23 at 1, 4 and 7 (sim_probe reads of the A/D results
+# 0xFFFFF800–0xFFFFF84F, and writes of 0xFFFFF74E: 1 at 0x33AE4 … 7, then 0 at 0x33F5A),
+# and leaves it at 0 between calls. AN2 it reads on entry, whatever the position; taken as
+# plain [I]. Nothing reads AN3, AN7, AN8, AN18 or AN24–AN31 [O].
+#
+# The 9GC4B's board loops AN0 and AN13 back from port bits (a watchdog toggle, the throttle
+# relay); here both are multiplexed inputs, so those loops are not this board's and are left
+# out [O]. Copied, AN0 followed port bit 4 and flipped the coolant reading between −20 and
+# 123 °C.
 [sim.board.mux]
 register = 0xffff_f74e
 shift = 13
 mask = 7
-
-# AN0 reads port 0xFFFFF74E bit 4 back: the firmware toggles it every check (0x9F930) and
-# raises P0605 when AN0 does not follow (0x9F82C) [O]. Levels assumed [I].
-[[sim.board.looped]]
-channel = 0
-register = 0xffff_f74e
-mask = 0x10
-high = 921
-low = 102
-
-# AN13 reads the throttle motor relay's output: the relay is driven by port F bit 10
-# (0xFFFFF74E), switched on by the throttle's key-on self-test (0xD66A0, state 10). The test
-# wants AN13 low before (state 5), at least 37 (raw / 2) after (state 16, P2100) and at least
-# 37 below the battery input AN14 (states 5 and 14, P2103): a larger divider than AN14's [O].
-# About half of AN14's reading assumed [I].
-[[sim.board.looped]]
-channel = 13
-register = 0xffff_f74e
-mask = 0x400
-high = 175
-low = 0
+channels = [0, 1, 12, 13, 23]
 
 # The 25-series serial EEPROM on SCI2, selected by port C bit 4 [O]; 4 KB, 2 address bytes [O].
 [sim.board.eeprom]
@@ -205,157 +195,113 @@ phasers = { intake_cam_bank1 = [0xffff_f592, 0xffff_f58a], intake_cam_bank2 = [0
 # test holds the system sealed: 529.6–550.0 s in a test drive [O, simulator].
 evap = { purge = { pin = "TO3B" }, vent = { register = 0xffff_f754, mask = 0x4 } }
 
-# Sensors, found by sweeping each A/D input (and each position of the board's analog
-# multiplexer) and asking the ECM for its own readings over OBD-II [O]; curves are the ECM's
-# readings per volt, inverted: (quantity, volts) in rising quantity. Quantities: rpm, maf_gps,
-# throttle (plate 0–1), pedal (0–1), map_kpa, baro_kpa, coolant_c, intake_c, fuel_c,
-# steering_mpa, battery_v, battery_a, lambda. Not driven here: AN11 / AN23 (the air/fuel
-# sensors' reference, held at 2.2 V by the board), AN12 (the switch ladder, held released by
-# the board) and the inputs not identified.
+# Sensors: this board's own, found by sweeping each A/D input (each position of the
+# multiplexers on the inputs behind them) with map_analog_inputs and asking the ECM for its
+# readings over OBD-II, key on, engine stopped [O, simulator, 2026-12-19; BRING-UP.md step 10].
+# Curves are the ECM's readings per volt, inverted: (quantity, volts) in rising quantity.
+# Where only the released or closed end was seen (a PID's 0 %), the other end is the 9GC4B's
+# [I]. Nothing here yet for: fuel temperature, power steering pressure, battery current, the
+# EVAP pressure (PID 32 moved only erratically, with every position of AN12 set at once),
+# the fuel rail pressure of a direct-injection engine, and the inputs read with no PID
+# following them (AN2, AN4, AN9, AN11, AN14, AN16, AN17, AN20, AN23, and the multiplexer
+# positions not listed). The analog presets above (AN11, AN12, AN23) are the 9GC4B's [I].
 
-# AN4: air flow (OBD 0x10) [O].
+# AN0 at multiplexer position 4: coolant (0x05): 171 °C at 0.25 V, 123 at 0.5, 89 at 1.0,
+# 70 at 1.5, 56 at 2.0, 43 at 2.5, 32 at 3.0, 4 at 4.0, −40 at 4.75 [O]: the conversion the
+# 9GC4B's coolant and intake inputs have.
 [[sim.wiring.sensors]]
-channel = 4
-quantity = "maf_gps"
-curve = [[1.21, 0.5], [2.4, 0.8], [3.93, 1.0], [6.2, 1.2], [11.21, 1.5], [18.6, 1.8], [25.19, 2.0], [33.2, 2.2], [48.5, 2.5], [67.81, 2.8], [83.45, 3.0], [111.14, 3.3], [133.06, 3.5], [170.76, 3.8], [200.87, 4.0], [233.84, 4.2], [290.43, 4.5], [355.45, 4.8]]
-
-# AN3 at multiplexer position 0: coolant (0x05) [O]; Nissan's published curve [W].
-[[sim.wiring.sensors]]
-channel = 3
-position = 0
+channel = 0
+position = 4
 quantity = "coolant_c"
-curve = [[-20.0, 4.5], [6.0, 4.0], [19.0, 3.5], [34.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5]]
+curve = [[-40.0, 4.75], [4.0, 4.0], [32.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5], [171.0, 0.25]]
 
-# AN3 position 1: intake air (0x0F, the same conversion) [O].
+# AN1 at multiplexer position 5: intake air (0x0F), the same conversion [O].
 [[sim.wiring.sensors]]
-channel = 3
-position = 1
-quantity = "intake_c"
-curve = [[-20.0, 4.5], [6.0, 4.0], [19.0, 3.5], [34.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5]]
-
-# AN3 position 2: fuel tank temperature (P0182 / P0183 when shorted) [O]; the same conversion
-# assumed [I].
-[[sim.wiring.sensors]]
-channel = 3
-position = 2
-quantity = "fuel_c"
-curve = [[-20.0, 4.5], [6.0, 4.0], [19.0, 3.5], [34.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5]]
-
-# AN3 position 6: barometric pressure (0x33) [O]. The EVAP system pressure sensor as well:
-# P0452 / P0453 are judged on this input (through 0xFFFF1DF6 → 0xFFFF111E) [O], so it
-# reads absolute pressure, atmospheric while the vent is open [I]. Until the tank, purge
-# and vent are modelled it reads the barometric pressure.
-# (2026-12-17) They are modelled (the engine's [sim.evap], the valves above): it reads the
-# EVAP vapour space's pressure, the outside air's while the vent is open. The leak tests
-# measure a vacuum as (start − 0xFFFF111E) × cal 0x8950 (112) / 32 (0xBE7F0; 0xFFFF111E is
-# counts × 64): the drive-cycle test draws it to 0x2800 (about 2.2 kPa by this curve) and
-# gives up past 0x3200 (about 2.8 kPa); a shorter stage reports P0455 below 0x600 (about
-# 0.33 kPa; cal 0x90CC) [O] (KNOWLEDGE §2a, EVAP).
-[[sim.wiring.sensors]]
-channel = 3
-position = 6
-quantity = "evap_kpa"
-curve = [[68.0, 1.2], [71.0, 1.5], [75.0, 1.8], [77.0, 2.0], [79.0, 2.2], [83.0, 2.5], [86.0, 2.8], [89.0, 3.0], [92.0, 3.3], [94.0, 3.5], [98.0, 3.8], [100.0, 4.0], [102.0, 4.2], [106.0, 4.5], [109.0, 4.8]]
-
-# AN3 position 5: power steering pressure (P0550 out of range, record 59). Above about 2.2 V
-# (back below 2.0 V; 0x897E / 0x897F, through 0xFFFF185C) the ECM takes it as steering load
-# and holds the idle open loop [O]. Linear, 0.5 V at no pressure, as Nissan's sensor reads
-# 0.4–0.8 V with the wheel straight [I].
-[[sim.wiring.sensors]]
-channel = 3
+channel = 1
 position = 5
-quantity = "steering_mpa"
-curve = [[0.0, 0.5], [10.0, 4.5]]
+quantity = "intake_c"
+curve = [[-40.0, 4.75], [4.0, 4.0], [32.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5], [171.0, 0.25]]
 
-# AN3 position 3: battery current, 2.5 V at 0 A, about 20 mV per amp (the ECM's 0.245 A per
-# count − 125 A, 0xD8BAA) [O]. Its checks (0xD8A08): P1551 / P1552 the circuit low / high,
-# P1553 charging above a limit for the battery's temperature (about 78 A at 24 °C), P1554 a
-# heavy discharge (below 2.25 V) at 14 V or more, and P1550 a reading that never moves more
-# than 4 counts: a real one always wanders as loads switch.
+# AN12 at multiplexer position 2: battery voltage (0x42: 8.16 V per input volt) [O]. The
+# reading wraps past 2.5 V (20.4 V: 0 V at 2.5, 4.08 at 3.0): 255 counts of 0.08 V [O].
 [[sim.wiring.sensors]]
-channel = 3
-position = 3
-quantity = "battery_a"
-curve = [[-125.0, 0.0], [125.0, 4.98]]
-
-# AN14: battery voltage (0x42: 8.16 V per input volt; 20 V → 20 / 8.16) [O].
-[[sim.wiring.sensors]]
-channel = 14
+channel = 12
+position = 2
 quantity = "battery_v"
 curve = [[0.0, 0.0], [20.0, 2.450980392156863]]
 
-# AN6 / AN19: throttle position A / B (0x11 / 0x47); closed voltages from where those
-# readings reach zero [O]. AN18 reads sensor A again: the ECM's monitoring compares the two.
+# AN13 at multiplexer position 2: manifold pressure (0x0B): 7 kPa at 0.25 V, 24 at 1.0, 46 at
+# 2.0, 69 at 3.0, 91 at 4.0, 108 at 4.75; about 22.35 kPa a volt from 1.8 kPa [O]. The
+# 9GC4B's board has none.
 [[sim.wiring.sensors]]
-channel = 6
-quantity = "throttle"
-curve = [[0.0, 0.6], [1.0, 4.6]]
+channel = 13
+position = 2
+quantity = "map_kpa"
+curve = [[1.8, 0.0], [113.6, 5.0]]
 
+# AN15: air flow (0x10): 1.41 g/s at 0.25 V, 1.55 at 0.5, 5.31 at 1.0, 15.3 at 1.5, 34.64
+# at 2.0, 67.12 at 2.5, 116.07 at 3.0, 279.77 at 4.0, 439.15 at 4.75 [O]: not the 9GC4B's
+# conversion (15.3 g/s at 1.5 V against 11.2).
 [[sim.wiring.sensors]]
-channel = 18
-quantity = "throttle"
-curve = [[0.0, 0.6], [1.0, 4.6]]
+channel = 15
+quantity = "maf_gps"
+curve = [[1.41, 0.25], [1.55, 0.5], [5.31, 1.0], [15.3, 1.5], [34.64, 2.0], [67.12, 2.5], [116.07, 3.0], [279.77, 4.0], [439.15, 4.75]]
 
+# AN19 / AN6: throttle position A, rising (0x11: 0 % to 0.6 V, 25.1 % a volt) / B, falling
+# (0x47: 0 % from 4.45 V; 0x45, the relative position, follows it) [O]. The ends past
+# closed are the 9GC4B's [I].
 [[sim.wiring.sensors]]
 channel = 19
 quantity = "throttle"
-curve = [[0.0, 4.4], [1.0, 0.4]]
+curve = [[0.0, 0.6], [1.0, 4.6]]
 
-# AN7: throttle sensor A amplified, 4 × V(AN6) − 1.22 V: fine resolution near closed for idle.
-# The firmware's positions are 64 × (AN6 − 120) and 16 × (AN7 − 230) counts (0x40DE4,
-# 0x40E1A, defaults 0xF0A08), equal on this line [O]. Saturates at 5 V from about 24 % open.
 [[sim.wiring.sensors]]
-channel = 7
+channel = 6
 quantity = "throttle"
-curve = [[0.0, 1.178], [0.2389, 5.0], [1.0, 5.0]]
+curve = [[0.0, 4.45], [1.0, 0.45]]
 
-# AN5 / AN17: accelerator pedal D / E (0x49 / 0x4A); released voltages from where those
-# readings reach zero [O].
+# AN5 / AN21: accelerator pedal D / E (0x49: 0 % to 0.98 V, 25 % a volt / 0x4A: 0 % to
+# 0.49 V, 49.6 % a volt: half D's voltage) [O]. Fully pressed is the 9GC4B's [I].
 [[sim.wiring.sensors]]
 channel = 5
 quantity = "pedal"
 curve = [[0.0, 1.0], [1.0, 4.6]]
 
 [[sim.wiring.sensors]]
-channel = 17
+channel = 21
 quantity = "pedal"
 curve = [[0.0, 0.5], [1.0, 2.3]]
 
-# AN8 / AN20: bank 1 / bank 2 air/fuel sensors (0x24 / 0x28), the ECM's lambda per volt [O],
-# measured with the reference (AN11 / AN23) undriven: 2.5 V, which the ECM clamps to 460
-# counts. Correction (2026-12-16): the ECM reads signal − reference, so with the reference
-# held at 450 counts (2.2 V, the board above) the same lambda is 10 counts (0.049 V) lower:
-# the curves below are the measured ones moved down by that [D]. Measured: lambda 0.694 at
-# 1.2 V, 0.76 at 1.5, 0.837 at 1.8, 0.902 at 2.0, 0.98 at 2.2, 1.255 at 2.5, 1.848 at 2.8.
-# Each sees its own bank's exhaust: bank 1 (AN8) the odd cylinders, bank 2 (AN20) the even
-# ones [O, simulator: so assigned, the ECM's two bank pulses 0xFFFF1AE0 / 0xFFFF1AE2 hold
-# together and lambda stays at 1.00; crossed, its two loops run away (lambda 0.83–1.44); one
-# sensor for all eight, the banks drift 8 % apart; Nissan numbers the VK's odd cylinders
-# bank 1 [W]].
+# AN10 / AN22: bank 1 / bank 2 air/fuel sensors (0x24 / 0x28) [O], with the references as the
+# presets above leave them (which input is each sensor's reference here is not known): bank 1
+# lambda 0.739 at 0.25 V, 0.778 at 0.5, 0.885 at 1.0, 1.09 at 1.5, 1.682 at 2.0, at the
+# PID's limit 2 from 2.5 V; bank 2 0.72, 0.759, 0.854, 0.997, 1.459. Each sees its own bank's
+# exhaust, odd cylinders bank 1, as on the 9GC4B [I].
 [[sim.wiring.sensors]]
-channel = 8
+channel = 10
 quantity = "lambda"
 cylinders = [1, 3, 5, 7]
-curve = [[0.694, 1.151], [0.76, 1.451], [0.837, 1.751], [0.902, 1.951], [0.98, 2.151], [1.255, 2.451], [1.848, 2.751]]
+curve = [[0.739, 0.25], [0.778, 0.5], [0.885, 1.0], [1.09, 1.5], [1.682, 2.0]]
 
 [[sim.wiring.sensors]]
-channel = 20
+channel = 22
 quantity = "lambda"
 cylinders = [2, 4, 6, 8]
-curve = [[0.694, 1.151], [0.76, 1.451], [0.837, 1.751], [0.902, 1.951], [0.98, 2.151], [1.255, 2.451], [1.848, 2.751]]
+curve = [[0.72, 0.25], [0.759, 0.5], [0.854, 1.0], [0.997, 1.5], [1.459, 2.0]]
 
-# AN15 at position 3 / AN10: bank 1 / bank 2 rear oxygen sensors (0x15 / 0x19) [O], as a
-# switching sensor: rich about 0.8 V, lean about 0.1 V (typical, not measured) [I]. Each reads
-# the gas after its bank's catalyst.
+# AN0 at multiplexer positions 5 / 6: bank 1 / bank 2 rear oxygen sensors (0x15 / 0x19, the
+# input's volts) [O]. The sensor itself, rich about 0.8 V and lean about 0.1 V, is the
+# 9GC4B's model [I].
 [[sim.wiring.sensors]]
-channel = 15
-position = 3
+channel = 0
+position = 5
 quantity = "lambda_post"
 cylinders = [1, 3, 5, 7]
 curve = [[0.9, 0.85], [0.98, 0.8], [1.0, 0.45], [1.02, 0.1], [1.2, 0.05]]
 
 [[sim.wiring.sensors]]
-channel = 10
+channel = 0
+position = 6
 quantity = "lambda_post"
 cylinders = [2, 4, 6, 8]
 curve = [[0.9, 0.85], [0.98, 0.8], [1.0, 0.45], [1.02, 0.1], [1.2, 0.05]]
@@ -373,7 +319,8 @@ note = "LOADER80."
 # 12-byte table at 0x1E1E0: 392 entries of the 9GC4B's shape (a zero word, the code, the
 # monitor's flag byte and bit at bytes 8–9), record 0 P0500 as on the 9GC4B [O]. Found with a
 # search for strided runs of codes, which finds the 9GC4B's table exactly (0x122E4, 270)
-# (projects/vk56vd-re7r01b/BRING-UP.md step 8).
+# (projects/vk56vd-re7r01b/BRING-UP.md step 8). Every code its modes 03 / 07 report is a record
+# so set [O]. Reported through 0xDB724 (record in r4; the 9GC4B's 0x88960), which calls 0xF0CFA.
 [sim.software.faults]
 records = 0xfffe_f924
 record_size = 3

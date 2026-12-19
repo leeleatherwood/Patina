@@ -641,7 +641,7 @@ pub fn sh(image: &Image, idx: &flow::Index, addr: u32, size: u32) -> Vec<Xref> {
             });
         }
     }
-    for c in code::call_sites(image) {
+    for c in code::call_sites(image).into_iter().chain(code::tail_calls(image)) {
         if let Some(t) = c.target.filter(|&t| t >= u64::from(addr) && t < u64::from(end)) {
             out.push(Xref {
                 at: c.at,

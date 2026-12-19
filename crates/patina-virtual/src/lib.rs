@@ -13,6 +13,7 @@ pub mod car;
 pub mod channel;
 pub mod check;
 pub mod lockstep;
+pub mod inputmap;
 pub mod pidmap;
 pub mod responder;
 pub mod session;

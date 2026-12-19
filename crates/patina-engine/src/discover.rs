@@ -1236,10 +1236,12 @@ pub fn find_references(e: &crate::Engine, args: &Value) -> Result<Value, String>
         cpu: Option<String>,
         context: Option<usize>,
         limit: Option<usize>,
+        offset: Option<usize>,
     }
     let a: A = parse(args)?;
     let image = load_image(&a.image)?;
     let addr = a.address.u32()?;
+    let skip = a.offset.unwrap_or(0);
     let size = a.size.unwrap_or(1).clamp(1, 0x1_0000);
     let n = a.context.unwrap_or(2).min(8);
     let max = a.limit.unwrap_or(100).clamp(1, 500);
@@ -1278,6 +1280,7 @@ pub fn find_references(e: &crate::Engine, args: &Value) -> Result<Value, String>
     let total = refs.len();
     let list: Vec<Value> = refs
         .into_iter()
+        .skip(skip)
         .take(max)
         .map(|x| {
             let (before, after) = contexts(x.at);
@@ -1296,9 +1299,18 @@ pub fn find_references(e: &crate::Engine, args: &Value) -> Result<Value, String>
             })
         })
         .collect();
+    let shown = list.len();
     let mut out = json!({ "cpu": family, "address": hex(u64::from(addr)), "size": size, "count": total, "references": list, "note": note });
-    if total > max {
-        out["truncated"] = json!(format!("{total} references, the first {max} shown: raise limit"));
+    if skip > 0 || skip + shown < total {
+        out["offset"] = json!(skip);
+    }
+    if skip + shown < total {
+        out["truncated"] = json!(format!(
+            "{total} references, {}–{} shown: offset {} for the next",
+            skip + 1,
+            skip + shown,
+            skip + shown
+        ));
     }
     Ok(out)
 }
