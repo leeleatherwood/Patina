@@ -172,7 +172,7 @@ fn writer_loop(mut stream: TcpStream, rx: Receiver<Vec<u8>>, alive: Arc<AtomicBo
     }
 }
 
-/// The adapter side of one client's session: a CANable 2.0.
+/// The adapter side of one client's session.
 #[derive(Debug)]
 struct Session {
     stream: Option<TcpStream>,
@@ -183,7 +183,7 @@ struct Session {
 
 impl Default for Session {
     fn default() -> Session {
-        Session { stream: None, writer: None, device: slcan::Device::new(slcan::Firmware::Canable2, "Vpatina-tcp"), clock_ms: 0 }
+        Session { stream: None, writer: None, device: slcan::Device::new(slcan::Firmware::Lawicel, "Vpatina-tcp"), clock_ms: 0 }
     }
 }
 

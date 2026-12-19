@@ -348,7 +348,10 @@ Patina's core enforces the checks around it.
 4. **Debug the protocol in lockstep.** The `lockstep:IMAGE?mode=normal` channel runs the
    emulated controller only while Patina waits on it, so every run is the same and a failure
    can be inspected where it happened. The flash method must wait by listening on the
-   channel, never by sleeping on the wall clock, or the controller's time does not pass.
+   channel, never by sleeping on the wall clock, or the controller's time does not pass. Its
+   deadlines count the channel's clock (`CanChannel::now`), never the computer's: otherwise a
+   wait covers more or less of the controller's time as the emulator runs faster or slower,
+   and runs stop being the same.
 
 ## Related
 

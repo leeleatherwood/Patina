@@ -44,7 +44,7 @@ impl Default for CanConfig {
 #[derive(Debug, Clone, Copy)]
 pub struct Received {
     pub frame: CanFrame,
-    /// Host time when the frame was read from the adapter.
+    /// When the frame was read from the adapter, on the channel's clock ([`CanChannel::now`]).
     pub at: Instant,
     /// The adapter's own timestamp, if it sends one (SLCAN: milliseconds, wraps at 60 000).
     pub device_timestamp_ms: Option<u16>,
@@ -74,8 +74,17 @@ pub trait CanChannel: Send {
     /// channel is listen-only.
     fn send(&mut self, frame: &CanFrame) -> Result<()>;
 
-    /// Wait up to `timeout` for the next frame; `Ok(None)` on timeout.
+    /// Wait up to `timeout` for the next frame; `Ok(None)` on timeout. The timeout is time on
+    /// the channel's clock.
     fn recv(&mut self, timeout: Duration) -> Result<Option<Received>>;
+
+    /// The channel's clock, which its timeouts count: the host's for an adapter on a bus. A
+    /// simulated controller whose time passes only while it is waited on keeps its own, so a
+    /// wait made of several `recv`s ends at `now() + timeout` on that clock and covers the same
+    /// time on the bus however fast the computer runs.
+    fn now(&self) -> Instant {
+        Instant::now()
+    }
 
     /// Take the adapter off the bus. Further sends / receives fail with `Closed`.
     fn close(&mut self) -> Result<()>;

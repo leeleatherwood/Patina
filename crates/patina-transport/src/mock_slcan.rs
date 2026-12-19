@@ -1,7 +1,7 @@
 //! A simulated SLCAN adapter, so the SLCAN driver can be tested without a CANable plugged in.
 //!
-//! It emulates the two firmware families we expect [I]: CANable 2.0 style (has `L` for
-//! listen-only) and original CANable style (no `L`; `M1` selects silent mode before `O`).
+//! It emulates the [`Firmware`] kinds: the stock CANable firmware, as observed on a CANable 2.0
+//! [O], and two that answer every command [I], with `L` for listen-only or with `M1` before `O`.
 //! Frames injected through the [`MockSlcanHandle`] appear on the serial side only while the
 //! channel is open, as on a real adapter.
 
@@ -75,9 +75,14 @@ pub struct MockSlcanHandle {
 
 /// Create a mock adapter with the given firmware behaviour.
 pub fn mock_adapter(firmware: Firmware) -> (MockSlcanStream, MockSlcanHandle) {
+    let version = match firmware {
+        Firmware::Lawicel => "Vmock-lawicel",
+        Firmware::SilentMode => "V1013",
+        Firmware::StockCanable => "16e7497-dirty github.com/normaldotcom/canable2.git",
+    };
     let shared = Arc::new((
         Mutex::new(Inner {
-            device: slcan::Device::new(firmware, if firmware == Firmware::Canable2 { "Vmock-canable2" } else { "V1013" }),
+            device: slcan::Device::new(firmware, version),
             clock_ms: 0,
             to_host: VecDeque::new(),
             from_host: Vec::new(),

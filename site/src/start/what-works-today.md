@@ -43,7 +43,7 @@ what is planned. Patina is early software: read this before you rely on it.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Watch and decode a CAN bus with a CANable (listen-only), and record it as an MDF 4 or candump log | Simulator only | The CANable driver has been tested against a simulated adapter. See [Monitor a CAN bus](../howto/monitor-can.md) |
+| Watch and decode a CAN bus with a CANable, and record it as an MDF 4 or candump log | Simulator only | A real CANable 2.0 opens and closes; no frames from a real bus yet. Its stock firmware cannot listen only. See [Monitor a CAN bus](../howto/monitor-can.md) |
 | OBD-II scan tool: live data, trouble codes, freeze frame, readiness, vehicle information | Simulator only | Against the virtual car and a simulated controller over CAN, and a virtual GM P59 over J1850 VPW. See [Read live data and trouble codes](../howto/scan-vehicle.md) |
 | Record the scan tool's live data as an MDF 4 log | Simulator only | Other tools read the file: asammdf, CANape, python-can |
 | Play back a log in the desktop app, with open tables showing where the engine was | Simulator only | Tried on logs of simulated vehicles, not yet on a real vehicle's. See [Play back a log](../howto/scan-vehicle.md#play-back-a-log) |

@@ -2,7 +2,7 @@
 
 Other tools that work with the controllers in this knowledge base, and the adapters
 considered for Patina. Every fact here is [W]: from the projects' own pages, not checked by
-Patina unless it says so.
+Patina unless it says so or carries another grade.
 
 ## Open source
 
@@ -28,8 +28,23 @@ No open documentation of the VK56VD was found.
 
 | Adapter | Notes |
 |---|---|
-| **CANable 2.0** (STM32G431) | stock SLCAN firmware; the hardware can do CAN FD, through a third-party SLCAN fork (unchecked); mainline candleLight does not support it. Patina's first adapter: see [Monitor a CAN bus](../howto/monitor-can.md) |
+| **CANable 2.0** (STM32G431) | stock SLCAN firmware; the hardware can do CAN FD, through a third-party SLCAN fork (unchecked); mainline candleLight does not support it. Patina's first adapter: see [Monitor a CAN bus](../howto/monitor-can.md) and [its stock firmware](#the-canables-stock-firmware) |
 | **Macchina M2** | classic CAN only, two K-line channels; availability unclear. Not chosen |
+
+### The CANable's stock firmware
+
+Seen on one CANable 2.0, and in the source of its firmware (`normaldotcom/canable2-fw`, commit
+`16e7497`). The original CANable's firmware does the same by its source.
+
+- It answers only `V` (version) and `E` (errors). Other commands get no reply, neither OK nor
+  error [O].
+- It cannot listen only. Its silent mode, `M1`, is undone by the `O` that opens the channel, so
+  it acknowledges other modules' frames whenever it is open [W: its source; not measured on a
+  bus].
+- An empty line repeats its last command [O], a transmitted frame included [W: its source].
+- Its bit rate preset `S7` is 750 kbit/s, where other SLCAN adapters have 800 [M].
+
+Patina's driver allows for all four: it opens this firmware only with `mode=normal`.
 
 For what Patina can drive today, see [Channel URIs](../reference/channel-uris.md#adapters).
 

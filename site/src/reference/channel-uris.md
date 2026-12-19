@@ -14,7 +14,8 @@ scheme:target?key=value&flag
 
 > [!WARNING]
 > CAN and J1850 channels open **listen-only**: they receive and never transmit. Add
-> `mode=normal` only when you mean to send frames on that bus.
+> `mode=normal` only when you mean to send frames on that bus, or for a CANable with its stock
+> firmware, which cannot listen only: Patina refuses to open it any other way.
 
 ## Options
 
