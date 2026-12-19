@@ -167,12 +167,10 @@ impl Lockstep {
                             b.sim.chip.borrow_mut().receive(b.k, ChipFrame { cycle: now, id, data });
                             continue;
                         }
-                        Req::Run(n, until) => {
-                            match b.run(n, until) {
-                                Ok(f) => Rep::Frames(f, b.clock()),
-                                Err(e) => Rep::Failed(e),
-                            }
-                        }
+                        Req::Run(n, until) => match b.run(n, until) {
+                            Ok(f) => Rep::Frames(f, b.clock()),
+                            Err(e) => Rep::Failed(e),
+                        },
                         Req::Inspect(f) => Rep::Text(format!("{} (resets {})", f(&mut b.sim), b.resets)),
                         Req::With(f) => Rep::Value(f(&mut b.sim)),
                         Req::TakeWatched => {
