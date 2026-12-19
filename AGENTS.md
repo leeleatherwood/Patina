@@ -156,7 +156,8 @@ VK56VD ECM (software 11LS2E, SH7059) read in full, every checksum holding
 to the virtual P59) and diagnostics over MCP, MDF 4 logs and their playback against tables, the
 CANable driver. Controller images run on emulated boards with a simulated engine:
 the 9GC4B in its vehicle (`patina-bench`, simulation sessions) and the GM P59 with its LQ4 and
-4L80E. Details: `site/src/start/what-works-today.md`.
+4L80E; a Subaru 5EAT transmission controller (Denso, SH7058S) boots to its main loop on its
+chip, sending nothing yet (`projects/tribeca-5eat/`). Details: `site/src/start/what-works-today.md`.
 
 Current threads (`site/src/roadmap.md`, `notes/TODO.md`): the ZF 8HP70 behind the VK56DE ECM (the
 D-N5 8-gear patch ported to the 9GC4B, run in the emulator, never flashed; next, read a real

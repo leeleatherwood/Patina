@@ -327,9 +327,10 @@ its evidence. This is the largest crate, and it is optimized even in dev builds.
 instructions. `ONCHIP_BASE`: where the family's on-chip RAM and registers begin.
 
 - `sh::emu` — SH-2 / SH-2E / SH-2A interpreter (`Machine`); hardware plugs in as `Device`s on
-  the emulated clock and raises `Irq`s; `pin_byte` holds RAM bits for a run.
+  the emulated clock, raises `Irq`s and starts `Transfer`s (DMA) the machine carries out on
+  its bus; `pin_byte` holds RAM bits for a run.
 - `sh::sh7058::chip` — SH7058 peripherals: `Sh7058`, the `Io` register file, `Timer16`,
-  `Hcan`, clock-synchronous serial `SyncSerialDevice`s such as `Eeprom25`, `ShiftRegister` and `Repeater`, `AnalogMux`.
+  the DMA controller (`dmac`), the watchdog (`wdt`, both modes), `Hcan`, clock-synchronous serial `SyncSerialDevice`s such as `Eeprom25`, `ShiftRegister` and `Repeater`, `AnalogMux`.
 - `sh::sh7058::flash` — the SH7058's on-chip flash controller (`FlashCtl`), for reflashing
   through a boot loader.
 - `sh::sh7058::board` — a whole SH7058 image run from reset on its `Board` (`Sim`,
