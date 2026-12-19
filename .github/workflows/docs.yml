@@ -29,7 +29,13 @@ jobs:
     name: generated pages are current
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # The repository uses SHA-256 object names, which actions/checkout cannot fetch.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked -p patina-cli docs
@@ -37,7 +43,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # The repository uses SHA-256 object names, which actions/checkout cannot fetch.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
 
       - name: Install mdBook
         uses: taiki-e/install-action@v2
