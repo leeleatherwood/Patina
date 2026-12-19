@@ -12,7 +12,8 @@ and stands alone: everything it uses is in it.
 |---|---|
 | `images/` | the stock ECM and TCU images (none yet) |
 | `captures/` | bus logs of the vehicle (none yet) |
-| `notes/` | the vehicle and what was found on it (local only, not in the repository) |
+| [`FINDINGS.md`](FINDINGS.md) | everything learned so far: bus, modules, the ECM read, the TCM investigation |
+| `notes/` | the raw logs, the ECM image and working notes (local only, not in the repository) |
 
 Everything in `images/` and `captures/` is published with the repository. Keep a new read or
 log in `notes/` until it has been checked for the VIN and immobilizer data.

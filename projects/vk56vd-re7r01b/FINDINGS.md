@@ -1,0 +1,129 @@
+# VK56VD / RE7R01B findings
+
+What has been learned about a stock 2011 Infiniti QX56 (VK56VD 5.6 V8, Nissan's 7-speed
+RE7R01B / Jatco JR711E) on the bench and from its live bus, with grades: [O] observed,
+[I] inferred, [W] web-unverified.
+
+Connection throughout: a CANable 2.0 on its stock firmware, `slcan:COM3?mode=normal`,
+HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and writes nothing.
+
+> The raw logs, the ECM image and the working notes live in `notes/` (gitignored, local only):
+> they may carry the VIN or immobilizer data and are not published. This file is the summary.
+
+## State
+
+| | Result |
+|---|---|
+| ECM ROM | **Read in full** — 1.5 MB, every checksum Patina can find holds. First real controller Patina has read. |
+| TCM ROM | **Not read** — the TCM refuses the ECM's memory read in every session it exposes; its dump path needs a reference not yet in hand (see [TCM](#tcm-re7r01b--jatco-jr711e)). |
+| ECM/TCM write | Never attempted. Patina has written to no real controller, and has no write support for either. |
+
+## Diagnostic bus, key on
+
+- [O] 48 CAN ids, all 11-bit. The powertrain frames match `defs/messages/nissan-legacy-pt`
+  as far as a standing vehicle shows: 0x160/174/176/177/180/182/1F9 at ~10 ms, 0x560 at 100 ms,
+  with rolling counters, the pedal and its complement, and equal demand torque in 0x160 and 0x180.
+- [O] 0x174 B3 = `AA` (the 5-speed definition takes park/neutral as 0); 0x177 is 8 bytes, 0x160 is 7.
+- [O] 0x560 carries the TCM's calibration id `GH0572` and CVN `02DB`.
+- Not yet characterised (engine was off): shaft speeds, forward gear codes, torque-cut handshake.
+
+## Modules (OBD-II, mode 09)
+
+| Module | Address | Reports |
+|---|---|---|
+| ECM | `7E0` / `7E8` | calibration ids `11LS2E`, `GH0572`, `V1LA1A`; CVNs `1014680A`, `000002DB`; name `ECM-EngineControl` |
+| TCM | `7E1` / `7E9` | answers on the bus, but refuses mode 09 (`7F 09 11`) |
+
+- [O] The ECM reports all three ids, including the TCM's `GH0572` (matching its 0x560 broadcast).
+- [I] `11LS2E` is the ECM's own software; `V1LA1A` is probably the VVEL (valve-lift) control module.
+- The VIN (mode 09 PID 02) was deliberately never requested.
+
+## ECM (VK56VD, software 11LS2E)
+
+### Read method
+
+- [O] The ECM accepts the Armada ECM's Nissan boot-loader read unchanged: diagnostic sessions
+  `10 C0` then `10 FB`, then `23` reads with a 4-byte address and 2-byte length on `7E0`/`7E8`.
+  **No security access.**
+- [O] Reset vectors at 0x0: start `0x00002614`, stack `0xFFFF7FFC`, stored twice (the Armada's
+  start is `0x00002470`). [I] An SH-family reset vector table — same layout, so the same processor
+  family and Patina's SH-2 analysis tools apply.
+
+### Image
+
+- [O] Whole image 0x180000 bytes (1.5 MB). SHA-256 `40fc34f7…1673ad3` (full value in `notes/`).
+- [O] `SH705927N` at 0x50D2 and 0x27786 (the Armada's 9GC4B reads `SH705828`), `LOADER80` at 0x50B4.
+  [I] A Renesas/Hitachi **SH7059**, 1.5 MB flash, 0x0–0x17FFFF.
+- [O] `11LS2E` at 0x8204 (the mode-09 calibration id).
+- [O] Checksums, all holding — same kinds and places as the 9GC4B's:
+
+  | Kind | Range | Stored at |
+  |---|---|---|
+  | sum32 + xor32 | 0x2040C–0x22B98 | 0x20404 / 0x20408 |
+  | sum32 + xor32 | 0x8200–0x180000 (word at 0x20000 left out) | 0x993C / 0x992C |
+  | sum16 | 0x8200–0x1FFFF | 0x8200 |
+  | sum16 | 0x20000–0x17FFFF | 0x20000 |
+
+  Not covered by any sum: the boot area 0x0–0x81FF.
+- [O] Program ends ~0x15CB00 (blank FF after), but for the boot start magic `4E4855F9` near the
+  very end of flash (~0x17FF84), as on the 9GC4B.
+- [O] No text that parses as a Nissan/Infiniti VIN. Immobilizer data not searched for.
+
+### Integrity of the read
+
+The read was taken in 4 KB pieces; the last bytes of each piece were requested a second time and
+had to match before the piece was kept, so a late or shifted answer could not go unnoticed. A
+32 KB read of the emulated ECM, interrupted and resumed, reproduced the ROM image exactly.
+
+## TCM (RE7R01B / Jatco JR711E)
+
+- [W] Hardware reported by a parts seller as Hitachi `ETC94-110N` (maktrans.net); unconfirmed.
+- [O] The TCM enters diagnostic sessions **81, 85, 86** (86 only from 85), and **C0** (only as the
+  first request after reset). It was mapped with `patina flash probe --module 7E9`.
+- [O] Service `23` (ReadMemoryByAddress, the ECM's dump mechanism) is refused in **every** session:
+
+  | Session | Answer to `23` |
+  |---|---|
+  | C0 | code 12 (bad format) |
+  | 81 | code 7F (not supported in this session) |
+  | 85 | code 11 (not supported) |
+  | 86 | code 7F (not supported in this session) |
+
+  Tried 4/3/2-byte addresses with 1/2-byte lengths, plain and with a UDS addressAndLengthFormat
+  byte. None read.
+- [I] So the TCM does not expose the Nissan ECM's memory read on any session reachable without
+  security access. Its ROM comes out only via another path — **security access** (service 27, seed
+  and key unknown), an **upload service** (34/35/36/37), or **boot-loader entry**. None is
+  derivable safely by probing the live module without a reference, and none was pursued on it.
+
+## Kept private (in `notes/`, not committed)
+
+`ecm-11LS2E.bin` (the ECM ROM) and `ecm-0-1M.bin`, the candump logs (`key-on-1.*`), and the raw
+request/response transcripts. The ROM is the only copy of the stock image — **back it up off the
+build machine.** No VIN, security seed or key appears in this summary.
+
+## Patina capabilities built for this work
+
+All committed to the Patina repository, with tests and docs:
+
+- `patina identify <URI>` — list a bus's modules and the software each reports (`--vin` to include
+  the VIN; left out by default).
+- `patina flash memory <URI> --controller <ID>` — read a span of a controller Patina has no
+  definition for, through a known family's method, without assuming its software. `--out` reads a
+  long, **resumable** stretch into a file (re-read and checked per 4 KB); `--module` aims it at
+  another module; `--param` reshapes the request (`read_address_bytes`, `read_length_bytes`,
+  `read_alfid`, `read_sessions`).
+- `patina flash probe <URI> --module <ID>` — map a module's diagnostic sessions and whether it
+  reads in each.
+- MCP `read_memory` (vehicle tier) with the same options; `read_vehicle_info` can skip the VIN.
+- The Nissan `nissan-ncs-can` read is now configurable for other modules, request formats and
+  session sequences.
+
+## Next steps
+
+1. **ECM** — name its tables and enhanced data against the 9GC4B's work; it is an SH7059, close kin
+   to the SH7058 Patina already analyses.
+2. **TCM** — obtain a RE7R01B / ETC94-110N image, or a Consult-III / commercial-tool trace, to learn
+   its read protocol (likely security access + an upload service), then add it to Patina as a flash
+   method or `[flash.params]` the same way. This is off-vehicle work; blind probing on the truck is
+   a dead end and a risk.
