@@ -4,6 +4,10 @@ use std::path::Path;
 
 use gix::{ObjectId, bstr::ByteSlice, refs::transaction::PreviousValue};
 
+/// Who a project's commits (and, where git names no one, its branch changes) are signed by.
+const NAME: &str = "Patina";
+const EMAIL: &str = "patina@localhost";
+
 /// A gitoxide error as the project reports it.
 fn git_error(err: impl std::fmt::Display) -> String {
     err.to_string()
@@ -31,7 +35,14 @@ impl Git {
     }
 
     pub fn open(dir: &Path) -> Result<Self, String> {
-        let repo = gix::open(dir).map_err(git_error)?;
+        use gix::config::tree::gitoxide::Committer;
+        let mut repo = gix::open(dir).map_err(git_error)?;
+        // Branch and HEAD updates write reflog entries signed by git's configured committer.
+        // Where there is none (a fresh build machine), sign them as Patina, as its commits are.
+        let mut config = repo.config_snapshot_mut();
+        config.set_value(&Committer::NAME_FALLBACK, NAME).map_err(git_error)?;
+        config.set_value(&Committer::EMAIL_FALLBACK, EMAIL).map_err(git_error)?;
+        config.commit().map_err(git_error)?;
         Ok(Self { repo })
     }
 
@@ -58,7 +69,7 @@ impl Git {
     }
 
     fn signature() -> gix::actor::Signature {
-        gix::actor::Signature { name: "Patina".into(), email: "patina@localhost".into(), time: gix::date::Time::now_local_or_utc() }
+        gix::actor::Signature { name: NAME.into(), email: EMAIL.into(), time: gix::date::Time::now_local_or_utc() }
     }
 
     fn tree_of(&self, commit: ObjectId) -> Result<ObjectId, String> {
