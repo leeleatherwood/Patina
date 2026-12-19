@@ -204,26 +204,53 @@ fn probe_sessions(ch: Box<dyn patina_transport::CanChannel>, module: patina_obd:
         Err(Error::Timeout) => "-".to_string(),
         Err(e) => format!("{e}"),
     };
-    println!("Mapping module {module}: service 10 (enter session) then service 23 (read) per session.");
-    println!("  codes: ok = accepted; 11 service-not-supported; 12 sub-function/format; 7F not-in-this-session; 33 security; - no answer");
+    let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02X}")).collect::<Vec<_>>().join(" ");
+    // A positive 27 answer carries the seed: the sub-function byte echoed, then the seed bytes.
+    let seed = |r: &Result<Vec<u8>, Error>| match r {
+        Ok(v) if v.len() > 1 => format!("seed {} bytes: {}", v.len() - 1, hex(&v[1..])),
+        Ok(v) => format!("accepted: {}", hex(v)),
+        Err(Error::Negative { code, .. }) => format!("{code:02X}"),
+        Err(Error::Timeout) => "-".to_string(),
+        Err(e) => format!("{e}"),
+    };
+    println!("Mapping module {module}: service 10 (enter session), then 23 (read) and 27 (request a security seed) per session.");
+    println!("  codes: ok/seed = accepted; 11 service-not-supported; 12 sub-function/format; 7F not-in-this-session; 33 security; - no answer");
+    println!("  27 requests a seed only; it never sends a key, reads no memory and changes nothing.");
     let mut entered = Vec::new();
+    let mut seeds: Vec<(u8, u8, Vec<u8>)> = Vec::new();
     for s in 0u8..=0xff {
         let ten = obd.request(0x10, &[s]);
-        // Only a read in a session the module actually entered says anything.
+        // Only a session the module actually entered says anything.
         if ten.is_err() {
             continue;
         }
         let read = obd.request(0x23, &[0, 0, 0, 0, 0, 4]);
         entered.push((s, word(&read)));
-        println!("  session {s:02X}: entered; read 23 -> {}", word(&read));
+        // Request a security seed two ways: UDS (27 01) and the Nissan loader style (27 81).
+        // Seed only, never a key.
+        let seed01 = obd.request(0x27, &[0x01]);
+        let seed81 = obd.request(0x27, &[0x81]);
+        for (sub, r) in [(0x01u8, &seed01), (0x81u8, &seed81)] {
+            if let Some(v) = r.as_ref().ok().filter(|v| v.len() > 1) {
+                seeds.push((s, sub, v[1..].to_vec()));
+            }
+        }
+        println!("  session {s:02X}: entered; read 23 -> {}; 27 01 -> {}; 27 81 -> {}", word(&read), seed(&seed01), seed(&seed81));
     }
     let _ = obd.close();
     if entered.is_empty() {
         println!("No session was entered: the module may not use service 10, or not answer {module}.");
-    } else if let Some((s, _)) = entered.iter().find(|(_, r)| r == "ok") {
+        return ExitCode::SUCCESS;
+    }
+    if let Some((s, _)) = entered.iter().find(|(_, r)| r == "ok") {
         println!("Service 23 reads in session {s:02X}: use --param \"read_sessions = [0x{s:02x}]\".");
     } else {
-        println!("No session let service 23 read. The module's dump path is not this read.");
+        println!("No session let service 23 read. The dump path is an upload (35) or boot loader, gated by security access (27).");
+    }
+    if let Some((s, sub, v)) = seeds.first() {
+        println!("Security access (27 {sub:02X}) returns a {}-byte seed in session {s:02X}: find its key algorithm off-vehicle; do not send a key blind.", v.len());
+    } else {
+        println!("No session returned a security seed to 27 01 / 27 81: security access is not offered where service 10 reached.");
     }
     ExitCode::SUCCESS
 }

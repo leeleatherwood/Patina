@@ -58,8 +58,10 @@ extension of the existing probe:
 > `patina_obd::Obd::request` sends any service, and `ncs.rs` already does a `27 81` seed
 > exchange for the ECM loader.
 
-Decision: **build this extension today** (a `patina flash probe` that also reports the seed),
-test it against a module in the simulator, commit it. Then the commands below are real.
+**Done (2026-12-19):** `patina flash probe` now also sends `27 01` (UDS) and `27 81` (NCS
+loader) in every session it enters and prints the seed (length + bytes) or the negative code —
+read-only, no key ever sent (`crates/patina-cli/src/commands/flash.rs`). Built, lints clean, and
+run end-to-end against the 9GC4B bench over its wire. So the commands below are real.
 
 ## Step 1 — tomorrow, at the truck
 
@@ -92,26 +94,70 @@ probes were kept.
 Either way the probe is done after this: it has told us whether the door is `27` + upload, or
 the boot loader, and we stop probing the live truck.
 
-## Step 3 — off-vehicle, to turn a seed into a dump
+## Step 3 — off-vehicle, using only what we have
 
-Whatever Step 2 shows, the live truck has given all it safely can. The rest is reference work,
-no truck involved:
+Whatever Step 2 shows, the live truck has given all it safely can. The rest is work on the
+images and tools already in hand — the SH7059 ECM and 5EAT images, Patina's disassembler and
+emulator. No outside trace or donor dump: we cannot get one, so nothing here depends on it.
 
-1. **A Consult-III / Consult-III Plus or NERS trace** of a RE7R01B (or any Jatco JR711E /
-   Nissan 7AT TCM) read or reprogram, captured as a candump. One trace reveals the session
-   sequence, the `27` **seed→key** pair, and the `35`/upload framing. This is the single most
-   valuable thing to get hold of.
-2. **A raw `ETC94-110N` image** (a community dump, or a bench/donor unit — not this truck's).
-   With bytes in hand, disassemble the security and upload handlers to derive the key, and
-   emulate the unit to prove the read, the same chain that brought up the ECM
-   ([`BRING-UP.md`](BRING-UP.md)). First confirm the processor: if it is a Renesas/Hitachi
-   **SH-2 family** part (likely for a Jatco/Hitachi TCU of this era), Patina's SH-2 tooling and
-   the ZF 8HP SH7254R experience (`notes/KNOWLEDGE.md` §3a) apply directly.
-3. **Encode it in Patina**: a `nissan-tcu-re7r01b` read method or `[flash.params]` in
-   `patina-nissan`, with the seed/key and upload framing, graded — the way `nissan-ncs-can` was
-   made configurable for the ECM.
-4. **Validate off-vehicle**, then read a real unit — a bench/donor one first; this truck last,
-   if ever.
+The processor is confirmed: the RE7R01B/RE7R01A is a Renesas **SH705x** (owner, 2026-12-19) —
+the same family as this truck's SH7059 ECM and the Subaru 5EAT's SH7058S. So Patina's SH-2
+tooling and the read kernel below apply, and a dump will emulate on the SH7058 model as the ECM
+image does.
+
+**The honest problem with the `27` key.** The key algorithm is specific to the TCM's own
+firmware — which is what we are trying to read. It cannot be derived from the ECM or 5EAT
+images: those are different firmware with different keys. There is no "reverse-engineer the key
+from images we already have."
+
+**What is in reach is the Nissan boot loader's own weakness.** `patina-nissan`'s `ncs.rs` (the
+NCS loader: `10 85` / `27 81` seed / `27 82` key) records that the loader **accepts any key
+while its key slots are factory-erased** (`W = 0xFFFF`); only a *programmed* slot needs a secret
+word that lives in the unit's own image. Stock modules often ship with erased slots — it is how
+the community reflashes them. So:
+
+1. If Step 1 shows the TCM answers `27 81`, it speaks the loader `ncs.rs` already drives. The
+   live question is then whether its key slots are erased. We cannot read them yet, but the
+   loader's own behaviour decides it: with erased slots `27 82 <any key>` is accepted with no
+   lockout; a *programmed* slot punishes a wrong key with a delay. So an any-key unlock is only
+   attempted once there is reason to believe the slots are erased, and only with the user's go.
+2. If it answers only `27 01` (UDS) with a proprietary Jatco key, or its loader slots are
+   programmed, the key lives solely in the TCM's own unread firmware. With only what we have,
+   that is the wall — better to say so than invent a path.
+
+Encode whatever opens in Patina: a `nissan-tcu-re7r01b` read method or `[flash.params]` in
+`patina-nissan` (session, seed/key handling, upload or loader framing, the read kernel), graded,
+the way `nissan-ncs-can` was made configurable for the ECM. Prove the unlock + kernel in the
+emulator first (`examples/reflash` already drives the 9GC4B through its NCS loader), then the
+truck.
+
+## The read kernel (built, emulator-validated 2026-12-19)
+
+The *payload* for the dump already exists and is tested, so Step 3 is about the *path*, not the
+read itself. On an SH705x the user flash is memory-mapped from 0 and the core reads it with
+ordinary loads — only erase/program need the flash controller — so the read is a tiny routine:
+`patina_re::sh::read_kernel::READ_KERNEL`, 18 bytes of SH-2 that, run from RAM, streams flash
+out a channel with a running integrity sum. It does **not** erase, unlike entering the chip's
+own boot mode, so it preserves the stock image.
+
+It is validated in Patina's emulator against the Subaru 5EAT's real 1 MB image (same SH705x
+family): it reconstructs the flash byte for byte, chunk by chunk, and its sum matches
+(`crates/patina-re/tests/read_kernel.rs`). The RE7R01B runs on the same model, so the kernel
+transfers unchanged.
+
+What is still missing is **delivery** — getting the kernel into the TCM's RAM and running it.
+That is the one gated step, and it is exactly what Step 1's `27` probe and Step 3's reference
+trace are for:
+
+- **Reprogramming download**: security access (`27` seed→key) → `34` requestDownload a RAM
+  buffer → `36` transferData (the kernel) → a routine/`31` to run it. The TCM refusing `23`
+  (ReadMemoryByAddress) does not close this; many controllers open the download path while
+  `23` is absent.
+- **Boot-loader entry**: the TCM's own loader (the SH7059 ECM has `LOADER80`), reached by its
+  entry sequence, can run a supplied kernel.
+
+Either path needs the `27` unlock, which Step 3 pins to the NCS loader's erased-slot path — the
+one route open with only what we have. Once a path is open, the kernel here is what it carries.
 
 ## What's on the internet (web search, 2026-12-18)
 

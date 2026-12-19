@@ -13,6 +13,7 @@
 //! code names table addresses.
 
 pub mod emu;
+pub mod read_kernel;
 pub mod sh7058;
 
 use crate::{AluOp, Effect, Image, Insn, OTHER, Reg};
