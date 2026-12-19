@@ -26,7 +26,7 @@ function. The work itself is mostly done in other files:
 | `flash.rs` | the flash engine behind `read_controller`, `read_memory`, `prepare_write` and `write_controller` |
 | `discover.rs` | image analysis, `check_board`, the lookups, `find_references`, the definition and project tools; the shared `image_schema()` and `addr_schema()` |
 | `discover32.rs` | routes the code tools by CPU; `sh_only` refuses CPU32 images for SH-2-only tools |
-| `pidmap.rs` | `map_obd_pids` |
+| `pidmap.rs` | `map_obd_pids`, `map_analog_inputs` |
 | `project.rs` | the project tools: `list_versions`, `save_version`, `restore_version`, `create_variant`, `switch_variant` |
 | `sim_session.rs` | `SIM_TOOLS`, the session registry (`Sims`) and the `SimRunner` trait each tool calls; the vehicle runner (an SH7058 image in its vehicle) |
 | `sim_board.rs` | the board runner (a CPU32 rig, a controller named by hand, or `"bare"`) |
@@ -73,11 +73,13 @@ overlaps an old one, one absorbs the other.
 | Simulation | `sim_*` | a whole image on its rig, in its vehicle, run by run |
 | Bench | `status`, `set_controls`, `read_recording`, `record_log`, `save_state`, `run_checks` | the running virtual car, as the person at the bench |
 
-Two tools sit outside these groups:
+Three tools sit outside these groups:
 
 - `simulate_drive` runs the generic simulator built from definitions alone, with no image.
 - `map_obd_pids` boots an image on its rig, like `check_board`, but it reports on the
   firmware (each PID's RAM variable), not on the board.
+- `map_analog_inputs` boots it the same way and reports what the firmware reads on each
+  analog input (the PIDs that follow it), to check or find the board's sensor wiring.
 
 Inside the simulation group, each job has one tool:
 
@@ -104,7 +106,7 @@ Inside the simulation group, each job has one tool:
   - `edit_` / `update_` / `create_`: change the session or files. `write_` / `clear_`:
     change a controller.
 - Other verbs name one job each: `simulate_drive`, `disassemble`, `compare_images`,
-  `port_definition`, `map_obd_pids`, `prepare_write`, `connect_` / `disconnect_vehicle`,
+  `port_definition`, `map_obd_pids`, `map_analog_inputs`, `prepare_write`, `connect_` / `disconnect_vehicle`,
   `open_` / `close_enhanced_session`, the proposal tools, `focus`, `add_note`, and for a
   project's versions `save_version`, `restore_version`, `switch_variant`.
 - No synonyms: one name per concept across every tool.
