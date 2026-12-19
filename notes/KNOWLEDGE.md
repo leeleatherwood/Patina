@@ -1876,6 +1876,32 @@ marked]; with these, a minute of idle stores no code and leaves only P0603 pendi
   plant's air per cylinder fell 60 % in 0.2 s while the ECM's model fell 35 %, λ reached 0.4
   and the engine died. The plant's manifold, 4 L [I], was refitted to 8 L [I]; it stumbles once
   (about 400 rpm) and runs.
+- Driven in its virtual car (2026-12-19), [O, simulator] unless marked:
+  - Its fuel quantity is 0xFFFE803C (base fuel 0xFFFEC660 = its air model × 0.7625, times
+    0xFFFED1FC, 10000 = 1.0, plus transient terms 0xFFFE80A0, 0xFFFE9880, 0xFFFE9E80; routine
+    0x5320C, every 2 ms). Its injector pulse, per cylinder, is 0xFFFE8D88 + 4 × cylinder
+    (bank copies 0xFFFE8DA8, 0xFFFE8DCC, 0xFFFE8DEC), written at 0x96740 every 10 ms in counts
+    of the ATU's channel 8 one-shots (1.587 µs each). Routine 0x3C03C loads it into the one-shot
+    counter DCNT8A-H (0xFFFFF640 + 2 × cylinder; cylinder 1's store at 0x3C21E). The pulse is
+    about 2.83e-4 × the quantity / √(rail MPa) ms, offset about 0 [D: a fit over idle and coast].
+  - A computed pulse below a minimum is raised to it, and 0xFFFED3AD bit 4 set (0x964D0-0x964E8).
+    The minimum is a value in the routine's frame (@(48,r15)), 396 counts here; where it comes
+    from is not traced. The one-shot then gets 370 counts (0.587 ms): 0x3C0DE adds the signed
+    0xFFFE8FE0. Cal 0x9944 (388) is a limit of another check of the pulses (routine 0x1353CC),
+    not this one. Coasting closed-throttle in 7th at 1300 rpm its computed pulse is about
+    270 counts, so it runs on the minimum at λ 0.93 and does not cut fuel [O]; why not is not
+    traced [I: a condition not met, perhaps one the TCU sends].
+  - A stop after that coast: the converter unlocks, rpm falls to about 800 and its idle control
+    opens the throttle. The minimum holds until the computed pulse passes it. With the plant's
+    manifold at 8 L [I] its air rose 50 % while the ECM's model (0xFFFEA31C) rose 30 %: λ passed
+    1.6 and the engine stalled. Lifting off full pedal at 3000 rpm its model fell with a time
+    constant of about 160 ms against the plant's 85 ms: λ 0.54, misfires for 0.25 s. The plant's
+    manifold refitted to 16 L [I] follows its model through both, and it drives: away from rest
+    through seven gears, full pedal to 110 km/h, a coast and a hard stop (brake 0.5), no misfire,
+    no stored code. A full stop (brake 1.0) dips to about 310 rpm (2 misfires) with the gearbox
+    model still in 6th at 33 km/h, its downshifts [I] slower than the deceleration.
+  - P0088 (rail pressure high) is pending by 50 s of gentle driving, and P0087 (low) after the
+    full-pedal run: the plant's rail follows a table by rpm [I], not the ECM's pump command.
 - P0603 (record 137, 0xF3230) still pending: the session's keep-alive memory starts blank
   [I: not traced further].
 

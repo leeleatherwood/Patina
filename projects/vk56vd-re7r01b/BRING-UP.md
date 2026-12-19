@@ -432,6 +432,50 @@ The result, `sim_open` with its defaults, then `sim_run` 68 s with a pedal blip 
 `crates/patina-virtual/tests/qx56.rs` checks this: a minute of idle, the timing read right,
 mode 5, no stored code.
 
+### 14. It drives: pedal, gears and a hard stop (2026-12-19)
+
+`sim_run` with a schedule: brake held, Drive at 10 s, brake off at 12 s, pedal 35 % at 13 s and
+20 % at 40 s. It pulled away, shifted 1 → 5 and cruised at 88 km/h in closed loop. Then 80 %
+pedal for 8 s and a coast: it reached 110 km/h in 4th, upshifted to 7th on the lift and coasted
+locked up. A stop with half brake after that coast stalled it.
+
+To see why, the engine model's burns gained the injector pulses that made each burn's fuel
+(`sim_probe` `burns: each`, `pulses_ms`). On a vehicle session the injector pins were not
+visible to any tool. Every pulse during the stop was 0.587 ms while the air rose: the ECM was
+holding a minimum. Then `sim_probe` `writes` on the one-shot counters found the ECM's pulse
+variable, and `writes` on that found the routine that computes it:
+
+- the pulse, per cylinder, is 0xFFFE8D88 + 4 × cylinder, written at 0x96740 every 10 ms;
+- below a minimum (396 counts here) it is raised to it and 0xFFFED3AD bit 4 is set;
+- in the coast the computed pulse is about 270 counts, so the coast runs on the minimum at
+  λ 0.93 (it does not cut fuel);
+- in a stop that survives, the bit clears and the pulse climbs as soon as the computed pulse
+  passes the minimum. Nothing else among its fuel flags changes. The "release" is only that.
+
+So the question was why the computed pulse came late. `watch` on the ECM's air model
+(0xFFFEA31C) beside the engine model's `air_mg` answered it. Through the stop the plant's air
+rose 50 % and the model's 30 %, and λ passed the burn limit (1.6) before the pulse left the
+minimum. Lifting off full pedal the opposite: the plant's air fell with a time constant of
+about 85 ms, the model's about 160 ms, λ 0.54 and a quarter second of misfire. Both say the
+plant's manifold [I] fills and empties faster than the ECM's model of it. At 12 L the stop
+survived but the lift still misfired. At 16 L both are clean. What the TCU sends was not
+needed for this; the coast's missing fuel cut may still be.
+
+The result [O, emulated], one 78 s run from `sim_open`:
+
+| | |
+|---|---|
+| Pull-away and cruise | 1 → 5, 88 km/h at 20 % pedal, λ 1.00, no misfire |
+| 80 % pedal | about 700 mg of air a cylinder, λ 0.84, 4th to 110 km/h |
+| Lift-off | upshifts to 7th, λ 0.82 for a second, no misfire |
+| Coast | locked up in 7th, the injectors on their minimum, λ 0.93 |
+| Stop, half brake | down through the gears to rest, lowest 494 rpm, λ at most 1.34, no misfire; idles in D at about 670 rpm |
+| Stop, full brake | lowest about 310 rpm, 2 misfires: the gearbox model [I] is still in 6th at 33 km/h |
+| Codes | none stored; pending P0603, P0088 (rail high, from the gentle drive) and P0087 (rail low, from the full-pedal run): the plant's rail follows a table by rpm [I], not the ECM's pump command |
+
+`crates/patina-virtual/tests/qx56.rs` checks the drive: it never stalls, reaches 7th and
+110 km/h, stops and idles, and stores no code.
+
 ## Scripts, and what became of them
 
 Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
@@ -478,3 +522,5 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
   hears the set's messages it omits and gives their signals to the vehicle (step 13).
 - `[sim.valve_lift]` and the canonical signals `intake_lift_target` / `intake_lift`: the
   engine's intake valve lift, commanded over the bus (step 13).
+- The engine model's burns carry the injector pulses that made their fuel (`pulses_ms`),
+  shown by `sim_probe` `burns: each` (step 14).

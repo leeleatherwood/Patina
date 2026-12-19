@@ -213,7 +213,8 @@ part load, full load, several speeds):
 | `injector_gps`, `injector_dead` (and, on a CPU32 board, the crank outputs' `injector_offset`) | the controller's injector flow constant; its opening-time table by supply voltage; any offset its output chip adds to each pulse |
 | `fuel_film`, `fuel_film_map`, `fuel_vapor` | the controller's transient-fuel (wall-film) model: the share that wets the port wall and its time constant, by temperature and load |
 | `mbt_advance`, `mbt_by_air` | the controller's base or best spark tables at the same load |
-| `idle_bypass`, `manifold_l`, `friction`, `pumping`, `inertia` | the idle air the controller commands at a steady warm idle, against the air the model needs |
+| `idle_bypass`, `friction`, `pumping`, `inertia` | the idle air the controller commands at a steady warm idle, against the air the model needs |
+| `manifold_l` | the controller's air estimate against the model's air per cylinder through a pedal step, a lift-off and a stop from a coast: they should rise and fall together. A manifold that fills faster than the controller's model of it leaves the controller's fuel behind its air: lean and stalling as the air rises, rich and misfiring as it falls |
 | `tdc`, `ivc_btdc` | the controller's angle constants; the cam's published timing |
 | `[torque]` | published curves [W] or invented [I]: the controller does not know torque unless it has a torque model |
 

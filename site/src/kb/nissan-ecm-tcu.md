@@ -166,6 +166,7 @@ the engine stopped. Nothing was written to it.
 | It checks its VVEL module by challenge and response: a byte in `0x22B` byte 6, its complement expected back in `0x22A` byte 6, else P1606. Without the answer the engine stops | [O], simulator |
 | It sends the intake valve lift it asks for in `0x22B` bytes 0–1 (at most `0x1387`, about 26 % of that at a warm idle, all of it with the pedal pressed) and reads the lift reached from `0x22A`. A mode byte (`0xFFFEA6F2`) picks the target: 5 running; 7, a fail-safe, drives it to the clamp | [O], simulator; full lift at `0x1387` [I] |
 | It measures intake cam timing as the crank angle from a reference tooth to the first cam edge after each crank gap, and expects 100°. Read wrong, it stores P0011 / P0021 after about 14 s, puts its VVEL in the fail-safe and the idle hunts and stalls. With the simulated cam wheels placed to read 100°, it idles with no stored code | [O], simulator; the real wheels' teeth [I] |
+| Driven in its virtual car it pulls away, shifts through seven gears, takes full pedal to 110 km/h, coasts and stops without stalling or storing a code. Below a minimum injector pulse (0.63 ms there) it holds the minimum: coasting closed-throttle it does not cut fuel, and through a stop its fuel follows its own model of the manifold, which the engine model's manifold had to be fitted to | [O], simulator; the manifold [I] |
 
 Its shaft speeds, forward gear codes and torque cut were not seen with the engine off.
 

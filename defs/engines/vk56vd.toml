@@ -74,8 +74,15 @@ pumping = true            # the pistons also lose the manifold's depression
 # model of the manifold empties slower than a 4 L one: the plant's air per cylinder fell 60 %
 # in the 0.2 s after the first fires while the ECM's model (0xFFFEA31C) fell 35 %, the mixture
 # reached λ 0.4 and the engine died. At 8 L it stumbles once (to about 400 rpm) and runs
-# [O, simulator, 2026-12-19].
-manifold_l = 8.0
+# [O, simulator, 2026-12-19]. Driven, 8 L still emptied and filled faster than the ECM's model:
+# in a hard stop after a coast the plant's air rose 50 % while the model's rose 30 % and the
+# ECM held its injectors at their minimum pulse (0.587 ms) until λ passed 1.6 and the engine
+# stalled; lifting off full pedal at 3000 rpm the model fell with a time constant of about
+# 160 ms, the plant's about 85 ms, and the engine misfired rich (λ 0.54) for a quarter second.
+# At 16 L the model follows the plant through both and neither happens [O, simulator,
+# 2026-12-19]. 16 L is about three times the real plenum's volume: what it stands for is the
+# ECM's model, not the manifold [I].
+manifold_l = 16.0
 starter = [150.0, 220.0]  # starter torque, N·m, and the speed it can turn the engine to
 # The starter's current while cranking [I]: a V8's draws 150–250 A, pulling a healthy battery
 # (12.6 V, about 12 mΩ with its cables: `Controls`) to about 10 V. The ECM needs that sag: it
