@@ -50,9 +50,7 @@ page you need rather than guessing:
    a new crate or module updates the crate map. The generated reference comes from the code:
    regenerate it with `PATINA_BLESS=1 cargo test -p patina-cli docs` (a plain `cargo test`
    fails when it is stale). A new controller fact goes into `notes/KNOWLEDGE.md` with its grade
-   first, then into the knowledge-base page. The site is public: no local paths, VINs,
-   immobilizer data, security-access keys or seeds, links to unlicensed images or definitions,
-   or notes on which session did what. After a commit that changes code or definitions, the
+   first, then into the knowledge-base page. After a commit that changes code or definitions, the
    docs-check hook (`.claude/hooks/docs_check.py`) lists the pages to check: read them against
    the diff and fix what is untrue in a follow-up commit, or say nothing needs to change.
 10. **Patina's material and a user's stay apart.** Images, a vehicle build, scripts written for
