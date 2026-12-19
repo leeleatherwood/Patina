@@ -144,7 +144,7 @@ cargo run --release -p patina-virtual --example reflash -- 9GC4B.bin --backup ba
 flashed 1015296 bytes; backup ea261894…; read back a15bfad0… (171 bytes differ from the image, all in the loader's own spans)
 ```
 
-That run took about seven and a half minutes on a desktop PC.
+That run took about four minutes on a desktop PC.
 
 ## Related
 
