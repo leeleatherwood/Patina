@@ -1,0 +1,260 @@
+# Nissan powertrain CAN, ECM <-> TCU, VQ40DE / VK56DE generation
+# (D40 Frontier, TA60 Armada era; RE5R05A transmission).
+#
+# Bit fields are big-endian ("Motorola forward"): `byte`, `msb` (7 = most significant bit of
+# that byte), `len`. Physical value = raw * scale + offset.
+
+name = "Nissan legacy powertrain CAN (ECM <-> TCU)"
+bitrate = 500_000
+note = """
+Not yet confirmed on the Armada VK56DE ECM; expected to be the same family [I]. Where the
+decode left a gap, the choice made here is marked [I] and explained in the signal's note."""
+sources = [
+  "AllDogs Offroad decode of a VQ40DE ECM (DH1, 23710-9CF0A, software 9CJ3A, SH7058)",
+  "AllDogs logs of a running 2015 Frontier",
+  "8hp-tcu-open/docs/reference/nissan-ecm-tcm-interface.md",
+]
+
+# ---- TCU -> ECM ------------------------------------------------------------------------------
+
+[[message]]
+name = "TCU_GEAR"
+id = 0x174
+sender = "tcu"
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "B0-B2 carry two 12-bit torque-format values (constant FF E7 1C in the logs), not modelled; B5 flags; B6-B7 unused by the ECM. `data` sends the logged FF E7 1C: zeros read as -400 N·m torque limits, and the VK56DE ECM (9GC4B) then holds its throttle at idle whatever the pedal [O, simulator]."
+counter = { byte = 4, msb = 3, len = 4 }
+data = "FF E7 1C 00 00 00 00 00"
+
+[[message.signal]]
+name = "gear_target"
+sig = "gear_target_code"
+byte = 3
+msb = 7
+len = 4
+evidence = "O"
+note = "B3 high nibble: target gear; equal nibbles = no shift pending"
+
+[[message.signal]]
+name = "gear_engaged"
+sig = "gear_engaged_code"
+byte = 3
+msb = 3
+len = 4
+evidence = "O"
+note = "B3 low nibble: engaged gear"
+
+[[message]]
+name = "TCU_SPEEDS"
+id = 0x176
+sender = "tcu"
+dlc = 7
+period_ms = 10
+evidence = "O"
+note = "B4/B5/B6[7] 17-bit plausibility value not modelled (00 in the logs)"
+counter = { byte = 6, msb = 3, len = 4 }
+
+[[message.signal]]
+name = "output_speed"
+sig = "output_shaft_speed"
+byte = 0
+msb = 7
+len = 16
+evidence = "I"
+note = "B0:B1 output-shaft speed; ratio to B2:B3 matches RE5R05A gears [O]; about 1 rpm/bit [I]"
+
+[[message.signal]]
+name = "turbine_speed"
+sig = "turbine_speed"
+byte = 2
+msb = 7
+len = 16
+evidence = "I"
+note = "B2:B3 turbine speed (about 0.91 x engine rpm in the logs) [O]; about 1 rpm/bit [I]"
+
+[[message]]
+name = "TCU_SHIFT"
+id = 0x177
+sender = "tcu"
+dlc = 6
+period_ms = 10
+evidence = "O"
+note = "6 bytes on the truck; the ROM copies 8 (mailboxes accept any length)"
+
+[[message.signal]]
+name = "torque_reduction"
+sig = "torque_reduction_request"
+byte = 4
+msb = 7
+len = 8
+scale = 0.00390625  # 1/256
+evidence = "O"
+note = "B4/256 = fraction of net torque to remove; non-zero only during upshifts"
+
+[[message.signal]]
+name = "shift_type"
+sig = "shift_type_code"
+byte = 5
+msb = 6
+len = 4
+evidence = "O"
+note = "B5[6:3]; 0xF = no shift"
+
+[[message]]
+name = "TCU_STATUS"
+id = 0x560
+sender = "tcu"
+dlc = 4
+period_ms = 100
+evidence = "O"
+note = "loss -> U0101"
+
+[[message.signal]]
+name = "atf_temp"
+sig = "atf_temperature"
+byte = 0
+msb = 7
+len = 8
+offset = -50.0
+evidence = "I"
+note = "B0 = degC + 50 (code subtracts 50; truck values 47-68 degC)"
+
+[[message.signal]]
+name = "ident_page"
+sig = "ident_page"
+byte = 1
+msb = 7
+len = 8
+evidence = "O"
+note = "B1 page: 0x10-0x15 calibration ID, 0x16-0x17 CVN; fault pages must be 00"
+
+[[message.signal]]
+name = "ident_data"
+sig = "ident_data"
+byte = 2
+msb = 7
+len = 8
+evidence = "O"
+note = "B2 page data"
+
+# ---- ECM -> TCU ------------------------------------------------------------------------------
+# Torque format shared by 0x180 / 0x160: 12 bits, N*m = raw * 0.5 - 400, raw 0xFFF = invalid.
+# Scaling [O]; meaning of each value [O] from the torque-cut logs.
+# Pedal: 10 bits, 100/1024 %/bit [O].
+
+[[message]]
+name = "ECM_TORQUE"
+id = 0x180
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "B0:B1 engine-speed-like value not modelled (scaling unclear)"
+counter = { byte = 6, msb = 3, len = 4 }
+
+[[message.signal]]
+name = "torque_actual"
+sig = "engine_torque_actual"
+byte = 2
+msb = 7
+len = 12
+scale = 0.5
+offset = -400.0
+invalid = 0xFFF
+evidence = "O"
+note = "B2:B3[7:4]; drops during a 0x177 torque cut"
+
+[[message.signal]]
+name = "torque_demand"
+sig = "engine_torque_demand"
+byte = 3
+msb = 3
+len = 12
+scale = 0.5
+offset = -400.0
+invalid = 0xFFF
+evidence = "O"
+note = "B3[3:0]:B4; unchanged during a torque cut"
+
+[[message.signal]]
+name = "pedal"
+sig = "pedal_position"
+byte = 5
+msb = 7
+len = 10
+scale = 0.09765625  # 100/1024
+evidence = "O"
+note = "B5:B6[7:6]; a filtered copy of 0x160's (about 20 ms older)"
+
+[[message]]
+name = "ECM_PEDAL"
+id = 0x160
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "I"
+note = "DLC not recorded in the decode; 8 assumed [I]"
+
+[[message.signal]]
+name = "torque_demand"
+sig = "engine_torque_demand"
+byte = 0
+msb = 7
+len = 12
+scale = 0.5
+offset = -400.0
+invalid = 0xFFF
+evidence = "O"
+note = "B0:B1[7:4]; equals 0x180's demand torque"
+
+[[message.signal]]
+name = "torque_actual"
+sig = "engine_torque_actual"
+byte = 1
+msb = 3
+len = 12
+scale = 0.5
+offset = -400.0
+invalid = 0xFFF
+evidence = "I"
+note = "B1[3:0]:B2; close to actual torque, not identical to 0x180's"
+
+[[message.signal]]
+name = "pedal"
+sig = "pedal_position"
+byte = 3
+msb = 7
+len = 10
+scale = 0.09765625
+evidence = "O"
+note = "B3:B4[7:6]; the fresher pedal source"
+
+[[message.signal]]
+name = "pedal_complement"
+sig = "pedal_position_complement"
+byte = 5
+msb = 7
+len = 10
+scale = 0.09765625
+evidence = "O"
+note = "B5:B6[7:6] = 1023 - pedal raw (integrity check)"
+
+[[message]]
+name = "ECM_ENGINE"
+id = 0x1F9
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "O"
+
+[[message.signal]]
+name = "engine_speed"
+sig = "engine_speed"
+byte = 2
+msb = 7
+len = 16
+scale = 0.125
+evidence = "O"
+note = "B2:B3 big-endian, 0.125 rpm/bit (DBC)"

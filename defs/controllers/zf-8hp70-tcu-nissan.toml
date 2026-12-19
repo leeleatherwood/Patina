@@ -1,0 +1,39 @@
+# The 8HP70 Gen 1 TCU running AllDogs Offroad's open firmware in its Nissan profile
+# (8hp-tcu-open, `TCU_VEHICLE=NISSAN`): the same hardware as zf-8hp70-tcu-1034420267, speaking
+# the legacy Nissan powertrain protocol to a VQ40DE / VK56DE-generation ECM in place of the
+# RE5R05A's TCU.
+#
+# What it sends is [W] from that project's README and nissan-ecm-tcm-interface.md: 0x174 /
+# 0x176 / 0x177 every 10 ms and 0x560 every 100 ms, true 8HP gears 1–8 in 0x174, the 8HP's
+# torque-intervention amounts in 0x177 B4, its own ID "8HP001" and a CVN in 0x560's pages. The
+# real ECM (VQ40DE, 9CJ3A) accepted that transmit set with no transmission fault on their bench.
+# The project's profile is not flashable yet; this is its behaviour as Patina's simulator models
+# it (the generic legacy-TCU behaviour, with the 8HP70's gearbox behind it).
+
+name = "ZF 8HP70 Gen 1 TCU, open firmware, Nissan profile"
+kind = "tcu"
+family = "bosch-8hp-gen1"
+behavior = "nissan-legacy-tcu"
+message_set = "nissan-legacy-pt"
+
+[identity]
+calibration_id = "8HP001"
+cvn = 0x8001
+cpu = "SH7254R"
+evidence = "W"
+note = "calibration ID 8HP001 per the 8hp-tcu-open README (0x560 reports the TCU's own ID); its CVN's value is not given there: 0x8001 is a placeholder [I]"
+
+[profile]
+gear_codes = { park_neutral = [0], reverse = [9], forward_max = 8, unknown_as = "P/N", evidence = "W", note = "true 8HP gears 1–8 as gear numbers (README: 'driven by the true 8HP gears'); P/N = 0 and R = 9 as the RE5R05A's [I]" }
+
+[[profile.monitor]]
+messages = ["ECM_TORQUE", "ECM_ENGINE"]
+timeout_ms = 500
+dtc = "U0100"
+action = "limp"
+evidence = "I"
+note = "the profile's timeouts are about 5 x period once the frames flow (nissan-ecm-tcm-interface.md: 'suggested profile timeouts', 50 ms for 10 ms frames) [W]; the simulator's monitor counts from power-up, before the ECM's first frame, so 500 ms as the other legacy TCUs; the fault code and the limp reaction are the simulator's choice [I]"
+
+[params]
+pedal_integrity_fault = "MOCK-PEDAL-INTEGRITY"
+atf_temp_c = 70.0

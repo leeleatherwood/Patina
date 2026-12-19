@@ -1,0 +1,58 @@
+# Standard spark tables. Values in degrees; load axes may be manifold pressure, air mass per
+# cylinder, or the controller's own calculated load (least portable, use only if that is what
+# the controller indexes by).
+
+[[table]]
+id = "spark.base"
+name = "Base spark advance"
+category = "Spark"
+values = ["spark_advance"]
+x = ["engine_speed"]
+y = ["manifold_pressure", "air_mass", "engine_load", "throttle_angle"]
+
+# GM's high-octane spark table is its base spark advance: the corrections are added to it.
+# (Nissan's ignition timing maps are not: they are trims added to an advance the ECM
+# computes, so they stay Nissan tables.)
+[[table.import]]
+tool = "tunerpro"
+name = "spark high-octane"
+values = "spark_advance"
+x = "engine_speed"
+y = "air_mass"
+evidence = "W"
+note = "GM P01 / P59 XDFs: the high-octane spark table, by its description."
+
+[[table.import]]
+tool = "tunerpro"
+name = "high octane spark"
+values = "spark_advance"
+x = "engine_speed"
+y = "air_mass"
+evidence = "W"
+note = "GM P01 / P59 XDFs: the high-octane spark table, by its description."
+
+[[table.import]]
+tool = "tunerpro"
+name = "open throt, high oct"
+values = "spark_advance"
+x = "engine_speed"
+y = "air_mass"
+evidence = "W"
+note = "GM P01 / P59 XDFs: the high-octane spark table, by its description."
+
+[[table]]
+id = "spark.knock.retard_max"
+name = "Maximum knock retard"
+category = "Spark / Knock"
+values = ["spark_retard"]
+x = ["engine_speed"]
+y = ["manifold_pressure", "air_mass", "engine_load", "throttle_angle"]
+note = "The most retard knock control may apply."
+
+[[table]]
+id = "spark.coolant_correction"
+name = "Spark correction by coolant temperature"
+category = "Spark / Corrections"
+values = ["spark_advance"]
+x = ["temperature"]
+note = "Added to the base advance; negative values retard."

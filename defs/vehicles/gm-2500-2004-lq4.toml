@@ -1,0 +1,18 @@
+name = "2004 GM 2500 pickup, LQ4, 4L80E, 2wd"
+engine = "lq4"
+ecm = "gm-pcm-p59"
+transmission = "4l80e"
+note = "The vehicle of the stock P59 image the simulator runs (OS 12587603, '2004 2500 LQ4 Auto 2wd'). Its PCM is also its transmission controller; the controller's [sim] puts its board in this vehicle (the drivetrain behind the engine)."
+
+# The axle ratio is the image's own (calibration 0x1FEDC = 16794 / 4096 = 4.10) [O]; the
+# tire LT245/75R16 [W: the usual fitment], mass, driveline efficiency, rolling resistance and
+# drag are guesses [I].
+[chassis]
+mass_kg = 2900
+tire_diameter_in = 30.5
+final_drive = 4.10
+driveline_efficiency = 0.88
+rolling_resistance = 0.012
+cd_a = 1.6
+evidence = "I"
+note = "final drive from the PCM's calibration [O]; the rest guessed"

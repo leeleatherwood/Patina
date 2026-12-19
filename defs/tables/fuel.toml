@@ -1,0 +1,54 @@
+# Standard fuel tables. Mixture targets are lambda (fuel-independent); a controller that stores
+# AFR declares unit = "AFR" in its map and Patina converts (gasoline, 14.7).
+
+[[table]]
+id = "fuel.lambda_target"
+name = "Target lambda"
+category = "Fuel"
+values = ["lambda"]
+x = ["engine_speed"]
+y = ["manifold_pressure", "air_mass", "engine_load", "throttle_angle"]
+
+[[table.import]]
+tool = "romraider"
+name = "Target AFR Map (16x16)"
+values = "lambda"
+x = "engine_speed"
+y = "engine_load"
+evidence = "W"
+note = "Nissan RomRaider definitions: the target air-fuel ratio, by its description."
+
+[[table.import]]
+tool = "romraider"
+name = "Target AFR Map (8x8)"
+values = "lambda"
+x = "engine_speed"
+y = "engine_load"
+evidence = "W"
+note = "Nissan RomRaider definitions: the target air-fuel ratio, by its description."
+
+[[table]]
+id = "fuel.ve"
+name = "Volumetric efficiency"
+category = "Fuel / Airflow"
+values = ["percent", "ve_mass"]
+x = ["engine_speed"]
+y = ["manifold_pressure", "air_mass", "engine_load", "throttle_angle"]
+
+# GM's VE table is stored as air mass × temperature per pressure, not as a percentage.
+[[table.import]]
+tool = "tunerpro"
+name = "main ve table"
+values = "ve_mass"
+x = "engine_speed"
+y = "manifold_pressure"
+evidence = "W"
+note = "GM P01 / P59 XDFs: the main VE table, by its description."
+
+[[table]]
+id = "fuel.injector.dead_time"
+name = "Injector dead time"
+category = "Fuel / Injectors"
+values = ["time"]
+x = ["voltage"]
+note = "Time an injector takes to open, by battery voltage."

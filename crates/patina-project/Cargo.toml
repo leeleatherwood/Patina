@@ -1,0 +1,18 @@
+[package]
+name = "patina-project"
+description = "Tune projects: a stock image that is never modified, standard tables per version, and the history, in a git repository"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-cal = { path = "../patina-cal" }
+patina-defs = { path = "../patina-defs" }
+patina-session = { path = "../patina-session" }
+gix = { version = "0.91", default-features = false, features = ["sha1", "index", "revision"] }
+serde = { version = "1", features = ["derive"] }
+toml = "1.2.3"
+
+[lints]
+workspace = true

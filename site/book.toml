@@ -1,0 +1,29 @@
+[book]
+title = "Patina"
+description = "Open-source, AI-first tuning and powertrain-integration suite: how to use it."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+# A link in SUMMARY.md to a file that does not exist is an error, not a new empty page.
+# A draft chapter, `- [Title]()`, shows greyed out in the menu.
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+# No "8.1." chapter numbers in the menu: this is a reference site, not a book read in order.
+no-section-label = true
+additional-css = ["theme/custom.css"]
+# git-repository-url and edit-url-template go here once the repository has a public remote.
+
+[output.html.search]
+enable = true
+
+[output.html.print]
+enable = true
+
+# Every page as plain markdown, includes resolved (book/markdown/): llms.py builds llms.txt
+# and llms-full.txt from it for AI readers. With two outputs, the site itself is book/html/.
+[output.markdown]

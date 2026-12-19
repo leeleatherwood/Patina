@@ -1,0 +1,34 @@
+[package]
+name = "patina-engine"
+description = "The Patina engine: owns the session, definitions and hardware; serves the desktop app and AI clients (MCP over local HTTP or stdio)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-obd = { path = "../patina-obd" }
+patina-transport = { path = "../patina-transport" }
+patina-cal = { path = "../patina-cal" }
+patina-flash = { path = "../patina-flash" }
+patina-project = { path = "../patina-project" }
+patina-romraider = { path = "../patina-romraider" }
+patina-tunerpro = { path = "../patina-tunerpro" }
+patina-re = { path = "../patina-re" }
+toml = "1.2.3"
+patina-session = { path = "../patina-session" }
+patina-sim = { path = "../patina-sim" }
+patina-virtual = { path = "../patina-virtual" }
+patina-vendor = { path = "../patina-vendor" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tiny_http = "0.12"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[dev-dependencies]
+patina-nissan = { path = "../../vendors/patina-nissan" }
+
+[lints]
+workspace = true

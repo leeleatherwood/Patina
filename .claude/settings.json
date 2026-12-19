@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit *)",
+            "shell": "bash",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 0; out=$(codebase-memory-mcp cli --quiet index_repository \"{\\\"repo_path\\\":\\\"$root\\\",\\\"mode\\\":\\\"full\\\"}\" 2>&1); case \"$out\" in *'\"status\":\"indexed\"'*) ;; *) echo '{\"systemMessage\":\"codebase-memory re-index after commit did not report status: indexed\"}' ;; esac",
+            "timeout": 120,
+            "statusMessage": "Re-indexing codebase memory"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit *)",
+            "shell": "bash",
+            "command": "python -X utf8 \"$(git rev-parse --show-toplevel)/.claude/hooks/docs_check.py\"",
+            "timeout": 30,
+            "statusMessage": "Checking whether the docs need updating"
+          }
+        ]
+      }
+    ]
+  }
+}

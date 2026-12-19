@@ -1,0 +1,500 @@
+# AllDogs' D-N5 8-gear ECM patch (8hp-d40-ecm-flash, made for the VQ40DE ECM's 9CJ3A), ported to
+# the 2011 Armada VK56DE ECM's software 9GC4B: the ECM takes gears 1-8 from 0x174 (a ZF 8HP
+# reporting its true gears) instead of reading 8th as 1st.
+#
+# Every edit is the 9CJ3A edit of the same site id (S, R, T, G, K, P: 8gear_patch_spec.md) found
+# again in the 9GC4B by its code and data [O: Patina's disassembly of the image]. The decode, the
+# ratio-table users, the torque-cut scaling, the inverse-ratio chain, the gear class, the gear
+# window, the top-gear test and the per-gear tables are the 9CJ3A's code at new addresses (the
+# 0x174 cells are 0xFFFF10D8 engaged - 1 / 0xFFFF10D9 target - 1, copied to 0xFFFF10D6 / 10D7;
+# the gear number is 0xFFFF15F9). Where the 9GC4B differs:
+# - R3 has no counterpart: the 9GC4B's equivalent (0x43938) already reads the 8-entry table
+#   0x1020C with clamp 7; only three users read the 5-entry table 0x10202.
+# - B has no counterpart: no routine reads per-gear byte tables with a clamp of 4 there.
+# - G1: one literal serves every entry of 0x9108, so 8th reads 7th's cell (entry 6) rather than
+#   a cell of its own; with D-N5's decision B (8th held at 7th's value) the value is the same.
+#   Unlike the 9CJ3A, the 9GC4B steps the value down too (0x9118 = 0xA4), so it follows the
+#   gear rather than latching the highest.
+# - K3: the copy keeps the stock top ratio 0.834 exactly (the 9CJ3A's 0.839 equals the 8HP's 7th;
+#   the 9GC4B's does not).
+# - P3: the 9GC4B's per-gear limit 0xF41E is 0x7FFF (no limit) in every gear: nothing to remap.
+# - P6: the gear-list search also reads a second per-gear table, 0xDD38, remapped the same way.
+# - P8 (not in D-N5, found by driving the patched image in the virtual car, 2026-12-18): the
+#   routine at 0x76106 loads a torque controller's parameters (0xFFFF1642 / 1644, 1670 / 1672 /
+#   1674, 179E-17A2) from per-gear tables indexed by the gear number 0xFFFF15F9 - 1, nine slots,
+#   only the RE5's five filled: with gears 6-8 it loaded zeros, the torque factor 0xFFFF1A30 fell
+#   to 0 and the target torque 0xFFFF1B90 with it (throttle shut, whatever the pedal). Two of its
+#   four table sets are filled (0xAA9A + 0x9723, 0xA9E6 + 0x96F6); the other two hold one
+#   neutral value in all nine slots and are left.
+# - Not changed, as in D-N5: the downshift cut's 4 x 4 map 0xA35C (engaged clamped to 1..4,
+#   target to 0..3); the 9GC4B's 5-entry upshift offset 0xF270 (0x7DD4C, target clamped to 4)
+#   is zero in every gear.
+#
+# Values [D]: D-N5's method with the 9GC4B's own RE5R05A ratios (3.827 2.368 1.520 1.000 0.834
+# from 0x10202): an 8HP gear takes the stock value of the RE5 gear nearest in ratio (8HP 1st-8th
+# -> RE5 1 1 2 3 3 4 5 5), and tables whose stock values times the ratio are constant are
+# recomputed from the 8HP ratio (exact at 1.000). A ratio-matched starting point, not a drive
+# calibration [I]. New tables go in erased space at 0x19900-0x1991F (0x133C0-0x1FFFF is 0xFF,
+# nothing points into it).
+#
+# Checksums [O: each reproduces the stock image's stored value]: Nissan "alt" (sum and xor of
+# 0x2040C-0x2258B), the 16-bit sum of 0x20002-0xFFFFF at 0x20000, "alt2" (sum and xor of the
+# 32-bit words from 0x8204, the word at 0x20000 and their own places left out), the 16-bit sum of
+# 0x8202-0x1FFFF at 0x8200 — fixed in that order, each later range holding the earlier results.
+#
+# Nothing has been flashed. Checked in the emulator: crates/patina-virtual/tests/eight_hp.rs,
+# on a 9GC4B image in a project's images/.
+
+name = "9GC4B: gears 1-8 from 0x174 (D-N5 ported)"
+controller = "nissan-ecm-vk56de-armada-2011"
+size = 0x100000
+endian = "big"
+match = [{ at = 0x7000, text = "9GC4B" }]
+stock_sha256 = "ea26189422ae444de251f73c101491a03bf49a03bdb70418bf913ece8032c8de"
+evidence = "O"
+note = "Sites found by disassembly and checked by running the image [O]; per-gear values derived by D-N5's nearest-ratio method [D], their effect on the drive [I]. Source: AllDogs, 8hp-d40-ecm-flash 8gear_patch_spec.md (GPL-3.0)."
+
+[[checksum]]
+algorithm = "sum32"
+range = [0x2040c, 0x2258c]
+at = 0x20404
+
+[[checksum]]
+algorithm = "xor32"
+range = [0x2040c, 0x2258c]
+at = 0x20408
+
+[[checksum]]
+algorithm = "sum16"
+range = [0x20000, 0x100000]
+at = 0x20000
+
+[[checksum]]
+algorithm = "sum32"
+range = [0x8204, 0x100000]
+at = 0x9690
+skip = [[0x9688, 0x968c], [0x20000, 0x20004]]
+
+[[checksum]]
+algorithm = "xor32"
+range = [0x8204, 0x100000]
+at = 0x9688
+skip = [[0x9690, 0x9694], [0x20000, 0x20004]]
+
+[[checksum]]
+algorithm = "sum16"
+range = [0x8200, 0x20000]
+at = 0x8200
+
+[[edit]]
+site = "S1"
+at = 0xe38a4
+old = "e208"
+new = "e209"
+note = "target nibble limit `mov #8,r2` -> `mov #9,r2` (9CJ3A S1 0xE26E8): nibble 8 gives 0xFFFF10D9 = 7, not 0 (1st)"
+
+[[edit]]
+site = "S2"
+at = 0xe39b4
+old = "e608"
+new = "e609"
+note = "engaged nibble limit `mov #8,r6` -> `mov #9,r6` (9CJ3A S2 0xE2826): nibble 8 gives 0xFFFF10D8 = 7"
+
+[[edit]]
+site = "S3"
+at = 0xe38dc
+old = "8801891788028915"
+new = "70ffc8f889167001"
+note = "target nibble -> 0xFFFF2A65 chain: `cmp/eq #1; bt; cmp/eq #2; bt` -> `add #-1,r0; tst #0xF8,r0; bt 0xE3910; add #1,r0`: nibbles 1..8 -> class 0 (8 left the cell stale) (9CJ3A S3)"
+
+[[edit]]
+site = "S4"
+at = 0xe3928
+old = "8801891788028915"
+new = "70ffc8f889167001"
+note = "target nibble -> 0xFFFF28CE chain, the same range test (`bt 0xE395C`): nibbles 1..8 -> 8, in gear (9CJ3A S4)"
+
+[[edit]]
+site = "R1"
+at = 0x4953c
+old = "00010202"
+new = "0001020c"
+note = "literal 0x10202 (5 entries) -> 0x1020C (8): engaged gear 0xFFFF10D6 -> 0xFFFF1680+4 (9CJ3A R1)"
+
+[[edit]]
+site = "R1"
+at = 0x4935e
+old = "ee04"
+new = "ee07"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "R1"
+at = 0x4936a
+old = "e604"
+new = "e607"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "R2"
+at = 0x51464
+old = "00010202"
+new = "0001020c"
+note = "literal 0x10202 (5 entries) -> 0x1020C (8): engaged gear, ratio x 0xFFFF1126+20 >> 10 (9CJ3A R2)"
+
+[[edit]]
+site = "R2"
+at = 0x5125a
+old = "e504"
+new = "e507"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "R2"
+at = 0x51262
+old = "e604"
+new = "e607"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "R4"
+at = 0xf2ea0
+old = "00010202"
+new = "0001020c"
+note = "literal 0x10202 (5 entries) -> 0x1020C (8): min(engaged, target), ratio x 0xFFFF112C+14 + cal 0x8F50 (9CJ3A R4)"
+
+[[edit]]
+site = "R4"
+at = 0xf2c42
+old = "e604"
+new = "e607"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "R4"
+at = 0xf2c48
+old = "e204"
+new = "e207"
+note = "gear clamp `mov #4` -> `mov #7`"
+
+[[edit]]
+site = "T1"
+at = 0x6af0c
+old = "0000e1c6"
+new = "00019900"
+note = "upshift first-step table 0xE1C6 (4 entries, 0x9A) -> 7 entries (9CJ3A T1 0x10409)"
+
+[[edit]]
+site = "T1"
+at = 0x19900
+old = "ffffffffffffffff"
+new = "9a9a9a9a9a9a9aff"
+note = "new table: upshifts into 2nd..8th, by nearest ratio (all 0x9A, as stock)"
+
+[[edit]]
+site = "T1"
+at = 0x6af10
+old = "0000d714"
+new = "00019908"
+note = "upshift table 0xD714 (4 entries, 0x57) -> 7 entries (9CJ3A T1 0xF9C1)"
+
+[[edit]]
+site = "T1"
+at = 0x19908
+old = "ffffffffffffffff"
+new = "57575757575757ff"
+note = "new table: upshifts into 2nd..8th (all 0x57, as stock)"
+
+[[edit]]
+site = "T1"
+at = 0x6ae32
+old = "e404"
+new = "e407"
+note = "target clamp `mov #4,r4` -> `#7`"
+
+[[edit]]
+site = "T1"
+at = 0x6ae38
+old = "e604"
+new = "e607"
+note = "target clamp `mov #4,r6` -> `#7`"
+
+[[edit]]
+site = "T2"
+at = 0x6b15c
+old = "0000d70f"
+new = "00019910"
+note = "table 0xD70F (index 1..4; 0xD714 follows it) -> 8 entries, index 1..7 (9CJ3A T2 0xF9BC)"
+
+[[edit]]
+site = "T2"
+at = 0x19910
+old = "ffffffffffffffff"
+new = "0000000000000000"
+note = "new table (all 0, as stock)"
+
+[[edit]]
+site = "T2"
+at = 0x6af38
+old = "e404"
+new = "e407"
+note = "target clamp `mov #4,r4` -> `#7`"
+
+[[edit]]
+site = "T2"
+at = 0x6af40
+old = "e204"
+new = "e207"
+note = "target clamp `mov #4,r2` -> `#7`"
+
+[[edit]]
+site = "G1"
+at = 0xf245c
+old = "88068b03d1248516a0026603e600ee01"
+new = "d12570fac8fe8b028516a0016603ee01"
+note = "7th/8th lookup: `mov.l @(0xF24F4),r1; add #-6,r0; tst #0xFE,r0; bf 0xF246A; mov.w @(12,r1),r0; bra 0xF246C; mov r0,r6; mov #1,r14`: index 6 and 7 read entry 6 (0x9114), anything else aborts as before (stock: 7 aborted). 8th shares 7th's cell: decision B, as the 9CJ3A's 8th cell is held at 7th's value (9CJ3A G1)"
+
+[[edit]]
+site = "G2"
+at = 0x54fa2
+old = "8b05"
+new = "0009"
+note = "`bf 0x54FB0` after `cmp/eq #4,r0` -> nop: target 6th..8th classed like 4th/5th (9CJ3A G2)"
+
+[[edit]]
+site = "K1"
+at = 0x8715
+old = "05"
+new = "08"
+note = "gear-number window max: 0xFFFF15F9 in 0x8716 (1)..0x8715 (5) at 0x76056 / 0x76086 -> 8 (9CJ3A K1 0x86B8)"
+
+[[edit]]
+site = "K2"
+at = 0x1020c
+old = "0f4f0979061404000356035603560356"
+new = "12db0c92086d06ab05240400035b02ab"
+note = "8-entry ratio table 0x1020C (3.827 2.368 1.520 1.000 0.834, 5th repeated) -> 8HP70 ratios x 1024"
+
+[[edit]]
+site = "K2"
+at = 0x121b0
+old = "0f4f0979061404000356035603560356"
+new = "12db0c92086d06ab05240400035b02ab"
+note = "8-entry ratio table 0x121B0 (3.827 2.368 1.520 1.000 0.834, 5th repeated) -> 8HP70 ratios x 1024"
+
+[[edit]]
+site = "K3"
+at = 0x7c838
+old = "00010216"
+new = "00019918"
+note = "hard-coded ratio[5] of 0x1020C (stock top gear 0.834) -> a copy of it: the value read stays the stock 0x0356 (9CJ3A K3)"
+
+[[edit]]
+site = "K3"
+at = 0x7cacc
+old = "00010216"
+new = "00019918"
+note = "hard-coded ratio[5] of 0x1020C (stock top gear 0.834) -> a copy of it: the value read stays the stock 0x0356 (9CJ3A K3)"
+
+[[edit]]
+site = "K3"
+at = 0x19918
+old = "ffff"
+new = "0356"
+note = "the stock top-gear ratio 0.834 x 1024, read by 0x7C730 and 0x7C8A0"
+
+[[edit]]
+site = "P1"
+at = 0xef50
+old = "0a2c1071199d26ee2eae2eae2eae2eae"
+new = "08420c63127c17591e4b26ee2e673a5e"
+note = "per-gear words 0xEF50 (value x ratio = 9966: an engine-torque ceiling for a constant wheel torque) recomputed for the 8HP ratios, in place (9CJ3A P1 0x112C2 / 0x112D2)"
+
+[[edit]]
+site = "P1"
+at = 0xef60
+old = "0a2c1071199d26ee2eae2eae2eae2eae"
+new = "08420c63127c17591e4b26ee2e673a5e"
+note = "per-gear words 0xEF60 (value x ratio = 9966: an engine-torque ceiling for a constant wheel torque) recomputed for the 8HP ratios, in place (9CJ3A P1 0x112C2 / 0x112D2)"
+
+[[edit]]
+site = "P2"
+at = 0x9108
+old = "27da406864579884b6dfb6df"
+new = "205a3087486a5b7876ab9884"
+note = "inverse gear ratio 0x9108 (value x ratio = 39044) for 8HP 1st..6th, in place; 7th keeps the stock top value 0xB6DF (8HP 7th 0.839 against 0.834), 8th reads it too (G1). 0xF24AA's read of entry 4 runs only with cal 0x8703 bit 7 or 0x8B0B bit 7 set, both clear (9CJ3A P2)"
+
+[[edit]]
+site = "P4"
+at = 0xc8f4
+old = "000000000000000000000000000000000000000081f40000000000000000000000000000000081f400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+new = "000000000000000000000000000000000000000000000000000000000000000000000000000081f481f4000000000000000000000000000081f481f4000000000000000000000000000081f400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+note = "8x8 word matrix 0xC8F4 [target][engaged] (0x7FBB6) remapped: shift i->j takes the RE5 shift nearest in ratio (9CJ3A P4 0xE48C)"
+
+[[edit]]
+site = "P4"
+at = 0xa2dc
+old = "00140000000000000000140000000000000000281400000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+new = "00141400000000000000140000000000000000141400000000000000282814140000000000281414000000000000000000000000000000000000000000000000"
+note = "8x8 byte matrix 0xA2DC [target][engaged] (0x7FB7E) remapped the same way (9CJ3A P4 0xB314)"
+
+[[edit]]
+site = "P5"
+at = 0x80018
+old = "0000d54f"
+new = "0001991c"
+note = "target-gear axis 0xD54F (0,1,2,3) of the 4x4 maps 0xA31C / 0xA32C / 0xA33C (0x7FE6E) -> its own 8HP axis (9CJ3A P5)"
+
+[[edit]]
+site = "P5"
+at = 0x1991c
+old = "ffffffff"
+new = "01020305"
+note = "axis 1,2,3,5: 8HP 1st/2nd -> RE5 1st row, 3rd -> 2nd, 4th -> 3rd, 5th between 3rd and 4th, 6th..8th -> the 4th+ row"
+
+[[edit]]
+site = "P6"
+at = 0xdd4e
+old = "0000030303030303"
+new = "0000000303030303"
+note = "per-gear bytes 0xDD4E (index from the 0xDD3F gear-list search, 0x529BE) by nearest ratio -> 0xFFFF1B08 (9CJ3A P6 0xFF8F)"
+
+[[edit]]
+site = "P6"
+at = 0xdd38
+old = "0000050202020202"
+new = "0000000505020202"
+note = "per-gear bytes 0xDD38 (index from the 0xDD3F gear-list search, 0x529BE) by nearest ratio -> 0xFFFF1B06 (not in D-N5: the 9GC4B reads a second table here)"
+
+[[edit]]
+site = "P7"
+at = 0x7c8ee
+old = "e404"
+new = "e406"
+note = "top-gear threshold index 4 -> 6 (7th and up = RE5 5th)"
+
+[[edit]]
+site = "P7"
+at = 0x7c8fe
+old = "8804"
+new = "8806"
+note = "`cmp/eq #4,r0` -> `#6`"
+
+[[edit]]
+site = "P7"
+at = 0x7c904
+old = "890e"
+new = "0009"
+note = "`bt 0x7C924` -> nop: 8th treated like 7th (both RE5 5th) (9CJ3A P7)"
+
+[[edit]]
+site = "P8"
+at = 0xaa9a
+old = "a0e0a0e0a0e0e838e838000000000000"
+new = "a0e0a0e0a0e0a0e0a0e0e838e838e838"
+note = "per-gear words 0xAA9A+0 (→ 0xFFFF1670, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaaac
+old = "933993399339d484d484000000000000"
+new = "93399339933993399339d484d484d484"
+note = "per-gear words 0xAA9A+18 (→ 0xFFFF1672, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaabe
+old = "a0e0a0e0a0e0e838e838000000000000"
+new = "a0e0a0e0a0e0a0e0a0e0e838e838e838"
+note = "per-gear words 0xAA9A+36 (→ 0xFFFF1674, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaad0
+old = "9cb79cb79cb78a088a08000000000000"
+new = "9cb79cb79cb79cb79cb78a088a088a08"
+note = "per-gear words 0xAA9A+54 (→ 0xFFFF1642, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaae2
+old = "c788c788c788bb2abb2a000000000000"
+new = "c788c788c788c788c788bb2abb2abb2a"
+note = "per-gear words 0xAA9A+72 (→ 0xFFFF1644, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xa9e6
+old = "a0e0a0e0a0e0e838e838000000000000"
+new = "a0e0a0e0a0e0a0e0a0e0e838e838e838"
+note = "per-gear words 0xA9E6+0 (→ 0xFFFF1670, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xa9f8
+old = "933993399339d484d484000000000000"
+new = "93399339933993399339d484d484d484"
+note = "per-gear words 0xA9E6+18 (→ 0xFFFF1672, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaa0a
+old = "a0e0a0e0a0e0e838e838000000000000"
+new = "a0e0a0e0a0e0a0e0a0e0e838e838e838"
+note = "per-gear words 0xA9E6+36 (→ 0xFFFF1674, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaa1c
+old = "9cb79cb79cb78a088a08000000000000"
+new = "9cb79cb79cb79cb79cb78a088a088a08"
+note = "per-gear words 0xA9E6+54 (→ 0xFFFF1642, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0xaa2e
+old = "c788c788c788bb2abb2a000000000000"
+new = "c788c788c788c788c788bb2abb2abb2a"
+note = "per-gear words 0xA9E6+72 (→ 0xFFFF1644, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x9723
+old = "0101010101000000"
+new = "0101010101010101"
+note = "per-gear bytes 0x9723+0 (→ 0xFFFF17A0, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x9735
+old = "0101010101000000"
+new = "0101010101010101"
+note = "per-gear bytes 0x9723+18 (→ 0xFFFF17A2, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x9747
+old = "ffffffffff000000"
+new = "ffffffffffffffff"
+note = "per-gear bytes 0x9723+36 (→ 0xFFFF179F, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x96f6
+old = "0101010101000000"
+new = "0101010101010101"
+note = "per-gear bytes 0x96F6+0 (→ 0xFFFF17A0, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x9708
+old = "0101010101000000"
+new = "0101010101010101"
+note = "per-gear bytes 0x96F6+18 (→ 0xFFFF17A2, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"
+
+[[edit]]
+site = "P8"
+at = 0x971a
+old = "ffffffffff000000"
+new = "ffffffffffffffff"
+note = "per-gear bytes 0x96F6+36 (→ 0xFFFF179F, 0x76106) 8HP gears 1-8 by nearest ratio (stock: RE5 gears 1-5, slots 6-9 zero)"

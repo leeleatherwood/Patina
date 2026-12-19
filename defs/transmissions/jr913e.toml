@@ -1,0 +1,20 @@
+name = "Nissan 9AT (Jatco JR913E, licensed Mercedes 725.0)"
+controller = "nissan-tcu-jr913e-legacy"
+max_input_torque_nm = 700
+note = "Donors: 2020-21 Frontier, 2020-24 Titan. Input torque limit [W]."
+
+[ratios]
+forward = [5.42, 3.26, 2.25, 1.65, 1.22, 1.00, 0.86, 0.71, 0.60]
+evidence = "W"
+note = "Nissan / NHTSA data"
+
+[shift]
+shift_time_ms = 400
+upshift_rpm = [1200, 5600]
+downshift_margin = 0.75
+torque_cut = 0.35
+lockup_from_gear = 3
+lockup_min_turbine_rpm = 1100
+limp_gear = 3
+evidence = "I"
+note = "invented for the simulator"

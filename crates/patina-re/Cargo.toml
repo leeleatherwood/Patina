@@ -1,0 +1,20 @@
+[package]
+name = "patina-re"
+description = "Finding what a controller image holds when no definition describes it: disassembly, references, map lookups, axes, checksums; the analysis tools an AI or a person uses to build a definition"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-sim = { path = "../patina-sim" }
+serde = { version = "1", features = ["derive"] }
+toml = "1.2.3"
+
+[dev-dependencies]
+toml = "1.2.3"
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "patina-romraider"
+description = "RomRaider as an interface: read and write RomRaider image files, described by RomRaider's definitions (XML)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-cal = { path = "../patina-cal" }
+patina-flash = { path = "../patina-flash" }
+roxmltree = "0.21"
+toml = "1.2.3"
+
+[lints]
+workspace = true

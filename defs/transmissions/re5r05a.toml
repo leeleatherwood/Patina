@@ -1,0 +1,19 @@
+name = "Jatco RE5R05A 5-speed automatic"
+controller = "nissan-tcu-re5r05a"
+
+[ratios]
+forward = [3.827, 2.368, 1.520, 1.000, 0.834]
+evidence = "O"
+note = "from the truck logs / ECM table"
+
+# Simulator shift calibration: invented, shared by all the mock transmissions.
+[shift]
+shift_time_ms = 400
+upshift_rpm = [1200, 5600]
+downshift_margin = 0.75
+torque_cut = 0.35
+lockup_from_gear = 3
+lockup_min_turbine_rpm = 1100
+limp_gear = 3
+evidence = "I"
+note = "invented for the simulator"

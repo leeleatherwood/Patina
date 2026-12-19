@@ -1,0 +1,37 @@
+[package]
+name = "patina-cli"
+description = "The patina command-line tool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "patina_cli"
+
+[[bin]]
+name = "patina"
+path = "src/main.rs"
+
+[dependencies]
+patina-bus = { path = "../patina-bus" }
+patina-cal = { path = "../patina-cal" }
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-engine = { path = "../patina-engine" }
+patina-flash = { path = "../patina-flash" }
+patina-log = { path = "../patina-log" }
+patina-nissan = { path = "../../vendors/patina-nissan" }
+patina-project = { path = "../patina-project" }
+patina-re = { path = "../patina-re" }
+patina-sim = { path = "../patina-sim" }
+patina-transport = { path = "../patina-transport" }
+patina-vendor = { path = "../patina-vendor" }
+patina-virtual = { path = "../patina-virtual" }
+serde_json = "1"
+
+[dev-dependencies]
+toml = "1.2.3"
+
+[lints]
+workspace = true

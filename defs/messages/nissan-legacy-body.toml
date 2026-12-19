@@ -1,0 +1,124 @@
+# The other modules' messages the VK56DE ECM receives on its powertrain CAN (HCAN1), besides the
+# TCU's (nissan-legacy-pt): what the 9GC4B image (2011 Armada) expects to hear.
+#
+# Read from the image [O]: its received-message table (0x976C: 36 entries, identifier << 5),
+# each entry's age counter (0xFFFF4123 + 10 x entry, byte 1; +1 every receive pass, about every
+# 10 ms, reset on reception) and the check that reports one at 200 or more (0x9FB92):
+# - 0x245 missing sets P1212;
+# - the check names a few identifiers with codes of their own under calibration conditions not
+#   decoded (0x560 U1000, 0x358 U0140, 0x54C U0164); in these runs a missing 0x358 sets U1001;
+# - any other missing sets U1001.
+# What the ECM reads from each message is in the notes, from find_can_messages [O]. The sending
+# modules are not identified from the image: the guesses in the notes are [I].
+#
+# Periods are not in the image (the ECM only times messages out, after about 2 s): the ones
+# given are guesses [I], short enough for every timeout.
+#
+# The simulator sends each message's `data` (zeros where none is given), which the ECM accepts,
+# with the signals that are decoded (0x280's vehicle speed) from the simulated vehicle.
+
+name = "Nissan legacy powertrain CAN: other modules to the ECM"
+bitrate = 500_000
+note = """
+Messages the VK56DE ECM (9GC4B) receives from modules other than the TCU. Each one is in the
+ECM's received-message table; without it the ECM sets U1001 (P1212 for 0x245) after about 2 s."""
+
+[[message]]
+name = "RX_245"
+id = 0x245
+dlc = 8
+period_ms = 20
+evidence = "O"
+note = """
+Loss sets P1212 (Nissan: TCS communication line), so from the ABS / VDC unit [I]. B0:B1 high
+12 bits -> 0xFFFF457C, B1 low 4 : B2 -> 0xFFFF4586, B6:B7 high 12 bits -> 0xFFFF457A, B3 >> 5
+-> 0xFFFF2A7A, B4 -> 0xFFFF401D; B5 bits 7, 6, 5, 3 tested (0xE3648)."""
+
+[[message]]
+name = "RX_284"
+id = 0x284
+dlc = 8
+period_ms = 20
+evidence = "O"
+note = """
+B0:B1 -> 0xFFFF2AF6 and B2:B3 -> 0xFFFF2AF4, B4:B5 compared with 0xFFFF (invalid) (0xE3476):
+two 16-bit speeds, wheel speeds from the ABS unit [I]. B6-B7 unused."""
+
+[[message]]
+name = "RX_280"
+id = 0x280
+dlc = 8
+period_ms = 20
+evidence = "O"
+data = "00 00 80 00 00 00 00 00"
+note = """
+B2 top 2 bits : B1 -> 0xFFFF43FC, B7 top 2 bits : B6 -> 0xFFFF4408, B7 bit 1 tested (0xE3588);
+B0, B3-B5 unused. 0xFFFF43FC is the fuel level: x 38.75 (cal 0x919C = 0x9B00, >> 10, at
+0x40244) -> 0xFFFF2A86 -> 0xFFFF2976, which P0462 checks against 0x0840 (cal 0x90FC; raw 55
+and more pass) and P0463 against 0xFFFF (cal 0x9162). So from the combination meter, which
+reads the tank's sender [I]. Its unit is not decoded; `data` sends 512 of 1023, mid-range.
+Correction (2026-12-16): B4:B5 are used — the vehicle speed below; the routine reads them only
+under calibration conditions (0xE3588: cal 0x834D bit 3, 0x8351 = 1, 0x8976 = 0), which the
+trace above did not follow."""
+
+[[message.signal]]
+name = "vehicle_speed"
+sig = "vehicle_speed"
+byte = 4
+msb = 7
+len = 16
+scale = 0.01
+evidence = "O"
+note = """
+B4:B5, 0.01 km/h: the ECM divides it by 10 into 0xFFFF1196 (0.1 km/h; 0xE35C4) and reports it
+as OBD-II PID 0x0D (raw 1000 -> 10 km/h, 10000 -> 100) [O, simulator]. Its only source of road
+speed: the TCU's output speed (0x176) does not move PID 0x0D. On the vehicle the meter relays
+the ABS unit's speed [I]."""
+
+[[message]]
+name = "RX_1A5"
+id = 0x1A5
+dlc = 5
+period_ms = 20
+evidence = "O"
+note = "B0 low 4 : B1 -> 0xFFFF4582, B0 >> 4 -> 0xFFFF401E, B3 bits 7-6 -> 0xFFFF2A9B and 5-4 -> 0xFFFF2A7E, B4 bits 4 and 3 tested (0xE3CBA); B2 unused."
+
+[[message]]
+name = "RX_354"
+id = 0x354
+dlc = 8
+period_ms = 20
+evidence = "O"
+note = "B0:B1 compared with 0xFFFF (invalid) (0xE3D4E); B2-B7 unused."
+
+[[message]]
+name = "RX_358"
+id = 0x358
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "B1 bit 6 tested (0xE336E); the rest unused. The timeout check can report its loss as U0140 (body control module), under conditions this calibration does not meet [O]."
+
+[[message]]
+name = "RX_35D"
+id = 0x35D
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "B0 bit 0, B5 bit 4 tested, B4 compared with 0x10, B7 -> 0xFFFF4533 (0xE33D6); B1-B3, B6 unused."
+
+[[message]]
+name = "RX_625"
+id = 0x625
+dlc = 6
+period_ms = 100
+evidence = "O"
+note = "B0 bit 0 tested, (B0 >> 2) & 3 -> 0xFFFF109D, B1 bits 6-3 and B3 bit 7 tested (0xE329C); B2, B4, B5 unused."
+
+[[message]]
+name = "RX_342"
+id = 0x342
+dlc = 4
+period_ms = 100
+evidence = "O"
+note = "B0-B3 -> 0xFFFF444B-0xFFFF444E (0xE3764). Its loss sets no code in these runs."

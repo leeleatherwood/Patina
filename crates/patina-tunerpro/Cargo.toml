@@ -1,0 +1,18 @@
+[package]
+name = "patina-tunerpro"
+description = "TunerPro as an interface: read and write TunerPro image files, described by TunerPro definitions (XDF)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-cal = { path = "../patina-cal" }
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-flash = { path = "../patina-flash" }
+roxmltree = "0.21"
+toml = "1.2.3"
+
+[lints]
+workspace = true

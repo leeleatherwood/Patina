@@ -1,0 +1,15 @@
+[package]
+name = "patina-vendor"
+description = "The one interface a vendor crate implements: its behaviours, flash methods and enhanced diagnostics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-flash = { path = "../patina-flash" }
+patina-obd = { path = "../patina-obd" }
+patina-sim = { path = "../patina-sim" }
+
+[lints]
+workspace = true

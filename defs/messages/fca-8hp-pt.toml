@@ -1,0 +1,714 @@
+# The ZF 8HP70 Gen 1 transmission controller (Bosch, software 1034420267) on an FCA (Chrysler /
+# Ram) vehicle's CAN-C: what it receives and sends on its bus 1 (RCAN channels A + B, one
+# physical bus, 500 kbit/s).
+#
+# EVERY FACT HERE IS [W]: from AllDogs Offroad's 8hp-tcu-open (GPL-3.0), its CAN tables
+# 1034420267_can_messages.csv / _can_rx_messages.csv / _can_rx_signals.csv / _can_tx_signals.csv
+# and specs 07, 08, 13 §2c; Patina has not seen this controller or bus. Generated from those CSVs
+# (layout, DLC, period, protection) with the traced signal meanings of spec 07 §7.1; most field
+# meanings are open, and fields without one are left out (described in the notes).
+#
+# Protection: a CRC-8 SAE J1850 (0x1D, init 0xFF, xor 0xFF) over bytes 0..DLC-2 in the last byte
+# and a rolling counter in the high nibble of byte DLC-2 (`crc8`, `counter`) [W: spec 07 §2,
+# 08 §3]. Received periods count 10 ms (spec 07 §3, corrected 2026-11-17); the TCU's own send
+# periods count 15.625 ms (1/64 s, measured on their bench: spec 08 §2), rounded here to whole ms.
+# Bus 2 (RCAN C, the dedicated shifter bus: 0x210 in, 0x300 out, also 0x7E1 / 0x7E9) is another
+# bus and not in this set. Diagnostics on this bus: 0x7E1 / 0x7DF -> 0x7E9 (spec 15).
+
+name = "FCA CAN-C as the ZF 8HP Gen 1 TCU (1034420267) sees it"
+bitrate = 500_000
+note = "Received and sent messages of the 8HP70 Gen 1 TCU on an FCA vehicle's CAN-C, from 8hp-tcu-open's CAN tables. Layouts and protection are observed in the stock firmware by that project; signal meanings mostly open. All [W] for Patina."
+sources = [
+  "8hp-tcu-open 1034420267_can_messages.csv, _can_rx_messages.csv, _can_rx_signals.csv, _can_tx_signals.csv",
+  "8hp-tcu-open docs/spec/07-can-receive.md, 08-can-transmit.md, 13-fault-reporting.md §2c",
+]
+
+# ---- TCU -> vehicle (bus 1), periodic -------------------------------------------------------
+
+[[message]]
+name = "TCU_037"
+id = 0x037
+sender = "tcu"
+dlc = 8
+period_ms = 16
+evidence = "W"
+note = "1 x 15.625 ms (spec 08 §2, measured on their bench). three 13-bit values (B0[4:0]:B1, B2[4:0]:B3, B4[4:0]:B5, 0x1FFF = invalid at idle) plus flags in B0[7:5] / B2[7:6]; [I] torque requests / limits to the engine controller; an inverted second image exists (spec 08 §3). Field meanings open."
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+data = "1F FF 1F FF 1F FF"
+
+[[message]]
+name = "TCU_2F9"
+id = 0x2F9
+sender = "tcu"
+dlc = 8
+period_ms = 16
+evidence = "W"
+note = "1 x 15.625 ms (spec 08 §2, measured on their bench). the same shape as 0x037: three 13-bit values plus flags; [I] torque requests / limits. Field meanings open."
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+data = "1F FF 1F FF 1F FF"
+
+[[message]]
+name = "TCU_144"
+id = 0x144
+sender = "tcu"
+dlc = 8
+period_ms = 31
+evidence = "W"
+note = "2 x 15.625 ms (spec 08 §2, measured on their bench). flags, two 4-bit fields (B1), flags (B2), two 16-bit values (B3:B4, B5:B6), flags in B7; the counter stayed constant on their bench; opendbc calls it SPEED_2. Field meanings open."
+counter = { byte = 6, msb = 7, len = 4 }
+data = "00 FF 00 00 00 00 00 04"
+
+[[message]]
+name = "TCU_170"
+id = 0x170
+sender = "tcu"
+dlc = 8
+period_ms = 31
+evidence = "W"
+note = "2 x 15.625 ms (spec 08 §2, measured on their bench). flags and multi-bit fields in B0, whole bytes B1, B2, B4, B5, flags in B3 and B6[3:0]. Field meanings open."
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "TCU_1A0"
+id = 0x1A0
+sender = "tcu"
+dlc = 7
+period_ms = 31
+evidence = "W"
+note = "2 x 15.625 ms (spec 08 §2, measured on their bench). an 11-bit value (B0[2:0]:B1), B2, a 13-bit value (B3[4:0]:B4), flags. Field meanings open."
+counter = { byte = 5, msb = 7, len = 4 }
+crc8 = 6
+
+[[message]]
+name = "TCU_2A8"
+id = 0x2A8
+sender = "tcu"
+dlc = 8
+period_ms = 31
+evidence = "W"
+note = "2 x 15.625 ms (spec 08 §2, measured on their bench). a 12-bit value (B0[3:0]:B1), 4-bit fields (B2, B3), B5, flags. Field meanings open."
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "TCU_178"
+id = 0x178
+sender = "tcu"
+dlc = 3
+period_ms = 156
+evidence = "W"
+note = "10 x 15.625 ms (spec 08 §2, measured on their bench). flags, a 4-bit field (B0[7:4]), B1, fields in B2. Field meanings open."
+data = "F0 FF 80"
+
+[[message]]
+name = "TCU_3D1"
+id = 0x3D1
+sender = "tcu"
+dlc = 4
+period_ms = 781
+evidence = "W"
+note = "50 x 15.625 ms (spec 08 §2, measured on their bench). B0 only. Field meanings open."
+data = "01 00 00 00"
+
+# ---- vehicle -> TCU (bus 1) ----------------------------------------------------------------
+
+[[message]]
+name = "RX_101"
+id = 0x101
+sender = "ecm"
+dlc = 5
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 8 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C34"
+
+[[message]]
+name = "RX_102"
+id = 0x102
+sender = "steering-column"
+dlc = 8
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90DE4"
+
+[[message]]
+name = "ECM_ENGINE"
+id = 0x108
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 8 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B64"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message.signal]]
+name = "engine_speed"
+sig = "engine_speed"
+byte = 0
+msb = 7
+len = 16
+evidence = "W"
+note = "B0:B1; 1 rpm/bit (I in the source; its diagnostic identifier 0x51F reports it x4) (spec 07 §7.1)"
+
+[[message.signal]]
+name = "torque_actual"
+sig = "engine_torque_actual"
+byte = 2
+msb = 4
+len = 13
+scale = 0.25
+offset = -500.0
+invalid = 0x1FFF
+evidence = "W"
+note = "B2[4:0]:B3, T1: actual engine torque (I in the source), N*m = raw x 0.25 - 500 (spec 07 §7.1)"
+
+[[message]]
+name = "RX_10C"
+id = 0x10C
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90CAC"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "RX_10D"
+id = 0x10D
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 6 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D4C"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "BCM_IGNITION"
+id = 0x112
+sender = "bcm"
+dlc = 2
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90ACC"
+
+[[message.signal]]
+name = "ignition"
+sig = "ignition_state"
+byte = 0
+msb = 2
+len = 3
+invalid = 0x7
+evidence = "W"
+note = "B0[2:0]: 4 or 5 = ignition on, 7 = not available, others off (corrected 2026-11-17 from 'park request') (spec 07 §7.1)"
+
+[[message]]
+name = "RX_118"
+id = 0x118
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C04"
+
+[[message]]
+name = "RX_11C"
+id = 0x11C
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D04"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "ECM_PEDAL"
+id = 0x120
+sender = "ecm"
+dlc = 7
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 13 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B7C"
+counter = { byte = 5, msb = 7, len = 4 }
+crc8 = 6
+
+[[message.signal]]
+name = "pedal"
+sig = "pedal_position"
+byte = 2
+msb = 7
+len = 8
+scale = 0.4
+invalid = 0xFF
+evidence = "W"
+note = "B2: 0-250 = 0-100 % (spec 07 §7.1)"
+
+[[message]]
+name = "RX_122"
+id = 0x122
+sender = "ecm"
+dlc = 6
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 7 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C14"
+
+[[message]]
+name = "RX_124"
+id = 0x124
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90CE4"
+
+[[message]]
+name = "RX_134"
+id = 0x134
+sender = "ecm"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BE4"
+
+[[message]]
+name = "ABS_BRAKE"
+id = 0x140
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 17 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C94"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message.signal]]
+name = "brake"
+sig = "brake_switch"
+byte = 0
+msb = 3
+len = 2
+evidence = "W"
+note = "B0[3:2]: 0 off, 1 on, 2 error, 3 not available; a second contact in B1[3:2] (I) (spec 07 §7.1)"
+
+[[message]]
+name = "RX_148"
+id = 0x148
+dlc = 1
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C84"
+
+[[message]]
+name = "ABS_SPEED"
+id = 0x14B
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90CBC"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message.signal]]
+name = "speed"
+sig = "vehicle_speed"
+byte = 0
+msb = 2
+len = 11
+invalid = 0x7FF
+evidence = "W"
+note = "B0[2:0]:B1, unit open (the park interlock refuses P above 10, about km/h [I]) (spec 07 §7.1)"
+
+[[message]]
+name = "RX_14C"
+id = 0x14C
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90CD4"
+
+[[message]]
+name = "RX_158"
+id = 0x158
+sender = "abs"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 8 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90CF4"
+
+[[message]]
+name = "RX_160"
+id = 0x160
+sender = "transfer-case"
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B34"
+
+[[message]]
+name = "RX_161"
+id = 0x161
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B54"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "ECM_COOLANT"
+id = 0x180
+sender = "ecm"
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BC4"
+
+[[message.signal]]
+name = "coolant"
+sig = "coolant_temperature"
+byte = 1
+msb = 7
+len = 8
+offset = -40.0
+invalid = 0xFF
+evidence = "W"
+note = "B1 - 40 = degC (spec 07 §7.1)"
+
+[[message]]
+name = "RX_1AA"
+id = 0x1AA
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D7C"
+
+[[message]]
+name = "RX_1D0"
+id = 0x1D0
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90DAC"
+
+[[message]]
+name = "RX_1F5"
+id = 0x1F5
+dlc = 8
+period_ms = 60
+evidence = "W"
+note = "timeout 120 ms in the TCU (raw 12); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B14"
+
+[[message]]
+name = "RX_200"
+id = 0x200
+sender = "bcm"
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90AE4"
+
+[[message]]
+name = "RX_212"
+id = 0x212
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BF4"
+
+[[message]]
+name = "RX_270"
+id = 0x270
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B04"
+
+[[message]]
+name = "RX_271"
+id = 0x271
+dlc = 8
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B24"
+
+[[message]]
+name = "RX_278"
+id = 0x278
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BB4"
+
+[[message]]
+name = "RX_29D"
+id = 0x29D
+dlc = 3
+period_ms = 40
+evidence = "W"
+note = "timeout 80 ms in the TCU (raw 8); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C74"
+counter = { byte = 1, msb = 7, len = 4 }
+crc8 = 2
+
+[[message]]
+name = "RX_2A0"
+id = 0x2A0
+sender = "ecm"
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C24"
+
+[[message]]
+name = "RX_2A4"
+id = 0x2A4
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 4 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BA4"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message]]
+name = "RX_2E0"
+id = 0x2E0
+sender = "abs"
+dlc = 8
+period_ms = 50
+evidence = "W"
+note = "timeout 100 ms in the TCU (raw 10); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D1C"
+
+[[message]]
+name = "RX_2E1"
+id = 0x2E1
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D2C"
+
+[[message]]
+name = "RX_2E2"
+id = 0x2E2
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D3C"
+
+[[message]]
+name = "SHIFTER_LEVER"
+id = 0x2EA
+sender = "shifter"
+dlc = 5
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 11 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90DBC"
+counter = { byte = 3, msb = 7, len = 4 }
+crc8 = 4
+
+[[message.signal]]
+name = "lever"
+sig = "selector_lever"
+byte = 0
+msb = 2
+len = 3
+evidence = "W"
+note = "B0[2:0]: 1 P, 2 R, 3 N, 4 D, 5 manual (I); 0 / 6 no change (spec 14 §5a) (spec 07 §7.1)"
+
+[[message]]
+name = "ECM_TORQUE"
+id = 0x2F8
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 12 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B8C"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message.signal]]
+name = "engine_state"
+sig = "engine_state"
+byte = 6
+msb = 3
+len = 4
+invalid = 0xF
+evidence = "W"
+note = "B6[3:0], valid when B0 bit 7 = 1; codes 0, 1/4, 2/9, 3 (I: stopped / cranking / running). B0:B1 and B2:B3 carry torques T2 / T3 (same 13-bit format, roles open), not modelled (spec 07 §7.1)"
+
+[[message]]
+name = "RX_2FA"
+id = 0x2FA
+dlc = 5
+period_ms = 20
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); 11 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF84304"
+counter = { byte = 3, msb = 7, len = 4 }
+crc8 = 4
+
+[[message]]
+name = "RX_301"
+id = 0x301
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C64"
+
+[[message]]
+name = "RX_308"
+id = 0x308
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90B44"
+
+[[message]]
+name = "RX_310"
+id = 0x310
+sender = "cluster"
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 0 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D8C"
+
+[[message]]
+name = "RX_31F"
+id = 0x31F
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D6C"
+
+[[message]]
+name = "RX_324"
+id = 0x324
+sender = "bcm"
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90AF4"
+
+[[message]]
+name = "RX_32A"
+id = 0x32A
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 1 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90BD4"
+
+[[message]]
+name = "RX_330"
+id = 0x330
+sender = "bcm"
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D5C"
+
+[[message]]
+name = "BCM_SOAK"
+id = 0x334
+sender = "bcm"
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 6 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90ABC"
+
+[[message]]
+name = "RX_381"
+id = 0x381
+sender = "bcm"
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 6 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E44"
+
+[[message]]
+name = "RX_38A"
+id = 0x38A
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E54"
+
+[[message]]
+name = "RX_3E0"
+id = 0x3E0
+sender = "ecm"
+dlc = 8
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 8 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E64"
+
+[[message]]
+name = "RX_3E1"
+id = 0x3E1
+dlc = 7
+period_ms = 100
+evidence = "W"
+note = "timeout 200 ms in the TCU (raw 20); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C54"
+
+[[message]]
+name = "RX_3E4"
+id = 0x3E4
+sender = "bcm"
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 9 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90D9C"
+
+[[message]]
+name = "RX_3E8"
+id = 0x3E8
+sender = "bcm"
+dlc = 8
+period_ms = 500
+evidence = "W"
+note = "timeout 1000 ms in the TCU (raw 100); 11 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90DF4"
+
+[[message]]
+name = "RX_3E9"
+id = 0x3E9
+sender = "bcm"
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E04"
+
+[[message]]
+name = "RX_3EA"
+id = 0x3EA
+sender = "bcm"
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 5 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E14"
+
+[[message]]
+name = "RX_3EB"
+id = 0x3EB
+sender = "bcm"
+dlc = 8
+period_ms = 1000
+evidence = "W"
+note = "timeout 2000 ms in the TCU (raw 200); 5 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E24"
+
+[[message]]
+name = "RX_3F5"
+id = 0x3F5
+sender = "bcm"
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 2 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90C44"
+
+[[message]]
+name = "RX_44C"
+id = 0x44C
+dlc = 8
+period_ms = 2000
+evidence = "W"
+note = "timeout 4000 ms in the TCU (raw 400); 3 signal layouts in _can_rx_signals.csv; RAM copy 0xFFF90E34"

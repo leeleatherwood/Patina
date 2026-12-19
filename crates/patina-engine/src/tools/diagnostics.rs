@@ -1,0 +1,121 @@
+//! Diagnostics over the vehicle connection (`crate::diag`).
+
+use crate::args::no_args;
+use crate::diag::tool as diag;
+
+use super::{Tier, Tool};
+
+pub(super) static TOOLS: &[Tool] = &[
+    Tool {
+        name: "diagnostics_status",
+        title: "Diagnostic connection status",
+        tier: Tier::Observe,
+        description: "The engine's diagnostic connection to a vehicle: whether one is open, its channel URI and adapter, who connected, and whether a vendor's enhanced session is open; also the adapters that can be opened and the vendor enhanced-diagnostics providers registered. The desktop app's scan tab uses the same connection.",
+        schema: no_args,
+        run: diag::diagnostics_status,
+    },
+    Tool {
+        name: "connect_vehicle",
+        title: "Connect to a vehicle",
+        tier: Tier::Vehicle,
+        description: "Open a channel to a vehicle for OBD-II diagnostics, using the channel URI exactly as given: CAN (slcan:, tcp:, …), or J1850 VPW for an older GM vehicle (vpw:, e.g. a virtual car's wire). Diagnostics transmit: every request is a frame on the vehicle's bus, so the URI must say mode=normal (the adapter then also acknowledges other modules' frames). There is one connection, shared with the person's scan tab; connecting to another channel is refused until disconnect_vehicle. Reads and changes nothing in the controller by itself.",
+        schema: diag::schema_connect,
+        run: diag::connect_vehicle,
+    },
+    Tool {
+        name: "disconnect_vehicle",
+        title: "Disconnect from the vehicle",
+        tier: Tier::Vehicle,
+        description: "Take the diagnostic adapter off the vehicle's bus (also for the person's scan tab, which shares the connection). An open enhanced session lapses on its own.",
+        schema: no_args,
+        run: diag::disconnect_vehicle,
+    },
+    Tool {
+        name: "list_modules",
+        title: "List the modules on the bus",
+        tier: Tier::Observe,
+        description: "Which modules answer OBD-II on the connected bus (engine controller, transmission controller…): each by its CAN id (answers from 7E8–7EF, requests to 7E0–7E7; on a 29-bit vehicle answers from 18DAF1xx, requests to 18DAxxF1), or on J1850 by its node (J1850-10, requests to header 6C 10 F1), with the name it reports (mode 09). It tries 11-bit addressing, then 29-bit if nothing answers, and keeps the one the vehicle uses (diagnostics_status shows it). The other diagnostic tools take one of these ids as module; without it they broadcast and read the first module (7E8, or 18DAF110). Sends OBD requests the modules only answer.",
+        schema: no_args,
+        run: diag::list_modules,
+    },
+    Tool {
+        name: "read_supported_pids",
+        title: "List supported OBD-II PIDs",
+        tier: Tier::Observe,
+        description: "The mode-01 PIDs a module reports as supported, with names and units where the standard catalogue has them. Sends OBD requests the module only answers.",
+        schema: diag::schema_module_only,
+        run: diag::read_supported_pids,
+    },
+    Tool {
+        name: "read_pids",
+        title: "Read OBD-II PIDs",
+        tier: Tier::Observe,
+        description: "Read live mode-01 PIDs (engine speed, coolant temperature, fuel trims…) from a module: decoded value and unit, and the raw bytes. A PID the ECU refuses comes back with its error. Sends OBD requests the ECU only answers.",
+        schema: diag::schema_read_pids,
+        run: diag::read_pids,
+    },
+    Tool {
+        name: "read_trouble_codes",
+        title: "Read trouble codes",
+        tier: Tier::Observe,
+        description: "A module's diagnostic trouble codes: stored (confirmed, mode 03), pending (mode 07) and permanent (mode 0A), each with a short standard meaning where known. Sends OBD requests the ECU only answers.",
+        schema: diag::schema_read_codes,
+        run: diag::read_trouble_codes,
+    },
+    Tool {
+        name: "read_freeze_frame",
+        title: "Read the freeze frame",
+        tier: Tier::Observe,
+        description: "A module's freeze frame (mode 02): the code that triggered it and the PID values the ECU captured at that moment. Sends OBD requests the ECU only answers.",
+        schema: diag::schema_freeze_frame,
+        run: diag::read_freeze_frame,
+    },
+    Tool {
+        name: "read_readiness",
+        title: "Read readiness monitors",
+        tier: Tier::Observe,
+        description: "A module's I/M readiness monitors (mode 01 PID 01): MIL state, confirmed-code count, and which emissions monitors are supported and have run to completion since codes were last cleared. Sends OBD requests the module only answers.",
+        schema: diag::schema_module_only,
+        run: diag::read_readiness,
+    },
+    Tool {
+        name: "read_vehicle_info",
+        title: "Read vehicle information",
+        tier: Tier::Observe,
+        description: "A module's identity (mode 09): VIN, calibration IDs, calibration verification numbers and ECU name; missing items come back empty. Sends OBD requests the module only answers.",
+        schema: diag::schema_module_only,
+        run: diag::read_vehicle_info,
+    },
+    Tool {
+        name: "open_enhanced_session",
+        title: "Open the enhanced diagnostic session",
+        tier: Tier::Vehicle,
+        description: "Open the manufacturer's enhanced diagnostic session on one module (by its id from list_modules), through the first registered vendor provider that recognizes it (diagnostics_status lists them). The requests are addressed to that module alone; other modules stay in their default session. This moves the module out of its default diagnostic session — a session switch, not security access — and on some ECUs its standard PIDs stop answering while it is held. One enhanced session at a time. Then read_enhanced reads the vendor's parameters from that module; close_enhanced_session lets it lapse.",
+        schema: diag::schema_open_enhanced,
+        run: diag::open_enhanced_session,
+    },
+    Tool {
+        name: "read_enhanced",
+        title: "Read enhanced parameters",
+        tier: Tier::Observe,
+        description: "Read the manufacturer-enhanced parameters through the open enhanced session, from the module it is open on (open_enhanced_session first): named and decoded where identified, raw bytes otherwise. Keeps that session alive; changes nothing else.",
+        schema: no_args,
+        run: diag::read_enhanced,
+    },
+    Tool {
+        name: "close_enhanced_session",
+        title: "Close the enhanced diagnostic session",
+        tier: Tier::Vehicle,
+        description: "Stop holding the enhanced session; the module it was open on returns to its default session when it times out (a few seconds without enhanced requests), and its standard PIDs answer again.",
+        schema: no_args,
+        run: diag::close_enhanced_session,
+    },
+    Tool {
+        name: "clear_trouble_codes",
+        title: "Clear trouble codes",
+        tier: Tier::Write,
+        description: "Clear one module's trouble codes (mode 04, addressed to that module alone). Destructive and not undoable: it erases the module's stored and pending codes, its freeze frame (the record of the conditions when a code set), and resets its readiness monitors to not ready — the vehicle then fails an emissions inspection until the monitors run again over drive cycles. Permanent codes stay until the module erases them. The call must carry the connected channel, the module (from list_modules), exactly the stored and pending codes that module reports now (read_trouble_codes) and erases: [trouble_codes, freeze_frame, readiness_monitors]; otherwise nothing is cleared. Many modules refuse with the engine running.",
+        schema: diag::schema_clear,
+        run: diag::clear_trouble_codes,
+    },
+];

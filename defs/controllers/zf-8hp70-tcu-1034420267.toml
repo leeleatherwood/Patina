@@ -1,0 +1,42 @@
+# The ZF 8HP70 Gen 1 transmission controller as FCA (Chrysler / Ram) ships it: Bosch, software
+# 1034420267, part number 68345917AC, inside the mechatronic, on a Renesas SH7254R (SH-2A).
+#
+# EVERYTHING HERE IS [W]: from AllDogs Offroad's 8hp-tcu-open (specs 01, 06, 07, 08; see
+# docs/KNOWLEDGE.md §3a). No image of it has been read into Patina, so none of the identification
+# below has been checked. The first code-flash read (with 8hp-teensy-flasher) should confirm the
+# size, the signature and the two CRCs before any of it is upgraded.
+
+name = "ZF 8HP70 Gen 1 TCU, FCA (Bosch 1034420267)"
+kind = "tcu"
+family = "bosch-8hp-gen1"
+message_set = "fca-8hp-pt"
+note = "No simulated behaviour: nothing on an FCA vehicle's side is simulated. The Nissan profile of 8hp-tcu-open's open firmware is zf-8hp70-tcu-nissan."
+
+[identity]
+part_number = "68345917AC"
+cpu = "SH7254R"
+evidence = "W"
+note = "8hp-tcu-open spec 01 §1 (CPU, manual), spec/catalog/unit_08.md (part number string at 0x76434 in the image). Software number 1034420267: the dump's name; where it sits in the image is not known."
+
+# A code-flash read: 2.5 MB. Application 0x40000–0x17FFFF and calibration 0x180000–0x1FFFFF,
+# each with a header 0x876543C1 / 0x876543…83, "TYPTEILENR" + block ID, and a zlib CRC-32 over
+# its range stored at header + 0x44 (spec 06 §2). The project code 0JIXC224 at 0x17FB70 stands
+# for the calibration ID until the software number's place is known.
+[calibration]
+size = 0x280000
+endian = "big"
+id = { at = 0x17FB70, len = 8, known = ["0JIXC224"] }
+# "TYPTEILENRbhjc2222" after the header's 0x0B00 at +0x18.
+signature = [{ at = 0x40000, bytes = "876543c1" }, { at = 0x4001a, bytes = "5459505445494c454e5262686a6332323232" }, { at = 0x180200, bytes = "876543" }]
+evidence = "W"
+note = "8hp-tcu-open spec 06 §1–2, §7 (observed in their stock read-out). Unchecked here; no tables are known."
+
+[[calibration.checksum]]
+algorithm = "crc32"
+range = [0x40080, 0x17FB70]
+at = 0x40044
+
+[[calibration.checksum]]
+algorithm = "crc32"
+range = [0x190000, 0x1FFD60]
+at = 0x180244

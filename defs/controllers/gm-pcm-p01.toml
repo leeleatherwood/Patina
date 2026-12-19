@@ -1,0 +1,29 @@
+# GM's P01 powertrain controller (512 KB flash, Motorola 68332), in LS and Vortec trucks and cars
+# from about 1999 to 2003. What every P01 image shares: its size, the operating system number
+# and the operating system checksum. The other segments' places differ by operating system, so
+# their checksums come with the tables (a TunerPro definition names them).
+#
+# Facts from PCM Hammer's image checks (facts only; no code copied), confirmed against 85 stock
+# P01 and P59 images: the signature and this checksum hold for every one.
+
+name = "GM P01 PCM (512 KB)"
+kind = "pcm"
+family = "gm"
+note = "GM P01 powertrain controller, 512 KB. Operating system number at 0x504; eight segments (operating system, engine and transmission calibrations and diagnostics, fuel system, system, speedometer), listed at 0x50C as start and end addresses."
+
+[calibration]
+size = 0x80000
+endian = "big"
+id = { at = 0x504, len = 4, format = "number" }
+signature = [{ at = 0x1fffe, bytes = "4afc" }, { at = 0x7fffe, bytes = "4afc" }]
+evidence = "O"
+note = "Checked against stock images: the signature, the operating system number and its checksum."
+
+# The operating system segment: its 16-bit words add up to zero, this checksum included,
+# leaving out the calibration area (0x4000 to 0x20000), which has its own checksums.
+[[calibration.checksum]]
+algorithm = "sum16"
+range = [0x0, 0x7fffe]
+at = 0x500
+skip = [[0x4000, 0x20000]]
+store = "negate"

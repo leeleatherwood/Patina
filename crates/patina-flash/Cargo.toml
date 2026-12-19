@@ -1,0 +1,17 @@
+[package]
+name = "patina-flash"
+description = "The interfaces Patina reads controllers through and writes them with: hardware on the bus, or another tool's files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-cal = { path = "../patina-cal" }
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-transport = { path = "../patina-transport" }
+toml = "1.2.3"
+
+[lints]
+workspace = true

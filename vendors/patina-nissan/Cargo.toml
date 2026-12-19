@@ -1,0 +1,24 @@
+[package]
+name = "patina-nissan"
+description = "Nissan vendor crate: legacy powertrain protocol behaviour (simulated ECM and TCU), the NCS flash method"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../../crates/patina-core" }
+patina-defs = { path = "../../crates/patina-defs" }
+patina-sim = { path = "../../crates/patina-sim" }
+patina-obd = { path = "../../crates/patina-obd" }
+patina-flash = { path = "../../crates/patina-flash" }
+patina-transport = { path = "../../crates/patina-transport" }
+patina-vendor = { path = "../../crates/patina-vendor" }
+toml = "1.2.3"
+
+[dev-dependencies]
+patina-re = { path = "../../crates/patina-re" }
+patina-virtual = { path = "../../crates/patina-virtual" }
+
+[lints]
+workspace = true

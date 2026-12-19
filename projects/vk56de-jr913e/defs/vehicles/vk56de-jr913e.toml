@@ -1,0 +1,55 @@
+name = "VK56DE swap, Nissan 9AT (JR913E)"
+engine = "vk56de"
+ecm = "nissan-ecm-vk56de-armada-2011"
+transmission = "jr913e"
+note = "Armada transfer case with standalone relay control."
+
+[chassis]
+mass_kg = 2500
+tire_diameter_in = 32.6
+final_drive = 3.357
+driveline_efficiency = 0.85
+rolling_resistance = 0.015
+cd_a = 1.6
+evidence = "I"
+note = "tires the stock Armada size; axle ratio assumed to be the stock automatic ratio; mass and drag are rough guesses"
+
+# ---- The vehicle as the simulator runs it (patina-virtual `vehicle`, patina-bench) -----------
+#
+# One CAN bus, as Nissan's of this age: the ECM, the transmission's controller, the body
+# modules and the diagnostic connector on it. The ECM hears the TCU and body messages on its
+# HCAN1, which is also its diagnostic CAN controller: with the mock TCU and the body messages
+# there its message timeouts stay quiet (no U0101 / U1001) [O, docs/KNOWLEDGE.md §2a].
+[sim]
+note = "One CAN bus: ECM firmware, a behaviour TCU (with the drivetrain and road load behind it) and replayed body modules."
+diagnostic_bus = "can"
+
+[[sim.buses]]
+name = "can"
+note = "the vehicle's CAN, 500 kbit/s, with the diagnostic connector"
+
+# The ECM: the image on its rig (the vehicle's ecm).
+[[sim.nodes]]
+name = "ECM"
+kind = "firmware"
+can = { 1 = "can" }
+
+# The transmission: its definition's gearbox and its controller's TCU behaviour (no TCU image
+# runs: a behaviour model [I]), the converter, the gearbox and the vehicle's chassis behind it.
+# It answers OBD-II as the transmission control module does on CAN vehicles of this age:
+# requests at 7E1 (and the 7DF broadcast), answers from 7E9, its faults as its codes, its
+# name by mode 09 PID 0A in the SAE J1979 form [I: not observed on this vehicle].
+[[sim.nodes]]
+name = "TCU"
+kind = "behavior"
+bus = "can"
+obd = { request = 0x7E1, response = 0x7E9, name = "TCM-TransmisCtrl" }
+
+# The other modules the ECM listens to (meter, ABS, BCM…): their messages replayed at their
+# periods with fixed data, so the ECM does not time them out. Their signals do not follow the
+# car (a moving car's wheel speeds read as the fixed data).
+[[sim.nodes]]
+name = "body"
+kind = "replay"
+message_set = "nissan-legacy-body"
+bus = "can"

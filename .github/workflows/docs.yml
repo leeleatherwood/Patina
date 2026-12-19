@@ -1,0 +1,61 @@
+# Builds the documentation site (site/) on every change and checks its links. It does not
+# publish it: the repository holds ROM images and is never pushed anywhere public, so the
+# public site is published from elsewhere (only site/).
+#
+# The reference pages under site/src/reference/generated/ come from the code and defs/, so
+# a change there runs this workflow too, and the build fails if they were not regenerated
+# (PATINA_BLESS=1 cargo test -p patina-cli docs).
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "crates/**", "vendors/**", "defs/**", "Cargo.*", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["site/**", "crates/**", "vendors/**", "defs/**", "Cargo.*", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MDBOOK_VERSION: 0.5.4
+
+jobs:
+  generated:
+    name: generated pages are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p patina-cli docs
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mdBook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook@${{ env.MDBOOK_VERSION }}
+
+      - name: Build
+        run: mdbook build site
+
+      - name: Add llms.txt and llms-full.txt
+        run: python3 site/llms.py
+
+      # Internal links and #anchors only; external sites are not fetched, so a site that is
+      # down does not fail the build.
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --include-fragments --no-progress 'site/book/html/**/*.html'
+          fail: true
+

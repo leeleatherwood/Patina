@@ -1,0 +1,22 @@
+# Nissan's own trouble codes (P1xxx): what they mean on Nissan controllers only. Another
+# make's P1xxx codes mean other things, so Patina shows these as "Nissan: …".
+#
+# Meanings found while bringing up the VK56DE ECM's software in the simulator [I]; the
+# observations behind them are in docs/KNOWLEDGE.md.
+
+name = "Nissan manufacturer codes"
+make = "Nissan"
+evidence = "I"
+note = "From the reverse engineering of the VK56DE ECM software; not checked against a Nissan service manual."
+
+[codes]
+P1140 = "Intake valve timing control position sensor (bank 1)"
+P1145 = "Intake valve timing control position sensor (bank 2)"
+P1550 = "Battery current sensor stuck"
+P1551 = "Battery current sensor circuit low"
+P1552 = "Battery current sensor circuit high"
+P1553 = "Battery current charging limit"
+P1554 = "Battery current discharge at high voltage"
+P1610 = "Lock mode (NATS immobilizer)"
+P1611 = "ID discord (NATS immobilizer)"
+P1612 = "NATS/ECM communication error"

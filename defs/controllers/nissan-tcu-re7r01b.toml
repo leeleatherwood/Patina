@@ -1,0 +1,32 @@
+# The 7AT's TCU speaking the legacy protocol: the 7AT + VK56DE dry run.
+#
+# ASSUMPTION [I]: the 7AT's integrated TCU (from the QX56, which has a VK56VD) uses the same
+# message set as the 5AT generation, or can be made to. The QX56 capture will confirm or
+# refute this; until then this file describes the target, not observed hardware.
+
+name = "Nissan TCU, RE7R01B 7AT (legacy protocol)"
+kind = "tcu"
+behavior = "nissan-legacy-tcu"
+message_set = "nissan-legacy-pt"
+note = "Protocol unconfirmed; see header."
+
+[identity]
+calibration_id = "MOCK01"
+cvn = 0xBEEF
+evidence = "I"
+note = "placeholder identification for the simulator"
+
+[profile]
+gear_codes = { park_neutral = [0], reverse = [9], forward_max = 7, unknown_as = "P/N", evidence = "I", note = "assumed: gear numbers as on the 5AT" }
+
+[[profile.monitor]]
+messages = ["ECM_TORQUE", "ECM_ENGINE"]
+timeout_ms = 500
+dtc = "MOCK-ECM-COMM-LOST"
+action = "limp"
+evidence = "I"
+note = "the simulator's choice"
+
+[params]
+pedal_integrity_fault = "MOCK-PEDAL-INTEGRITY"
+atf_temp_c = 70.0

@@ -1,0 +1,38 @@
+name = "GM 4L80E 4-speed automatic"
+note = "No controller of its own: the engine's PCM (the GM P59 on the LQ4) shifts it through two shift solenoids, sets line pressure with a force motor and applies the converter clutch by PWM."
+
+# The forward ratios are the PCM's own (2004 LQ4 2500 image, OS 12587603: 0x1B23C, 0x1B23E,
+# 0x1B2FC and 0x1B2FE in 1/4096, also table 0x156B6 by gear) [O]. Reverse: the word stored
+# beside 2nd's at 0x1B240 (8508 = 2.077) [O], its meaning [I]; 2.08 is the published 4L80E
+# reverse [W].
+[ratios]
+forward = [2.482, 1.482, 1.000, 0.750]
+reverse = 2.077
+evidence = "O"
+note = "forward ratios read from the P59 image's calibration; reverse from the word beside them, its meaning inferred"
+
+# Shift solenoids A and B, per gear. The P59 switches them from a table by gear: 0x216C for
+# transmission type 1 (calibration 0x1961E = 1 in this image), 0x2164 for type 0 (the 4L60E's
+# pattern: on/on, off/on, off/off, on/off), output 0x24 for A and 0x26 for B (0x541C8-0x54222)
+# [O]; which solenoid is A and which gear each row is matches the published 4L80E pattern [W].
+# How long a change of gear takes once they switch is invented [I].
+[solenoids]
+names = ["A", "B"]
+gears = [[1, 0], [0, 0], [0, 1], [1, 1]]
+shift_time_ms = 350
+evidence = "O"
+note = "the table from the P59 image (0x216C); the shift time invented for the simulator [I]"
+
+# The converter: invented for the simulator [I]. K puts a stalled converter's capacity at
+# about 450 N·m at 2000 rpm, near the published stall speeds of a 4L80E behind a 6.0 l V8
+# (1900-2200 rpm) [W]; the coupling point, stall torque ratio and lock-up clutch capacity
+# are typical figures [I]. (The P59 board's drivetrain holds the capacity up to the
+# coupling point; patina-virtual's behaviour transmissions taper it from stall.)
+[converter]
+k_factor = 95.0
+coupling_speed_ratio = 0.88
+stall_torque_ratio = 2.0
+lockup_nm_per_rpm = 2.0
+lockup_max_nm = 900.0
+evidence = "I"
+note = "figures invented for the simulator, K set near the published stall speed"

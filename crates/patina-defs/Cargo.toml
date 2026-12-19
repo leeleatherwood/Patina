@@ -1,0 +1,16 @@
+[package]
+name = "patina-defs"
+description = "Definition files: message sets, engines, transmissions, controllers, vehicles"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
+toml_edit = "0.25"
+
+[lints]
+workspace = true

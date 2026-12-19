@@ -1,0 +1,7 @@
+/target
+*.candump
+.patina/
+/.claude/worktrees/
+
+# The documentation site, as built by mdbook.
+/site/book/

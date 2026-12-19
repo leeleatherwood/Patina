@@ -1,0 +1,166 @@
+name = "GM LQ4 6.0 L V8"
+note = "Gen III small-block, iron block, 6.0 L (1999-2007 full-size trucks and vans). The curve and the mechanics are for simulation only."
+
+[speeds]
+idle_rpm = 600
+redline_rpm = 5600
+evidence = "I"
+note = "typical values; not read from the PCM"
+
+[torque]
+# (rpm, N*m) at full load. 2004 truck rating about 488 N*m (360 lb-ft) at 4000 rpm [W]; the
+# shape is invented.
+curve = [
+  [600, 330],
+  [1000, 380],
+  [2000, 440],
+  [3000, 470],
+  [4000, 488],
+  [4400, 480],
+  [5000, 440],
+  [5600, 390],
+]
+idle_nm = 25
+overrun_nm = -45
+evidence = "I"
+note = "invented for the simulator around the published peak"
+
+# ---- The engine as the simulator turns it (patina-re `rig`, `engine::EngineSpec`) ------------
+#
+# Turned by the GM P59's board (patina-re `board32` / `crank32`): the PCM decodes the crank
+# itself (its ASIC and a position chip on the QSPI), so the wheels give the decoder its teeth
+# and the cam's window, and the PCM's fuel and spark are read at each cylinder reference
+# (docs/KNOWLEDGE.md §2b). Which decoder input each wheel is is the controller's wiring.
+[sim]
+# Cylinders in firing order [W: the Gen III LS order].
+firing_order = [1, 8, 7, 2, 6, 5, 4, 3]
+# Crank angle (from the crank wheel's tooth 0) of cylinder 1's compression TDC. The firmware
+# takes each reference as 65 degrees before its cylinder's top dead centre (calibration word
+# 0x810a, 2958 = 65 degrees in 4096-per-90 units; 0x7c59e) [O]; that the reference at tooth 0
+# of the cam's low turn is cylinder 1's is [I].
+tdc = 65.0
+# Mechanics: invented for the simulator [I], unless marked.
+# Injector flow fitted with the PCM's own pulse (its injector ticks taken at 66.2 kHz, [I]): at
+# warm idle it reads 6.4 g/s of air and gives 2.5 ms; 4.0 g/s and 0.5 ms opening burn that at
+# about stoichiometric. Gen III truck injectors are near 32 lb/h, 4.0 g/s [W].
+injector_gps = 3.4        # injector flow, g/s (4.2 until the correction below)
+injector_dead_ms = 0.5    # time an injector takes to open, ms (unused: injector_dead below)
+# Correction (2026-12-17): 4.2 g/s with 0.5 ms fitted the idle only. The P59's pulse is its fuel
+# alone (0x347DC: fuel x 0xFC9 / 2 / flow 0xFFB0EC = 395), and its board adds the offset for the
+# supply voltage (0xF1C, written to the ASIC at 0xFFE0B2; `gm-pcm-p59` outputs): 4.2 ms at idle
+# for 14.35 mg and 14.0 ms at full load for 47.1 mg (its fuel at its commanded mixture), a
+# straight line through zero, 3.4 mg a ms. So the injector here is that line [D]: the flow
+# 3.4 g/s (with its ticks at 66.2 kHz [I]), the opening time the PCM's own offset by supply
+# volts (table 0xE2E0 at the column it read, 0xFFAEF2 = 3003, in ms) [D]. With 0.5 ms the model
+# burned 7.6 % richer than commanded at idle and 18 % at full load.
+injector_dead = [[6.0, 1.993], [6.5, 1.578], [7.0, 1.159], [7.5, 1.008], [8.0, 0.857], [8.5, 0.706], [9.0, 0.555], [9.5, 0.498], [10.0, 0.438], [10.5, 0.358], [11.0, 0.272], [11.5, 0.211], [12.0, 0.151], [12.5, 0.106], [13.0, 0.049], [13.5, 0.060], [14.0, 0.060], [14.5, 0.015], [15.0, 0.0]]
+displacement_l = 5.967    # litres [W]
+inertia = 0.25            # rotating inertia, kg·m² (crank, flywheel / flexplate, converter)
+# Friction: the Barnes-Moss correlation for 6.0 L, straightened as for the VK56DE [I]; with
+# the pumping loss (the manifold's depression over the swept volume) [D].
+friction = [42.0, 0.0156]  # friction torque, N·m: a + b·rpm
+pumping = true
+manifold_l = 7.0          # the plenum and runners behind the throttle, litres
+# The share of the swept volume a cylinder fills: 0.9 x 0.82, so the model's air at a
+# manifold pressure is what the P59's own speed-density estimate (0xFFA0D0) gives — it read a
+# steady 0.82 of the model's air at 0.9 from 20 to 100 kPa and 800 to 2400 rpm, while its MAF
+# estimate agreed with the model [D, KNOWLEDGE §2b].
+volumetric_efficiency = 0.74
+# Correction (2026-12-17): one figure everywhere was wrong for this engine. The P59's
+# speed-density air (0x79BA2: 0xFFA0CC = VE x 0xFFA0D0 / 0xFFA0F6) takes its VE from a table
+# at 0x8442 (rows: 0xFFA0D0, 15 to 105 kPa by 5; columns: engine speed, 400 to 8000 rpm by
+# 400), and corrects it by the MAF / speed-density ratio it learns (0xFFA0CE, 0x7A568). The
+# table gives idle (650 rpm, 32 kPa) 0.72 of the full-load value at the same speed; with the
+# model at 0.74 everywhere the PCM learned 1.32 at idle and fuelled a tip-in for a third more
+# air than came in (λ 0.42, misfires, a stall). The map below is that table x 0.74 / 10600
+# (0xFFA0D0 matches the model's air at 0.74; 0xFFA0F6 read 10600 with the intake at 25 °C),
+# up to 6400 rpm [D, from this image's calibration]; the PCM's correction then learns about
+# 1.0. Rows: manifold pressure over 101.3 kPa (0xFFA0D0 = 51.4 a kPa). The map: [sim.volumetric_map].
+# No idle bypass: the P59 (drive-by-wire) sets the plate at idle through its throttle
+# actuator control module (`gm-pcm-p59` [sim.board.serial_throttle]).
+starter = [150.0, 220.0]  # starter torque, N·m, and the speed it can turn the engine to
+starter_a = 200.0         # its current, A, sagging the supply while it cranks
+mbt_advance = 28.0        # spark advance for best torque, ° before TDC
+ivc_btdc = 130.0          # the intake valve closes about 50° after bottom centre
+# Cold fuel: the VK56DE's fitted values taken over unchanged [I, not fitted to the LQ4]: port
+# wall film [°C, X, τ s] and the share of the direct fuel that vaporizes [°C, cranking, running].
+# The film rows are the film at a high manifold pressure (a crank's); the warm row, and how the
+# film falls with load (fuel_film_map), are the P59's own wall-film model of this engine (its
+# transient fuel, 0x31060: the share of an injection that wets the wall 0xFFA14A and the share
+# of the film evaporating each cycle 0xFFA148, in 1/2048, read while the engine idled and took
+# a pedal step) [D]: X 0.08 and about 0.09 s at idle (24 kPa), 0.17 / 0.15 s at 56 kPa, 0.23
+# / 0.18 s at 78 kPa, 0.24 / 0.2–0.3 s from 87 kPa up (τ from the per-cycle share at the speed
+# it was read). With the warm film at 0.15 whatever the load, the PCM's tip-in fuel (made for
+# a quarter sticking to the walls) went into the cylinders: a pedal step from idle misfired
+# rich and stalled. The colder rows' load factors are the same, not read [I].
+fuel_film = [
+  [-30.0, 0.80, 10.0],
+  [-20.0, 0.75, 8.0],
+  [0.0, 0.65, 5.0],
+  [20.0, 0.50, 3.0],
+  [50.0, 0.30, 1.0],
+  [88.0, 0.24, 0.25],
+]
+# [manifold pressure / outside, X factor, τ factor] on the rows above.
+fuel_film_map = [
+  [0.24, 0.33, 0.38],
+  [0.33, 0.43, 0.48],
+  [0.56, 0.71, 0.60],
+  [0.78, 0.96, 0.72],
+  [0.90, 1.0, 0.84],
+  [1.00, 1.0, 1.0],
+]
+fuel_vapor = [
+  [-30.0, 0.35, 0.72],
+  [-20.0, 0.34, 0.78],
+  [0.0, 0.40, 1.0],
+  [20.0, 0.44, 1.0],
+  [88.0, 0.70, 1.0],
+]
+
+[sim.volumetric_map]
+rpm = [400, 800, 1200, 1600, 2000, 2400, 2800, 3200, 3600, 4000, 4400, 4800, 5200, 5600, 6000, 6400]
+manifold = [0.147, 0.197, 0.246, 0.295, 0.344, 0.393, 0.442, 0.492, 0.541, 0.59, 0.639, 0.688, 0.737, 0.787, 0.836, 0.885, 0.934, 0.983]
+ve = [
+  [0.35, 0.41, 0.46, 0.49, 0.47, 0.47, 0.46, 0.55, 0.61, 0.65, 0.67, 0.62, 0.55, 0.46, 0.38, 0.38],
+  [0.41, 0.47, 0.52, 0.54, 0.53, 0.56, 0.55, 0.63, 0.67, 0.70, 0.73, 0.70, 0.66, 0.61, 0.52, 0.52],
+  [0.46, 0.53, 0.56, 0.58, 0.56, 0.62, 0.61, 0.67, 0.71, 0.75, 0.77, 0.74, 0.71, 0.66, 0.58, 0.58],
+  [0.49, 0.56, 0.58, 0.61, 0.60, 0.67, 0.66, 0.72, 0.76, 0.80, 0.83, 0.80, 0.77, 0.71, 0.66, 0.66],
+  [0.51, 0.57, 0.61, 0.64, 0.64, 0.70, 0.69, 0.74, 0.78, 0.82, 0.85, 0.83, 0.80, 0.76, 0.71, 0.71],
+  [0.52, 0.58, 0.63, 0.67, 0.66, 0.72, 0.71, 0.75, 0.79, 0.83, 0.87, 0.85, 0.82, 0.79, 0.75, 0.75],
+  [0.54, 0.60, 0.65, 0.69, 0.68, 0.74, 0.73, 0.77, 0.80, 0.85, 0.89, 0.87, 0.84, 0.82, 0.78, 0.78],
+  [0.56, 0.62, 0.68, 0.71, 0.70, 0.76, 0.75, 0.79, 0.82, 0.86, 0.90, 0.88, 0.86, 0.83, 0.80, 0.80],
+  [0.57, 0.63, 0.68, 0.73, 0.71, 0.76, 0.76, 0.78, 0.82, 0.86, 0.90, 0.88, 0.86, 0.84, 0.80, 0.80],
+  [0.60, 0.65, 0.69, 0.74, 0.72, 0.77, 0.76, 0.79, 0.82, 0.86, 0.91, 0.88, 0.87, 0.84, 0.81, 0.81],
+  [0.60, 0.66, 0.70, 0.75, 0.74, 0.77, 0.77, 0.80, 0.83, 0.87, 0.91, 0.89, 0.87, 0.85, 0.82, 0.82],
+  [0.62, 0.66, 0.71, 0.76, 0.74, 0.77, 0.78, 0.80, 0.84, 0.87, 0.92, 0.90, 0.88, 0.86, 0.83, 0.83],
+  [0.63, 0.67, 0.72, 0.76, 0.75, 0.78, 0.78, 0.81, 0.84, 0.88, 0.92, 0.90, 0.89, 0.86, 0.84, 0.84],
+  [0.64, 0.69, 0.72, 0.77, 0.75, 0.78, 0.79, 0.81, 0.84, 0.89, 0.93, 0.90, 0.89, 0.87, 0.85, 0.85],
+  [0.66, 0.70, 0.74, 0.77, 0.76, 0.79, 0.80, 0.82, 0.85, 0.90, 0.93, 0.92, 0.90, 0.88, 0.86, 0.86],
+  [0.68, 0.71, 0.75, 0.77, 0.77, 0.79, 0.80, 0.83, 0.86, 0.90, 0.94, 0.92, 0.91, 0.89, 0.87, 0.87],
+  [0.70, 0.72, 0.76, 0.78, 0.78, 0.80, 0.81, 0.83, 0.86, 0.91, 0.95, 0.93, 0.92, 0.90, 0.88, 0.88],
+  [0.71, 0.74, 0.76, 0.79, 0.79, 0.81, 0.82, 0.84, 0.87, 0.92, 0.96, 0.94, 0.92, 0.91, 0.89, 0.89],
+]
+
+# The crank wheel: 24 edges a turn on the edge the decoder times [W: the Gen III "24x"
+# reluctor; its teeth differ in width to encode position, which the board's position chip
+# decodes - the model gives the decoder evenly spaced teeth and the chip the tooth number].
+[[sim.wheels]]
+name = "crank"
+positions = 24
+width = 7.5
+ratio = 1.0
+
+# The cam: one tooth, half the cam turn wide (high for one crank turn) [W: the Gen III cam
+# sensor's "1x" half-moon]. Its phase, rising at crank 420° (tooth 4 of the second turn), is
+# what the PCM's cylinder tables and its cam test need [D, KNOWLEDGE §2b]: high at the teeth
+# it reads directly from tooth 8 of the second turn to tooth 2 of the first, and each edge
+# between the references of cylinder indexes 0 and 1 (4 and 5), where the test counts it.
+# (A phase of 480°, edges at tooth 8, satisfied the tables but set P0342 / P0343.)
+[[sim.wheels]]
+name = "cam"
+positions = 0
+at = [0.0]
+width = 180.0
+ratio = 0.5
+offset = 210.0

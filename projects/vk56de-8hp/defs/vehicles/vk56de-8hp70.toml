@@ -1,0 +1,50 @@
+# The planned build: the VK56DE swap with a ZF 8HP70 (Gen 1), its TCU running AllDogs Offroad's open firmware in the Nissan profile (speaking
+# 0x174 / 0x176 / 0x177 / 0x560 to the stock Armada ECM). Nothing of it exists yet: this is what
+# the simulator runs to show what the ECM makes of the 8HP before anything is flashed.
+
+name = "VK56DE swap, ZF 8HP70 (planned)"
+engine = "vk56de"
+ecm = "nissan-ecm-vk56de-armada-2011"
+transmission = "zf-8hp70"
+note = "Armada transfer case with standalone relay control; the 8HP70 behind its Nissan-profile TCU."
+
+[chassis]
+mass_kg = 2500
+tire_diameter_in = 32.6
+final_drive = 3.357
+driveline_efficiency = 0.85
+rolling_resistance = 0.015
+cd_a = 1.6
+evidence = "I"
+note = "tires the stock Armada size; axle ratio assumed to be the stock automatic ratio; mass and drag are rough guesses"
+
+# One CAN bus with the 8HP's TCU on it. gear_report is left to the default:
+# true gears if the ECM's definition understands gears 1–8, else virtual gears capped at its
+# ratio table (5 for the Armada ECM).
+[sim]
+note = "One CAN bus: the ECM firmware, the 8HP70 behind a behaviour TCU in the Nissan profile, replayed body modules."
+diagnostic_bus = "can"
+
+[[sim.buses]]
+name = "can"
+note = "the vehicle's CAN, 500 kbit/s, with the diagnostic connector"
+
+[[sim.nodes]]
+name = "ECM"
+kind = "firmware"
+can = { 1 = "can" }
+
+# The 8HP's TCU: the 8HP70's gearbox and converter, the Nissan-profile TCU's behaviour. It
+# answers OBD-II where the RE5R05A's TCU does [I].
+[[sim.nodes]]
+name = "TCU"
+kind = "behavior"
+controller = "zf-8hp70-tcu-nissan"
+bus = "can"
+obd = { request = 0x7E1, response = 0x7E9, name = "TCM-TransmisCtrl" }
+
+[[sim.nodes]]
+name = "body"
+kind = "replay"
+message_set = "nissan-legacy-body"
+bus = "can"

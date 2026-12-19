@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "vendors/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# The SH-2 emulator runs controller images in real time (patina-bench, the sim: channel, the
+# emulator tests): unoptimized it manages about a tenth of real time, so it is optimized even
+# in dev builds.
+[profile.dev.package.patina-re]
+opt-level = 3

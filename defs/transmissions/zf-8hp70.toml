@@ -1,0 +1,64 @@
+# The ZF 8HP70, first generation (Gen 1: 8HP45 / 70 / 90, about 2009–2019; here the Chrysler / Ram
+# unit with Bosch TCU software 1034420267). Eight forward speeds from four simple planetary sets
+# and five shift elements; every single-step shift releases one element and applies one.
+#
+# Facts are [W]: from AllDogs Offroad's 8hp-tcu-open (docs/spec/11-shift-execution.md and the
+# manuals quoted in docs/reference/); Patina has no 8HP of its own (docs/KNOWLEDGE.md §3a).
+
+name = "ZF 8HP70 8-speed automatic (Gen 1)"
+controller = "zf-8hp70-tcu-1034420267"
+max_input_torque_nm = 700
+note = "Gen 1 (Bosch TCU on a Renesas SH7254R inside the mechatronic). Gen 2 (8HP50/75/95, 2019 on) swaps the B and D solenoids, drops brake B's release chamber and changes the ratios (spec 11 §1b). Input torque: the 70 in the name, about 700 N·m [W: ZF naming]."
+
+[ratios]
+forward = [4.714, 3.143, 2.106, 1.667, 1.285, 1.000, 0.839, 0.667]
+reverse = 3.317
+evidence = "W"
+note = "Land Rover L320 8HP70 manual (8hp-tcu-open docs/reference/8hp70-landrover-l320-overview.md). The ZF 8HP70 repair manual rounds them: 4.70 / 3.13 / 2.10 / 1.67 / 1.29 / 1.00 / 0.84 / 0.67, R 3.30 (spec 11 §1a); the FCA workbook prints 1st as 4.69."
+
+# Which elements carry torque in each gear. A and B are brakes, C, D and E clutches (front to
+# rear: A, B, E, C, D). Spec 11 §1: the stock firmware's element table 0x505A4, agreeing with the
+# ZF and FCA manuals and with the DTC triples of spec 13 §2b. Solenoids (spec 12 §1): EDS A ch 0,
+# D ch 1, B ch 2, E ch 3, C ch 4; C, D and E are normally open, so with no power the box sits in
+# 6th (C D E).
+[elements]
+names = ["A", "B", "C", "D", "E"]
+brakes = ["A", "B"]
+forward = [
+  ["A", "B", "C"],
+  ["A", "B", "E"],
+  ["B", "C", "E"],
+  ["B", "D", "E"],
+  ["B", "C", "D"],
+  ["C", "D", "E"],
+  ["A", "C", "D"],
+  ["A", "D", "E"],
+]
+reverse = ["A", "B", "D"]
+neutral = []
+evidence = "W"
+note = "spec 11 §1 (firmware table, observed by 8hp-tcu-open) and §1a (ZF / FCA manuals). Park = A + B and Neutral = A with B at contact pressure per the FCA workbook; the firmware's neutral row applies none."
+
+# Simulator shift calibration. Where 8hp-tcu-open gives the stock behaviour it is followed [W];
+# the rest is invented [I] as for every mock transmission.
+[shift]
+shift_time_ms = 300
+upshift_rpm = [1300, 5200]
+downshift_margin = 0.75
+torque_cut = 0.35
+lockup_from_gear = 2
+lockup_min_turbine_rpm = 1100
+limp_gear = 6
+evidence = "I"
+note = "Invented for the simulator. Guided by [W] facts: full-pedal upshifts at about 5,000–5,600 engine rpm (spec 09 §2.1); lockup allowed in every gear, level 1 engaging at about 1,000–1,250 engine rpm (spec 09 §3; the model starts at 2nd so a launch is not locked); with no power the valve body gives 6th (spec 11 §5) — the stock TCU's reaction to a lost engine controller is not known, 6th stands in."
+
+# The converter: the 8HP70's size and stall ratio are in no source read [I]: the simulator's
+# generic converter, a little tighter (an 8HP converter is small, with lockup from low speeds).
+[converter]
+k_factor = 130.0
+stall_torque_ratio = 1.9
+coupling_speed_ratio = 0.85
+lockup_nm_per_rpm = 2.0
+lockup_max_nm = 800.0
+evidence = "I"
+note = "invented: no source gives the 8HP70's converter (8hp-tcu-open spec 11 §1a / references: not given)"

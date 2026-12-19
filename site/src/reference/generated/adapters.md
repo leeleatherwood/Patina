@@ -1,0 +1,17 @@
+<!-- Generated from the code by `PATINA_BLESS=1 cargo test -p patina-cli docs`. Do not edit: change the code and generate it again. -->
+
+| Scheme | Adapter | Status | Networks | Example | Notes |
+|---|---|---|---|---|---|
+| `slcan` | SLCAN serial (CANable, CANable 2.0 / PRO, clones) | available | HS-CAN, MS-CAN | `slcan:COM5?bitrate=500k&mode=listen` | Opens listen-only unless mode=normal. Classic CAN only (FD frames skipped). |
+| `tcp` | SLCAN over TCP (a simulator's wire, or a network CAN bridge) | available | HS-CAN, MS-CAN | `tcp:127.0.0.1:35000?mode=normal` | Connects and talks SLCAN as to a CANable; opens listen-only unless mode=normal. With ?serve it listens and plays the adapter (patina-bench's harness). |
+| `vpw` | J1850 VPW over TCP (a simulator's wire) | available | J1850 VPW | `vpw:127.0.0.1:35000?mode=normal` | Whole J1850 frames (no CRC) as hex lines on a socket; opens listen-only unless mode=normal. With ?serve it listens and plays the bus's other end (patina-bench's harness for a J1850 controller). |
+| `loopback` | In-memory loopback | available | HS-CAN | `loopback:` | For tests and demos; no hardware. |
+| `gsusb` | candleLight / gs_usb (CANable with candleLight firmware) | planned | HS-CAN, MS-CAN | `gsusb:0` | Native USB, no serial port. Needs a libusb / WinUSB backend. |
+| `socketcan` | Linux SocketCAN | planned | HS-CAN, MS-CAN, SW-CAN | `socketcan:can0` | Any adapter Linux supports, including the CANable in either firmware. |
+| `j2534` | SAE J2534 pass-thru (Tactrix OpenPort 2.0, Drew, Mongoose, VCX) | planned | HS-CAN, MS-CAN, SW-CAN, K-line, J1850 VPW, J1850 PWM | `j2534:op20pt32?protocol=can` | Windows DLL interface; the route to K-line and J1850 for GM, Ford and older Nissan. 32-bit DLLs need a helper process. |
+| `m2` | Macchina M2 (GVRET / SavvyCAN firmware) | planned | HS-CAN, MS-CAN, SW-CAN, K-line, J1850 VPW, J1850 PWM | `m2:COM8` | Arduino Due based: two CAN channels, single-wire CAN, K-line / LIN and J1850 on the board; its firmware decides which a driver can reach. |
+| `elm` | ELM327 / OBDLink (STN11xx/STN2xxx) scan tools | planned | HS-CAN, MS-CAN, SW-CAN, K-line, J1850 VPW, J1850 PWM | `elm:COM6?protocol=6` | Request/response diagnostics and slow monitoring; not fast enough for flashing or full-bus capture on ELM clones. STN chips do better. |
+| `kline` | FTDI "dumb" K-line cable (KKL / VAG-COM style) | planned | K-line | `kline:COM7?init=fast&target=0x10` | Bit-banged timing for 5-baud and fast init; what nisprog uses for pre-CAN Nissan. |
+| `sim` | Virtual vehicle (emulated controller image) | available | HS-CAN, J1850 VPW | `sim:/path/to/rom.bin?mode=normal` | Runs the controller image on the simulated engine and answers on its own diagnostic link like a real ECU: CAN or J1850 VPW, as its definition says. |
+| `lockstep` | Virtual controller in lockstep (emulated image, for reading and reprogramming) | available | HS-CAN | `lockstep:/path/to/rom.bin?mode=normal` | Runs the controller image on its board alone on the diagnostic wire, key on and engine stopped; its time passes only while Patina waits for it, so a whole read or reflash runs as fast as the emulator and never late. What it is written to stays in memory: the file is never changed. |
+| `drive` | Simulated drive (controllers and drivetrain from the definitions) | available | HS-CAN | `drive:jr913e?vehicle=nissan-armada-2011&speed=1` | Listen-only. Runs the launch-and-cruise drive in real time, then idles. |

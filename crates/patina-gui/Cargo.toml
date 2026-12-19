@@ -1,0 +1,36 @@
+[package]
+name = "patina-gui"
+description = "Patina's desktop app: calibration tree, table editors, logs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "patina_gui"
+
+[[bin]]
+name = "patina-gui"
+path = "src/main.rs"
+
+[dependencies]
+patina-cal = { path = "../patina-cal" }
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-engine = { path = "../patina-engine" }
+patina-nissan = { path = "../../vendors/patina-nissan" }
+patina-project = { path = "../patina-project" }
+patina-flash = { path = "../patina-flash" }
+patina-log = { path = "../patina-log" }
+patina-session = { path = "../patina-session" }
+patina-obd = { path = "../patina-obd" }
+patina-vendor = { path = "../patina-vendor" }
+eframe = { version = "0.38", features = ["persistence"] }
+egui_dock = { version = "0.23", features = ["serde"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

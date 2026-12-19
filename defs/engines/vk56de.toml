@@ -1,0 +1,234 @@
+name = "Nissan VK56DE 5.6 L V8"
+note = "Port-injected VK56 (2004-2015 Titan / Armada / QX56 before 2011). The curve is for simulation only."
+
+[speeds]
+idle_rpm = 650
+redline_rpm = 6000
+evidence = "I"
+note = "typical values; not read from the ECM"
+
+[torque]
+# (rpm, N*m) at full load. Peak about 522 N*m (385 lb-ft) [W]; the shape is invented.
+curve = [
+  [600, 330],
+  [1000, 400],
+  [2000, 470],
+  [3400, 522],
+  [4000, 515],
+  [5000, 480],
+  [5600, 440],
+  [6000, 380],
+]
+idle_nm = 25
+overrun_nm = -40
+evidence = "I"
+note = "invented for the simulator around the published peak"
+
+# ---- The engine as the simulator turns it (patina-re `rig`, `engine::EngineSpec`) ------------
+#
+# The VK56DE as its ECM (9GC4B) reads it: worked out by running the firmware, which syncs to
+# these wheels, reads the right speed and fires the injectors and coils in firing order
+# (docs/KNOWLEDGE.md §2a). Which timer input each wheel drives, and which outputs fire the
+# injectors and coils, is the controller's wiring (`[sim.wiring]` in its definition).
+[sim]
+# Cylinders in firing order [O: the ECM fires the injectors and coils in this order].
+firing_order = [1, 8, 7, 3, 6, 5, 4, 2]
+# Crank angle (in the wheels' frame) of cylinder 1's compression TDC. At 245° the advance at
+# each coil's release is what the ECM reports over OBD-II (0x0E) — −7° to 41° from 650 to
+# 3500 rpm, every cylinder within 0.5° — so it is where the firmware puts it [O].
+tdc = 245.0
+# Mechanics: invented for the simulator [I], unless marked.
+# The injector flow is fitted: with it the ECM's own fuel burns at λ about 1.0 at warm idle and
+# light cruise in the model (it was 4.0, λ 1.2 at idle, and a pedal press from idle misfired
+# lean and stalled) [I, fitted to the ECM's behaviour]. (Correction, 2026-12-16: the ECM's
+# air/fuel feedback does correct it — closed loop, each bank's sensor on its own cylinders —
+# so the flow sets where it trims from, not lambda.) Refitted to 4.6 (2026-12-16) with the ECM's own opening time below (it was
+# fitted with 0.6 ms at any supply): warm idle λ 1.03.
+injector_gps = 4.6        # injector flow, g/s
+injector_dead_ms = 0.6    # time an injector takes to open, ms (superseded by injector_dead)
+# The time an injector takes to open by its supply, [V, ms]: the ECM's own compensation
+# [O: 0xFFFF264C = cal 0x8C15 (47) + (175 − battery in 80 mV steps) × cal 0x84E8 (92) / 128,
+# in 10 µs; 0.47 ms at 14 V, 0.81 ms cranking at 10 V; written at 0x59E6A, subtracted again
+# when the injection routine 0x2E302 lengthens an open injector]. The ECM was calibrated for
+# its injectors, so the model's take as long [I].
+injector_dead = [[8.0, 1.0], [16.0, 0.29]]
+displacement_l = 5.6      # litres
+inertia = 0.25            # rotating inertia, kg·m²
+# Friction: the Barnes-Moss correlation (0.97 + 0.15 N + 0.05 N² bar, N in 1000 rpm) for 5.6 L,
+# straightened: about 48 N·m at 650 rpm, 83 at 3000 [I]. With the pumping loss (manifold
+# depression over the swept volume: about 30 N·m at idle) [D], the losses the ECM's idle air
+# is calibrated for. With friction alone at 20 + 0.012·rpm the same air spun the engine to
+# 1000–1900 rpm.
+friction = [39.0, 0.0146]  # friction torque, N·m: a + b·rpm
+pumping = true            # the pistons also lose the manifold's depression
+# The volume behind the throttle, litres: a plenum about the engine's displacement and eight
+# long runners [I]. It was 5 L (the plenum alone): on a pedal press the cylinders' air then rose
+# faster than the ECM's fuel, which follows the air flow meter through its own filtering, and a
+# 15 % press in gear ran λ 1.7 for a few firings (1.4 at 8 L).
+manifold_l = 8.0
+starter = [150.0, 220.0]  # starter torque, N·m, and the speed it can turn the engine to
+# The starter's current while cranking [I]: a V8's draws 150–250 A, pulling a healthy battery
+# (12.6 V, about 12 mΩ with its cables: `Controls`) to about 10 V. The ECM needs that sag: it
+# takes the battery voltage at the start of cranking (0xFFFF11E1, 80 mV steps) and ends its
+# start phase when it reads above cal 0x8AE1 (169: 13.5 V) — a charging alternator, so the
+# engine already runs. At 14 V a cold start never got its priming shot [O, 9GC4B].
+starter_a = 200.0
+mbt_advance = 28.0        # spark advance for best torque, ° before TDC
+# ... and by the cylinder's air, mg: unchanged to 300 mg (idle and light load, where the rest
+# of the model was fitted), falling to 16° at a full charge (800 mg), where a dense mixture
+# burns fast [I]. At a constant 28° the ECM's own full-load advance at low speed (−7° at
+# 1530 rpm, 713 mg, against the converter: its base terms 0xFFFF25BF + 0xFFFF25FA, no
+# correction) left 40 % of the best torque, and the engine turned slower with more pedal.
+mbt_by_air = [[300.0, 28.0], [800.0, 16.0]]
+# The intake valve closes about 50° after bottom centre, 130° before compression TDC: a
+# cylinder's air is what it holds then, not at its spark (on a tip-in the manifold fills a
+# little more in between) [I; the VK56DE varies its intake cam timing].
+ivc_btdc = 130.0
+# Cold fuel [I, fitted]. Not measured: fitted so the 9GC4B ECM's own fuel (its cranking,
+# after-start and warm-up enrichment, made for a real VK56DE) burns near lambda 0.9 cranking and
+# 1.0 running. The port wall film (X–τ: share of each injection that wets the wall, its
+# evaporation time constant) by the ports' temperature (the coolant's, lagging 20 s while the
+# engine runs), [°C, X, τ s]:
+# The warm row [I, fitted 2026-12-17] is the film the ECM's own tip-out correction is made for:
+# releasing the pedal at full load, its transient term 0xFFFF1438 takes 4–12 % off a pulse
+# that has fallen to a quarter, for about 0.4 s (some 3–4 mg a firing, 20 mg a cylinder in
+# all) — X about 0.04, τ about 0.4 s. It was X 0.15 / τ 0.3 s (fitted for cold starts only):
+# about 66 mg a cylinder at full load against the converter, which a tip-out gave back into
+# a closed-throttle charge (λ 0.4) and stalled the engine in drive.
+fuel_film = [
+  [-30.0, 0.80, 10.0],
+  [-20.0, 0.75, 8.0],
+  [0.0, 0.65, 5.0],
+  [20.0, 0.50, 3.0],
+  [50.0, 0.30, 1.0],
+  [88.0, 0.04, 0.4],
+]
+# and the share of the fuel coming straight in that vaporizes, [coolant °C, cranking, running]:
+fuel_vapor = [
+  [-30.0, 0.35, 0.72],
+  [-20.0, 0.34, 0.78],
+  [0.0, 0.40, 1.0],
+  [20.0, 0.44, 1.0],
+  [88.0, 0.70, 1.0],
+]
+
+# The crank wheel: 36 positions, teeth missing at 17 and 35 ("36-1-1") [O: the ECM syncs and
+# reads the right speed; a forum note names it too, W]. Tooth width assumed [I].
+[[sim.wheels]]
+name = "crank"
+positions = 36
+missing = [17, 35]
+width = 5.0
+ratio = 1.0
+
+# The cylinder-ID cam: the ECM counts the short intervals in each group of edges (0x2D180 →
+# 0xFFFF2120) and expects, after a group of n, a group of [2, 0, 3, 1][n] (a table it copies
+# to its stack from 0x22654); any other counts towards P0340 (0xFFFF2EAA against 0x83D8,
+# 0xA0A28) [O]. So groups of 1, 3, 4 and 2 edges every 90° of cam, edges 10° apart in a
+# group: teeth rising at 0, 100, 180, 200 and 270, the first 90° wide [I for the real wheel].
+[[sim.wheels]]
+name = "cam"
+positions = 0
+at = [0.0, 100.0, 180.0, 200.0, 270.0]
+width = 10.0
+widths = [90.0, 10.0, 10.0, 10.0, 10.0]
+ratio = 0.5
+
+# The intake valve timing position sensors, one a bank: the ECM counts edges in alternate
+# cylinder windows (0xE0834 / 0xE08CA) and wants exactly one a window (0xE0B78, else P1140 /
+# P1145) [O]. One tooth every 90° of cam, 45° wide, so the other edge falls in the other
+# bank's window. The ECM measures the edge 2 units a crank degree into its window (0xDF5CC →
+# 0xFFFF2498 / 2499) and wants it at 0x832C / 0x832D (100 / 104: 50° / 52°) with the valve
+# timing at rest, within ±26 (0x8922, else P0011 / P0021): placed there [I for the real
+# wheel; the cam does not move in the model].
+[[sim.wheels]]
+name = "intake_cam_bank1"
+positions = 0
+at = [0.0, 90.0, 180.0, 270.0]
+width = 45.0
+ratio = 0.5
+offset = -17.25
+
+[[sim.wheels]]
+name = "intake_cam_bank2"
+positions = 0
+at = [0.0, 90.0, 180.0, 270.0]
+width = 45.0
+ratio = 0.5
+offset = 29.5
+
+# The intake cam phasers (CVTC), one a bank: oil through each solenoid's spool valve turns the
+# cam against its sprocket. The spool holds the cam at hold_duty, advances it above, retards
+# it below (the ECM's controller has an integral term to find the hold: 0xFFFF1C78 at
+# 0xDFF76); below min_rpm the oil pressure cannot hold it and it returns to rest. The ECM
+# asks for up to about 30° of crank (0xFFFF2513 0xBB at moderate load, 2 units a degree
+# above 0x80), reads its timing (0xFFFF17DF / 17E0) falling as the cam advances (its error
+# 0xFFFF1290 ≈ target + reading − 0x100) [O]; the range, hold duty and speed are invented
+# [I].
+[sim.cam_phaser]
+max_deg = 40.0
+hold_duty = 0.4
+rate = 200.0
+min_rpm = 900.0
+direction = -0.5
+
+# The catalytic converters, one a bank, as oxygen stores: lean exhaust fills them, rich empties
+# them, and while they can do either the gas after them stays near stoichiometric (the rear
+# sensors steady, slightly rich when emptier); full, lean exhaust passes (a fuel cut reaches
+# the rear sensor once the store is full), empty, rich passes. Capacity and the buffered lambda
+# range are invented [I]; the ECM's rear O2 slow-response test (0x96C30) waits for about 25 s
+# without its flags flipping, which a rear sensor following every front swing never gives [O].
+[[sim.catalysts]]
+cylinders = [1, 3, 5, 7]
+osc_mg = 400.0
+buffered = [0.985, 1.005]
+
+[[sim.catalysts]]
+cylinders = [2, 4, 6, 8]
+osc_mg = 400.0
+buffered = [0.985, 1.005]
+
+# The evaporative emission system (it stands for the vehicle's: the tank's vapour space, the
+# carbon canister and their lines): a purge valve to the intake manifold, a vent valve to the
+# outside air, no leak. The ECM's wiring names the valves' drives. Every value is invented
+# [I]: a vapour space of 50 L (a 106 L tank about half full, with the canister), a purge path
+# of 4 mm² (the valve with the canister's carbon bed and the lines, an orifice of about
+# 2.3 mm), a vent of about 10 mm, and fuel vapour that raises a sealed space's pressure about
+# 0.3 kPa a minute at 25 °C. Its pressure is the "evap_kpa" sensor quantity. Leak tests:
+# `leak_mm2` (about 0.8 mm² is a 1 mm hole, a "small leak"; a loose cap several mm²).
+# The purge path is sized to the ECM's own leak test (2026-12-17): it draws the vacuum to
+# about 2.2 kPa with a ramped purge duty and gives up past 2.8 kPa (KNOWLEDGE §2a, EVAP). With
+# 8 mm² the vacuum overshot to 2.86 kPa and the test stopped unjudged; with 4 mm² (and
+# 2.5) it settles at about 2.6 kPa, holds sealed and passes [O, simulator].
+[sim.evap]
+volume_l = 50.0
+purge_mm2 = 4.0
+vent_mm2 = 80.0
+leak_mm2 = 0.0
+vapour = [[0.0, 0.05], [25.0, 0.3], [40.0, 1.0]]
+
+# The electronic throttle body: springs hold the plate at its rest ("limp home") opening, the
+# motor pushes it open or closed in proportion to the net duty. Rest 6.2 %: where the plate
+# sits with the ECM not driving it [O, the ECM's own reading]. The return spring above rest:
+# after key-off the ECM sweeps the plate to about half open and holds it (0xEF8E2, a ramp in
+# 0xFFFF4552), adding a feed-forward that grows with the opening (×0x70A per count above
+# rest). With a softer spring that over-drives the plate, the drive saturates both ways and
+# P2101 is counted (0xD570C, armed by 0xFFFF2870); gains 0.6–0.8 held it, 0.7 was taken [I].
+# Correction (2026-12-17): at 0.7 the motor could not open the plate past 0.762 at full duty,
+# but with the pedal down in gear the ECM's target is about 0.88 (0xFFFF46BE 0xB5C, 727 counts
+# against the plate's 822 per unit): the plate stopped short, P2101 and P2118 were reported
+# within a second and the throttle went to its limp-home rest until the next key cycle. A
+# real one reaches that target (the truck does not set P2101 at every wide-open throttle)
+# [D]. With the plate's inertia (below; added after that fit) gains 0.7–1.2 all pass the
+# key-off sweep without P2101 [O, simulator]; 1.2 holds the full-pedal target at 0.68 duty.
+[sim.throttle_body]
+rest = 0.062
+gain = 1.2        # opening per unit of net duty above rest [I]
+close_gain = 1.0  # and below it, against the default spring [I]
+# With inertia (second order) [I]: a first-order plate moved within each of the ECM's 4 ms
+# control periods, its position loop ran into a limit cycle (the plate ±0.0015 every 6–8 ms),
+# its air estimate from the plate (0xFFFF2AD6) moved by 3–4 every 100 ms and closed-loop idle
+# (0xFFFF489B bit 3, wanting it within 2) never held. At 25 ms the drive is a steady −0.02 and
+# closed-loop idle engages; at 16 ms (about 10 Hz) the limit cycle is back.
+tau_ms = 25.0     # 1 / its natural frequency, ms (about 6 Hz) [I]
+damping = 0.7     # its damping ratio [I]

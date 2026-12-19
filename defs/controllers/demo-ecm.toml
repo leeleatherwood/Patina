@@ -1,0 +1,98 @@
+# An invented controller for trying Patina without a vehicle: a 4 KB image holding the seven
+# demo tables. Nothing here describes real hardware. `projects/demo/images/demo-ecm.bin` is its
+# stock image (Patina's tests check the two agree).
+
+name = "Demo controller (invented)"
+kind = "ecm"
+note = "Invented for demonstrations and tests; not a real controller."
+
+[calibration]
+size = 4096
+endian = "big"
+id = { at = 0x0010, len = 16, known = ["PATINA-DEMO-0001"] }
+evidence = "I"
+note = "Invented layout."
+
+# A 16-bit sum: the image's big-endian words add up to zero, this one included.
+[[calibration.checksum]]
+algorithm = "sum16"
+range = [0x0000, 0x0FFE]
+at = 0x0FFE
+store = "negate"
+
+[[calibration.table]]
+table = "spark.base"
+name = "Spark advance, main"
+at = 0x0200
+storage = "i16"
+scale = 0.1
+x = { quantity = "engine_speed", at = 0x0100, storage = "u16", count = 9 }
+y = { quantity = "manifold_pressure", at = 0x0120, storage = "u8", count = 9 }
+min = -10
+max = 50
+evidence = "I"
+
+[[calibration.table]]
+table = "fuel.lambda_target"
+at = 0x0300
+storage = "u8"
+scale = 0.1
+unit = "AFR"
+order = "columns"
+x = { quantity = "engine_speed", at = 0x0100, storage = "u16", count = 9 }
+y = { quantity = "manifold_pressure", at = 0x0120, storage = "u8", count = 9 }
+min = 0.71
+max = 1.09
+evidence = "I"
+note = "Stored as AFR × 10, column by column."
+
+[[calibration.table]]
+table = "spark.knock.retard_max"
+at = 0x0380
+storage = "u8"
+scale = 0.1
+x = { quantity = "engine_speed", at = 0x0130, storage = "u16", count = 7 }
+y = { quantity = "manifold_pressure", at = 0x0140, storage = "u8", count = 4 }
+min = 0
+max = 15
+evidence = "I"
+
+[[calibration.table]]
+table = "fuel.injector.dead_time"
+at = 0x03A0
+storage = "u16"
+scale = 0.01
+x = { quantity = "voltage", at = 0x0148, storage = "u8", count = 8 }
+min = 0
+max = 5
+evidence = "I"
+
+[[calibration.table]]
+table = "trans.shift.up.1-2"
+quantity = "engine_speed"
+at = 0x03C0
+storage = "u16"
+x = { quantity = "pedal_position", at = 0x0150, storage = "u8", count = 5 }
+min = 1000
+max = 6200
+evidence = "I"
+
+[[calibration.table]]
+table = "trans.shift.up.2-3"
+quantity = "engine_speed"
+at = 0x03D0
+storage = "u16"
+x = { quantity = "pedal_position", at = 0x0150, storage = "u8", count = 5 }
+min = 1000
+max = 6200
+evidence = "I"
+
+[[calibration.table]]
+table = "trans.shift.up.3-4"
+quantity = "engine_speed"
+at = 0x03E0
+storage = "u16"
+x = { quantity = "pedal_position", at = 0x0150, storage = "u8", count = 5 }
+min = 1000
+max = 6200
+evidence = "I"

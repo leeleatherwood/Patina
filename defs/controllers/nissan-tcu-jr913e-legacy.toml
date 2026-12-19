@@ -1,0 +1,31 @@
+# The 9AT's TCU reflashed to speak the legacy ECM's protocol, so the ECM stays stock.
+#
+# THIS DOES NOT EXIST YET. It is the target the TCU firmware patch has to meet, described so
+# the planner and simulator can work against it. The stock 9AT TCU speaks a newer Nissan
+# protocol that has not been captured.
+
+name = "Nissan 9AT TCU (JR913E), reflashed for the legacy protocol"
+kind = "tcu"
+behavior = "nissan-legacy-tcu"
+message_set = "nissan-legacy-pt"
+
+[identity]
+calibration_id = "MOCK01"
+cvn = 0xBEEF
+evidence = "I"
+note = "placeholder identification for the simulator"
+
+[profile]
+gear_codes = { park_neutral = [0], reverse = [9], forward_max = 9, unknown_as = "P/N", evidence = "I", note = "design target: legacy gear numbering" }
+
+[[profile.monitor]]
+messages = ["ECM_TORQUE", "ECM_ENGINE"]
+timeout_ms = 500
+dtc = "MOCK-ECM-COMM-LOST"
+action = "limp"
+evidence = "I"
+note = "design target"
+
+[params]
+pedal_integrity_fault = "MOCK-PEDAL-INTEGRITY"
+atf_temp_c = 70.0

@@ -1,0 +1,4 @@
+/* Wider pages than mdBook's default (750px): the reference pages are mostly wide tables. */
+:root {
+  --content-max-width: 1050px;
+}

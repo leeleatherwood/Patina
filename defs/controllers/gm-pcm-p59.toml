@@ -1,0 +1,576 @@
+# GM's P59 powertrain controller (1 MB flash, a CPU32 of the Motorola MC68336 family), in LS and Vortec trucks and cars
+# from about 2003 to 2007. What every P59 image shares: its size, the operating system number
+# and the operating system checksum. The other segments' places differ by operating system, so
+# their checksums come with the tables (a TunerPro definition names them).
+#
+# Facts from PCM Hammer's image checks (facts only; no code copied), confirmed against 85 stock
+# P01 and P59 images: the signature and this checksum hold for every one.
+
+name = "GM P59 PCM (1 MB)"
+kind = "pcm"
+family = "gm"
+note = "GM P59 powertrain controller, 1 MB. Operating system number at 0x504; eight segments (operating system, engine and transmission calibrations and diagnostics, fuel system, system, speedometer), listed at 0x50C as start and end addresses."
+
+[calibration]
+size = 0x100000
+endian = "big"
+id = { at = 0x504, len = 4, format = "number" }
+signature = [{ at = 0x1fffe, bytes = "4afc" }, { at = 0xffffe, bytes = "4afc" }]
+evidence = "O"
+note = "Checked against stock images: the signature, the operating system number and its checksum."
+
+# The operating system segment: its 16-bit words add up to zero, this checksum included,
+# leaving out the calibration area (0x4000 to 0x20000), which has its own checksums.
+[[calibration.checksum]]
+algorithm = "sum16"
+range = [0x0, 0xffffe]
+at = 0x500
+skip = [[0x4000, 0x20000]]
+store = "negate"
+
+# Running its images in the simulator (patina-re::rig, board32): the MC68336-family board as the
+# 2004 LQ4 image (OS 12587603) needs it, learned by running that image from reset
+# (docs/KNOWLEDGE.md §2b). Code addresses are that image's.
+[sim]
+cpu = "mc68336"
+engine = "lq4"
+# The PCM is also the transmission's controller: the simulator puts the board in the vehicle of
+# its image, so its 4L80E and chassis are behind the engine ([sim.board.transmission] wires it).
+vehicle = "gm-2500-2004-lq4"
+note = "Boots, runs its scheduler and answers OBD-II over J1850 VPW; turns its LQ4 (crank and cam through the ASIC and the position chip, fuel and spark read from the ASIC's registers at each reference)."
+
+[sim.board]
+# Instructions per second: a CPU32 near 24 MHz averages about 6 clocks per instruction [I].
+ips = 4000000.0
+# 24 MHz [I]: the engine-speed constants (routine 0x7de52: rpm = 30,000,000 / the TPU's tooth
+# period) need TCR1 at exactly 12 MHz, which TPUMCR 0x6033 (DIV2) makes fsys / 2; the SCI's
+# divisor (SCCR0 = 92) is then the nearest to GM's 8192 baud (8152). SYNCR (0x400c) gives no
+# sensible PLL frequency, so the clock is taken to come from outside.
+fsys = 24000000.0
+fref = 32768.0
+clock_evidence = "I"
+# The ignition switch's voltage, QADC channel 6 (the [[sim.board.analog]] below) [O]: with the
+# key off it reads 0 V while the PCM, on its battery feed, runs its after-run. Below 5 V
+# (0xFFB4A2 < 0x500) for 0x3C0 ticks of 0xFFB544 (about 8.5 s) the power state 0xFFAD23 goes
+# to 5: the background CRC-16 over the whole image and the eight calibration segments
+# (0x2B4F8, regions at 0xFF9280) runs, gives the CVNs (0xFF80E0, ready flag 0xFF80DF) that
+# mode 09 PID 06 answers with, and the PCM powers down through 0x54C (stop #$2700) about 24 s
+# after the key went off [O, emulated].
+ignition = 6
+# The RAM kept on the standby supply: the 4 KB block the firmware places at 0xFF8000 (RAM
+# module base 0xFFFB44) [I: it leaves its power-down note at 0xFF8FF0 for the next boot
+# (0x54C, read at 0x4C4 after a reset that is not a power-on), checks a checksum over the
+# block's start at boot (0x7792C, valid flag 0xFF82BE), and keeps there the CVNs it computes
+# only after the key goes off; the other blocks are its working RAM].
+kept_ram = [[0xff8000, 0x1000]]
+
+[[sim.board.chips]]
+name = "asic"
+start = 0xffe000
+len = 0x800
+note = "GM peripheral ASIC on CS1 (external DSACK): ~80 word registers in 0xffe000-0xffe2ff, channel configuration words at 0xffe200-0xffe238 with a channel index in the high byte, an index table at 0xffe280; interrupts on the level-3 autovector, status / acknowledge at 0xffe2f4."
+
+[[sim.board.chips.counters]]
+address = 0xffe1e4
+hz = 1000000.0
+evidence = "I"
+note = "Free-running 16-bit counter: the firmware waits on it in delays and widens it to a 32-bit time (routine 0x136a). The rate is not known."
+
+[[sim.board.chips.fixed]]
+address = 0xffe0e0
+value = 0xa3
+evidence = "O"
+note = "Identification: the firmware halts (routine 0x54c) unless it reads 0xa3."
+
+[[sim.board.chips.read_masks]]
+start = 0xffe200
+end = 0xffe240
+mask = 0xfffa
+evidence = "I"
+note = "Bits 0 and 2 of the channel words read as busy flags; the firmware waits for them clear before latching a channel's registers (routine 0x79668)."
+
+[[sim.board.chips]]
+name = "cs2"
+start = 0xffd000
+len = 0x800
+note = "8-bit chip on CS2: 16 registers 0xffd000-0xffd00f set at reset, the external watchdog at 0xffd006 (bit 7 toggled)."
+
+[[sim.board.chips.inputs]]
+address = 0xffd006
+mask = 0x40
+levels = 0x40
+evidence = "I"
+note = "Bit 6 of 0xFFD006 is a status the chip reports: clear, the PCM takes its input pins as all low (0x81C82, so the range switch reads nothing) and sets a fault (0x21546: 0xFF803D bit 3, test 0x80); set is taken as healthy."
+
+# ---- The transmission (a 4L80E: the PCM is its controller) -----------------------------------
+#
+# What the PCM's code drives and reads (docs/KNOWLEDGE.md §2b, "The transmission") [O unless
+# marked]: the gear it commands (0xFF95DC) switches shift solenoids A and B from table 0x216C
+# as discrete outputs 0x24 and 0x26 (routine 0x1122: bits 2 and 3 of its output image byte
+# 0xFFBF2C, which 0x81C06 copies to SCIM port E, 0xFFFA11); the converter clutch is output 0x30,
+# the ASIC's PWM channel 0 (0x82442: period 0xFFE1B0, on time 0xFFE030); line pressure is output
+# 0x8C, a PWM on one of the QSPI output drivers (not modelled: the model's line pressure is
+# always enough [I]). The range switch is four inputs on the CS2 chip's 0xFFD000, bits 7-4
+# (read through 0xFFBF30, decoded at 0x83AD8 through table 0x8A730, a bit low = that input
+# active); the output shaft speed is TPU channel 4 (an edge count in the low byte of parameter
+# word 0, the time of the last edge in word 1, read at 0x848A8 and 0x83DD0), 40 pulses a turn
+# (calibration 0x19632 = 40 x 256).
+[sim.board.transmission]
+note = "The 4L80E's solenoids, range switch, output speed sensor and converter clutch PWM as the PCM's code uses them; the input speed sensor is not found yet."
+
+[[sim.board.transmission.solenoids]]
+name = "A"
+address = 0xfffa11
+bit = 2
+evidence = "O"
+note = "Output 0x24 (shift solenoid A by table 0x216C's first byte), on when set [I: the driver's polarity]."
+
+[[sim.board.transmission.solenoids]]
+name = "B"
+address = 0xfffa11
+bit = 3
+evidence = "O"
+note = "Output 0x26 (shift solenoid B by table 0x216C's second byte), on when set [I: the driver's polarity]."
+
+# Each position's levels on bits 7-4, from table 0x8A730 and the PCM's PRNDL bits (0x43926:
+# range 6 P, 4 R, 5 N, 3 D, 2 third, 1 second, 0 first) [O]. With all four low the PCM
+# decodes the switch only when some of the pressure switches below read high (0x83AD8).
+[[sim.board.transmission.range]]
+name = "range switch"
+address = 0xffd000
+mask = 0xf0
+positions = [
+    { lever = "P", levels = 0x60 },
+    { lever = "R", levels = 0xc0 },
+    { lever = "N", levels = 0x50 },
+    { lever = "D", levels = 0x90 },
+    { lever = "3", levels = 0x00 },
+    { lever = "2", levels = 0xa0 },
+    { lever = "1", levels = 0x30 },
+]
+evidence = "O"
+note = "The four range switch inputs on the CS2 chip's 0xFFD000, bits 7-4 (direction mask 0x1644 = 0: all inputs)."
+
+# The pressure switches on the manual valve (the "TFP valve position switch"): three inputs on
+# the CS2 chip's 0xFFD002, bits 2-0 (through 0xFFBF31), decoded at 0x839D6 through table
+# 0x8A728 into a second range (0xFFA3B1) the PCM checks the switch against and falls back on
+# (0x83BDE), a bit low = that switch closed [O]. Its table has no N: neutral reads as park, as
+# the hydraulics cannot tell them apart [I]. The switches close on line pressure, which the
+# model takes as always there [I].
+[[sim.board.transmission.range]]
+name = "pressure switches"
+address = 0xffd002
+mask = 0x07
+positions = [
+    { lever = "P", levels = 0x05 },
+    { lever = "R", levels = 0x04 },
+    { lever = "N", levels = 0x05 },
+    { lever = "D", levels = 0x01 },
+    { lever = "3", levels = 0x03 },
+    { lever = "2", levels = 0x07 },
+    { lever = "1", levels = 0x06 },
+]
+evidence = "O"
+note = "Table 0x8A728 by inputs low (bit 0 from input 2, bit 1 input 1, bit 2 input 0): 1, 2, 6 (P), 3 (D), 0, -, 4 (R), -."
+
+[sim.board.transmission.output_speed]
+pulses_per_rev = 40
+tpu_channel = 4
+count_word = 0
+count_mask = 0x00ff
+time_word = 1
+time_hz = 96000.0
+evidence = "I"
+note = "TPU channel 4 (function 15): the edge count's byte and the last edge's time are what the PCM reads [O]; that the time is TCR1's [I]."
+
+# The input speed sensor (on the turbine shaft): ASIC channel 5, frequency input 108. Routine
+# 0x4B192 reads it through 0x82046 / 0x79668 (channel = (input - 100) / 2 + 1; its edge count
+# at 0xFFE08C, its last edge's time at 0xFFE04C) and 0x4ABB2 makes 0xFF95A6 of it: edges x
+# 0x400000 / calibration 0x196C8 x 0x24FF / 10 / time [O]. 0x196C8 = 7936 = 31 x 256, the
+# pulses a turn in the form of the output sensor's 40 x 256 (0x19632) [O; the 4L80E's input
+# sensor is published with 31 or 32 teeth, W]. Unfed, P0717 (no input speed) fails once the
+# truck moves (test 0x52BE8: 0xFF95A6 below a limit while the output speed is above one) [O].
+[sim.board.transmission.input_speed]
+pulses_per_rev = 31
+frequency = "input speed"
+evidence = "O"
+note = "ASIC channel 5 (frequency input 108); 31 pulses a turn from calibration 0x196C8."
+
+[sim.board.transmission.converter_clutch]
+period_address = 0xffe1b0
+on_address = 0xffe030
+evidence = "O"
+note = "The ASIC's PWM channel 0, written by 0x82442 for output 0x30 (the converter clutch: 0x5C728, from the TCC PWM calibration 0x1C96E); the update strobe is 0xFFE2D0."
+
+[[sim.board.tpu]]
+function = 7
+kinds = [{ kind = "stamp_on_request", hsr = 1, word = 0 }, { kind = "holds", word = 4, value = 62016 }, { kind = "counts", word = 2, hz = 1398000.0 }]
+evidence = "O"
+note = "Host service 1 on channel 3 (function 7) puts TCR1 in parameter word 0: the firmware times its start-up delays with it (routine 0x1bd4) [O]. Channel 3 is the cam input (its interrupt, 0x7c7e8, tests word 1 bit 15) [O]. Word 4 is a period in TCR1 ticks the firmware makes its clock correction from (0xff82e6 = word 3 (0xb5b) x 64 / 3 x 32768 / word 4, routine 0x2b248; 0xff82e6 scales the crank's tooth period into engine speed); 62016 makes it 1.0, the value the firmware starts with (0x21ac) [I: what word 4 measures is not known]. Word 2 is a time the firmware checks every periodic-timer tick (8.9 ms: PITR 0x0049) after a host service 1 (routine 0x2180e): one tick must be 0x2cc2-0x3492 counts, two 0x5984-0x6924, or it sets the fault that cuts fuel (0xff803d bit 4) [O]. A count at 1.398 MHz puts a tick in the middle; it is not TCR1 (12 MHz), so likely TCR2 from an external clock pin (TPUMCR T2CG clear) [I]."
+
+[[sim.board.tpu]]
+function = 10
+kinds = [{ kind = "serial_out", hsr = 2, count_word = 0, data_word = 4, done_word = 1, done_mask = 1, bit_word = 2, bits = 10 }]
+evidence = "I"
+note = "Channel 14 (function 10) is the serial link to the throttle actuator control module: on host service 2 it sends the bytes in parameter words 4-7, as many as bits 8-11 of word 0 say (routine 0x22322: 4, the command frame built at 0xFFA5B0) [O]; the firmware waits for bit 0 of word 1 before the next, and the channel's interrupt (vector 0x5E, 0x22EB8) arms channel 15 to receive the answer [O]. A bit time is word 2 in TCR1 ticks (0x22388: word 4 of channel 3 / 256, about 20 us) [O]; ten bit times a byte (start, eight, stop) [I]."
+
+[[sim.board.tpu]]
+function = 11
+kinds = [{ kind = "serial_in", data_word = 4 }]
+evidence = "I"
+note = "Channel 15 (function 11) receives the throttle module's answer into parameter words 4-7 and interrupts (vector 0x5F, routine 0x223EA reads words 4-7, the count in word 0 (7) and error bits 1-2 of word 1) [O]. How the function samples the line is not modelled: the frame arrives whole [I]."
+
+[[sim.board.analog]]
+name = "ignition voltage"
+channel = 6
+volts = 2.75
+evidence = "I"
+note = "14 V through the PCM's divider. Read on QADC channel 6 and scaled by the calibration word 0xF7EE (0x1980: 25.5 V full scale) into 0xFFB4A2 in 1/256 V (routine 0x80770) [O]; below 5 V the power state machine (0xFFAD23) shuts the PCM down through 0x54C [O]."
+
+# The EVAP tank pressure sensor, QADC channel 11 (slot 25, 0xFFF2E2 → 0xFF9B2C; on the 5 V
+# reference B, a default when that is faulty, 0x80338): below 0.1 V (calibration 0x1EC73,
+# in 0.02 V) P0452, above 4.9 V (0x1EC72) P0453 (0x64FA8) [O]. A tank open to the air: 1.5 V
+# [I, GM's sensor reads near there at zero pressure, not checked].
+[[sim.board.analog]]
+name = "fuel tank pressure"
+channel = 11
+volts = 1.5
+evidence = "I"
+note = "P0452 below 0.1 V, P0453 above 4.9 V (limits from the calibration [O])."
+
+# The transmission fluid temperature sensor, QADC channel 24 (slot 9, 0xFFF2C2), taken in 8
+# bits (0xFF9599, 0x54FDC) through table 0x1B282 (0 V 201, 2.5 V 103, 5 V -54: read as
+# degrees C + 40 [I]); 7 or less (0.14 V) is P0712, its low input (0x540B0) [O]. At 1.97 V,
+# about 80 degrees C [I].
+[[sim.board.analog]]
+name = "transmission fluid temperature"
+channel = 24
+volts = 1.97
+evidence = "I"
+note = "About 80 C, a warm transmission (curve from the calibration, its units inferred)."
+
+# The two 5 V sensor references read back on QADC channels 16 (A, slot 36, 0xFFF2F8) and 18
+# (B, slot 31, 0xFFF2EE): each must read within the calibration's window, 0xE0C5-0xF0E5 in 8
+# bits (4.41-4.72 V, 0x195E8 / 0x195EC), or a flag (0xFFB42A / 0xFFB42B, set at 0x75CF2 /
+# 0x75D6C) times out into P0641 / P0651 (0x751B4 / 0x751F8) [O]. Held at 4.56 V, the window's
+# middle [I].
+[[sim.board.analog]]
+name = "5 V reference A"
+channel = 16
+volts = 4.56
+evidence = "I"
+note = "P0641 if outside 4.41-4.72 V (window from the calibration [O])."
+
+[[sim.board.analog]]
+name = "5 V reference B"
+channel = 18
+volts = 4.56
+evidence = "I"
+note = "P0651 if outside 4.41-4.72 V (window from the calibration [O])."
+
+[[sim.software]]
+name = "12587603"
+match = [{ at = 0x504, bytes = "00c01253" }]
+note = "2004 LQ4 (C2500-series truck, automatic): the image the board was learned on."
+# The RAM self-test (0x27258 -> 0x27642 longs, 0x2767e bytes) writes 0xa5 / 0x5a patterns
+# and restores each word: its stores pass the holds, so the test sees RAM behave as RAM.
+ram_test = [0x27650, 0x2765e, 0x2766c, 0x27674, 0x2768e, 0x27698, 0x276a2, 0x276aa]
+
+[[sim.software.hold]]
+address = 0xff8d1a
+value = 0
+evidence = "O"
+note = "The theft deterrent's fuel disable (state machine 0x84dd0-0x85316, state 0xff8d17; it applies with calibration byte 0x1f784 = 0): with no body module answering its request on J1850 it stays set, and base fuel 0xffa126 is cleared (0x30da8, 0x3089e). Held clear: the state a valid answer leaves. This run's RAM only, never the image."
+
+# The crank: a 24x wheel decoded by the ASIC. Every 6 teeth (90 degrees) it raises the level-3
+# autovector, the cylinder reference: the handler (0x2b656) acknowledges with 0x1000 at 0xffe2f4
+# and posts the reference task (0x29a74: cylinder counter 0xffac47, engine speed 0xffa562,
+# ignition voltage, fuel and spark). Engine speed below ~500 rpm comes from the ASIC's tooth
+# period, above it from TPU channel 1's (routine 0x7de52); sync (0xffaa92 bit 5) once two
+# references come closer than the calibration's limit (routine 0x82766) [O].
+[sim.board.crank]
+evidence = "O"
+note = "The decoder times the engine's crank wheel (wired as 'crank'; its teeth come from the engine definition). The firmware's 48 / cylinders = 6 teeth per reference (0x21c0) agrees with a 24-tooth wheel [D]."
+
+[sim.board.crank.period]
+address = 0xffe1cc
+hz = 387931.0
+evidence = "D"
+note = "The last tooth's period. Its clock: TCR1 x 15 / 464, from routine 0x82766's comparison of it with the TPU's (0x1d0 / 15), and rpm = 6 x 0xca0c2 / 5.12 / period (0x7de52) for a 15-degree tooth."
+
+[sim.board.crank.reference]
+every = 6
+tooth = 0
+level = 3
+ack_address = 0xffe2f4
+ack_mask = 0x1000
+tpu_channel = 0
+evidence = "I"
+note = "The reference's angle from top dead centre is not known: tooth 0 is taken as cylinder 1's."
+
+[sim.board.crank.tpu]
+channel = 1
+time_word = 1
+period_word = 3
+evidence = "I"
+note = "TPU channel 1 (GM mask function 5): word 3 is the tooth period the speed comes from above 500 rpm (0x7deae); word 1 a time read at each reference (0x828ba), taken as the last tooth's TCR1."
+
+# The cam and the crank position: on the cam's first rising edge (TPU channel 3's interrupt,
+# 0x7c7e8, with word 1 bit 15 set) the firmware asks the position chip which tooth of the turn
+# the crank is at (routine 0x782a6: one 8-bit command 0x00 on chip select pattern 0xf; the
+# tooth is (answer >> 1) & 0x1f) and reads the cam's level (0xffe040), and from the two
+# places the cylinder (0x7c59e, tables 0x895ee / 0x89606: teeth 0-4 cylinder 0, 5-10
+# cylinder 1 ... in the turn the cam reads high below tooth 8; 4-7 in the other) [O].
+[sim.board.crank.cam]
+evidence = "D"
+note = "The engine's cam wheel (wired as 'cam'). Its phase is the one the cylinder tables need (0x7c5f6-0x7c666): read directly, high at teeth 0-2 and low at 8-23 of the turn whose cylinders are 0-3; the edges fall among teeth 3-7, where the firmware reads a latched bit instead, and the sync comes on the rising edge itself. The cam test (0x609f0) counts each edge between the references of indexes 0 and 1 (4 and 5): edges at tooth 4 (rising in the second turn) meet both."
+
+[[sim.board.crank.cam.levels]]
+address = 0xffe040
+mask = 0x0001
+evidence = "I"
+note = "The cam's level, read at sync for every tooth but 3-7 (0x7C62A) [O]; that it is the level now is [I]."
+
+[[sim.board.crank.cam.levels]]
+address = 0xffe040
+mask = 0x0020
+lag = 4
+evidence = "I"
+note = "Read instead of bit 0 for teeth 3-7 (0x810D-0x810E, 0x7C622) [O], the teeth the cam's edge falls among: taken as the level latched before the edge, here 4 teeth late [I]."
+
+# The cam's edges counted on the ASIC's capture channel 1 (read through 0x79668 by 0x822F0,
+# d0 = 100): 0xFFE0E4 and 0xFFE084 kept as 0xFFAC3A / 0xFFAC3C (0x7C358). The cam test
+# (0x609F0) wants exactly one new edge in each half of the engine cycle (0xFFAC3E at
+# 0xFFAC47 = 1, 0xFFAC40 at 5): none counts the level read at 0xFFE040 as stuck low (P0342)
+# or high (P0343), more than one P0341 [O]. Which register counts which direction is [I].
+[[sim.board.crank.cam.counters]]
+address = 0xffe0e4
+rising = false
+evidence = "I"
+note = "Capture channel 1's edge count (the frequency inputs' count register, 0xFFE0E2 + 2n)."
+
+[[sim.board.crank.cam.counters]]
+address = 0xffe084
+rising = true
+evidence = "I"
+note = "Capture channel 1's other count (0xFFE082 + 2n)."
+
+[sim.board.crank.cam.tpu]
+channel = 3
+level_word = 1
+level_mask = 0x8000
+evidence = "I"
+note = "The interrupt comes on the first rising edge only: the handler takes any later one (or one with bit 15 clear) as lost sync (0x7c79a), and the channel's interrupt is never disabled, so the TPU function checks later edges itself."
+
+[sim.board.crank.position]
+pcs = 0xf
+port_c = { bit = 5, level = 0 }
+command = 0x00
+shift = 1
+bits = 8
+evidence = "I"
+note = "The crank decoder on the QSPI (configured at start with 0x300e, 0x00a7, 0x0080, 0x0020, sent with port C bit 5 low [O]): asked one 8-bit 0x00 (0x78946), answers the tooth within the turn, decoded from the 24x wheel's encoding. On the same select the firmware reads two 16-bit words of coil driver status (0x787da, into 0xFFBF24 / 0xFFBF26 after the tooth's byte; tested at 0x6CF1E: bits 3-5 of 0xFFBF25 coil 1's circuit, P0351, bits 6-7 and 0xFFBF24 bit 0 coil 2's, P0352, the rest the others [O]): answered 0, no fault [I]. Answering those with the tooth too set P0351-P0358."
+
+# Output driver chips on the QSPI (chip select pattern 0xF), each selected by a port C pin
+# driven low through routine 0xFC0 (d0 0x41 / 0x43 / 0x45: bits 0 / 1 / 2 of 0xFFFA41, its
+# copy 0xFFBF2E) [O]. Their answers are fault status: the word from bit 1's (0xFFBF10, read
+# at 0x78772) has bit 2 for the fuel pump relay's circuit (P0230, tested at 0x73E4A) and bit 3
+# for index 0x89 (P0654, the engine speed output); with the crank decoder answering for them
+# (no select modelled) a tooth number with those bits set failed them. Each answers 0, no fault
+# [I: the fault bits are set when faulty, as the tests read them; the other bits are not known].
+[[sim.board.spi]]
+name = "output driver (port C bit 0)"
+pcs = 0xf
+port_c = { bit = 0, level = 0 }
+answer = 0x0000
+evidence = "I"
+note = "Its word lands in 0xFFBF0C (0x7873C)."
+
+[[sim.board.spi]]
+name = "output driver (port C bit 1)"
+pcs = 0xf
+port_c = { bit = 1, level = 0 }
+answer = 0x0000
+evidence = "I"
+note = "Its word lands in 0xFFBF10 (0x78772): bit 2 fuel pump relay (P0230), bit 3 P0654."
+
+[[sim.board.spi]]
+name = "output driver (port C bit 2)"
+pcs = 0xf
+port_c = { bit = 2, level = 0 }
+answer = 0x0000
+evidence = "I"
+note = "Its word lands in 0xFFB54E (0x787CE)."
+
+# Three more output drivers on chip select patterns 0xE, 0xD and 0xB (no port pin), read in
+# the queue at 0x79266: five 16-bit words each, the first of each group (receive words 0, 5
+# and 10) kept as their fault status in 0xFFA764 / 0xFFA766 / 0xFFA768 [O]. The circuit test
+# at 0x740E0 fails an output when its bit (in the low 7 bits of either byte of its chip's
+# word) is set: with nothing answering (0xFFFF) the EVAP purge (P0443) and vent (P0449)
+# solenoids failed whenever tested. Each answers 0, no fault [I].
+[[sim.board.spi]]
+name = "output driver (pattern 0xE)"
+pcs = 0xe
+answer = 0x0000
+evidence = "I"
+note = "Its first word lands in 0xFFA764 (0x79298)."
+
+[[sim.board.spi]]
+name = "output driver (pattern 0xD)"
+pcs = 0xd
+answer = 0x0000
+evidence = "I"
+note = "Its first word lands in 0xFFA766 (0x7929E)."
+
+[[sim.board.spi]]
+name = "output driver (pattern 0xB)"
+pcs = 0xb
+answer = 0x0000
+evidence = "I"
+note = "Its first word lands in 0xFFA768 (0x792A4)."
+
+# Frequency inputs on the ASIC's capture channels: channel n's edge count at 0xffe0e2 + 2n and
+# last-edge time at 0xffe062 + 2n, latched behind busy bits 0 and 2 of 0xffe222 + 2n (routine
+# 0x79668) [O]. The firmware's frequency is edges x 0x2053d / time (0x823ce).
+[[sim.board.frequencies]]
+name = "input speed"
+count_address = 0xffe08c
+time_address = 0xffe04c
+clock_hz = 66206.5
+hz = 0.0
+evidence = "I"
+note = "ASIC channel 5 (frequency input 108), its count and time as the firmware reads them (0x4B192: the first long 0x79668 returns, 0xFFE082 + 2 x 5, and the low word of the second, 0xFFE042 + 2 x 5) [O]; the clock taken as the MAF channel's [I]."
+
+[[sim.board.frequencies]]
+name = "mass air flow"
+count_address = 0xffe0e6
+time_address = 0xffe066
+clock_hz = 66206.5
+hz = 2800.0
+evidence = "I"
+note = "ASIC channel 2 (input 102, routine 0x80a90) [O]: its frequency in 0xffac84, clamped to 0xc00-0x6000 and turned into g/s by the table at 0xf85a (0xffac82, PID 10) [O]. The clock is taken so that 0xffac84 is twice the frequency in Hz, which puts the table's span at 1.5-12 kHz, a GM MAF's [I]. 2800 Hz is about 6.5 g/s, an idle."
+
+# What the ASIC fires at each reference [I: the ASIC's own sequencing is not modelled; this
+# reads its registers at the reference]. Injector pulses: one word per cylinder index at
+# 0xffe000 + 2n (0x32a0c: pulse width 0xffb0e8 x the cylinder's trim 0xffe732 + 2n / 0x800,
+# cleared on a fuel cut) [O]. Spark: 0xffe0b8 = (65 degrees - advance) in 1/256 tooth - 32
+# (0x3bab2; 65 degrees is calibration word 0x810a, which also places the cylinder from the
+# crank position in 0x7c59e) [O].
+[sim.board.crank.outputs]
+chip = "asic"
+injectors = 0xffe000
+injector_hz = 66206.5
+spark = 0xffe0b8
+spark_offset = 32
+injection_btdc = 500.0
+injection_end = { whole = 0xffe01e, fraction = 0xffe03e, degrees = 90.0 }
+injector_offset = 0xffe0b2
+evidence = "I"
+note = "The injector ticks are taken at the MAF input's clock (an idle pulse then reads 2.5 ms); the 32 is taken as a fixed lead the ASIC adds back [I]. Which cylinder each reference is for, and so the advance, comes from the engine (its firing order and top dead centre). The injector words carry the fuel alone (0x347DC, 0xFFB0E8); the offset for the supply voltage (0xF1C: tables 0xE2E0 by 0xFFB4A2, ignition volts, less 0xE2BE, into 0xFFB26E) is written to the ASIC at 0xFFE0B2 [O], which adds it to each pulse [I]. Each cylinder's injector fires to end at the angle the PCM sets, its word read then (read at the reference and put in at once, a tip-in's first pulses went into the wrong cycle). The end of injection (routine 0x32678 → 0x7989E [O]): warm and running the constant 0xE710, cold the table 0xE712 by coolant (0xFFADB0), cranking the table 0xE27C, written as whole and 1/256 parts to the ASIC's 0xFFE01E / 0xFFE03E (a second angle, from 0xE27A or 0xE29C, to 0xFFE01C / 0xFFE03C) [O]; in 'Lo Res Periods' [W: the community XDF for this OS names 0xE27C 'End of Injection Timing Vs. Coolant Temp.'], a period taken as 90 degrees (720 over 8 cylinders) and the angle as before top dead centre [I]: warm 1421 = 5.55 periods, 500 degrees; 500 until the PCM first writes it."
+
+# ---- The wiring to the engine (merged into the engine definition's [sim]) --------------------
+# The decoder's roles: the crank wheel and the cam. The sensors' curves are the PCM's own
+# readings: each input set to a voltage (or frequency) on the emulated board and read back
+# over OBD-II, mode 01 [O on this image, 2026-12-17]; between the points straight lines.
+[sim.wiring]
+wheels = { crank = "crank", cam = "cam" }
+
+# Coolant, QADC channel 20, read as PID 05. Only the hot range: above 3.95 V (42 C) the PCM
+# reads another curve (4.0 V: -9 C; 4.25 V: -15 C) - a dual-range sensor whose pull-up the PCM
+# switches [I]; the switching output is not found, so a cold engine reads wrong.
+[[sim.wiring.sensors]]
+channel = 20
+quantity = "coolant_c"
+curve = [[42.0, 3.9], [45.0, 3.8], [48.0, 3.7], [50.0, 3.6], [53.0, 3.5], [66.0, 3.0], [77.0, 2.5], [90.0, 2.0], [105.0, 1.5], [125.0, 1.0], [140.0, 0.5]]
+
+# Intake air, QADC channel 22, read as PID 0F.
+[[sim.wiring.sensors]]
+channel = 22
+quantity = "intake_c"
+curve = [[-27.0, 4.75], [-16.0, 4.5], [-1.0, 4.0], [9.0, 3.5], [19.0, 3.0], [27.0, 2.5], [36.0, 2.0], [48.0, 1.5], [63.0, 1.0], [88.0, 0.5], [111.0, 0.25]]
+
+# Manifold pressure, QADC channel 57, read as PID 0B (kPa): about 19 kPa a volt.
+[[sim.wiring.sensors]]
+channel = 57
+quantity = "map_kpa"
+curve = [[14.0, 0.25], [19.0, 0.5], [29.0, 1.0], [38.0, 1.5], [48.0, 2.0], [57.0, 2.5], [67.0, 3.0], [76.0, 3.5], [85.0, 4.0], [95.0, 4.5], [100.0, 4.75]]
+
+# Ignition voltage, QADC channel 6: 25.5 V full scale (calibration word 0xf7ee) [O].
+[[sim.wiring.sensors]]
+channel = 6
+quantity = "battery_v"
+curve = [[0.0, 0.0], [25.5, 5.0]]
+
+# The oxygen sensors: QADC channels 0 (bank 1 sensor 1), 1 (bank 2 sensor 1), 2 (bank 1
+# sensor 2) and 3 (bank 2 sensor 2), in result slots 34, 35, 29 and 30 [O: the command words
+# the firmware writes]. Routine 0x819C2 takes each as (result >> 2) << 8 x 0x7FFC (calibration
+# 0xFC8C) / 65536 into 0xFF9F00 / 9F06 / 9F02 / 9F08, and PIDs 14 / 18 / 15 / 19 report that
+# / 147 as volts x 200 (0x49C3A) [O]: the PCM takes the pin as 4.5 times the sensor's
+# voltage, an amplifier on the board [I]. A switching sensor, about 0.8 V rich and 0.1 V lean
+# (typical, not measured) [I], here at the pin. Bank 1 is the odd cylinders on an LS [W]; the
+# rear sensors are taken to see their bank's exhaust as it leaves the engine (no catalyst
+# modelled) [I]. Unwired, all four read 0 V (lean) and closed loop richens until the engine
+# misfires.
+[[sim.wiring.sensors]]
+channel = 0
+quantity = "lambda"
+cylinders = [1, 3, 5, 7]
+curve = [[0.9, 3.83], [0.98, 3.6], [1.0, 2.03], [1.02, 0.45], [1.2, 0.23]]
+
+[[sim.wiring.sensors]]
+channel = 1
+quantity = "lambda"
+cylinders = [2, 4, 6, 8]
+curve = [[0.9, 3.83], [0.98, 3.6], [1.0, 2.03], [1.02, 0.45], [1.2, 0.23]]
+
+[[sim.wiring.sensors]]
+channel = 2
+quantity = "lambda"
+cylinders = [1, 3, 5, 7]
+curve = [[0.9, 3.83], [0.98, 3.6], [1.0, 2.03], [1.02, 0.45], [1.2, 0.23]]
+
+[[sim.wiring.sensors]]
+channel = 3
+quantity = "lambda"
+cylinders = [2, 4, 6, 8]
+curve = [[0.9, 3.83], [0.98, 3.6], [1.0, 2.03], [1.02, 0.45], [1.2, 0.23]]
+
+# Mass air flow: a frequency on the ASIC's channel 2 ([[sim.board.frequencies]]), read as PID
+# 10 (g/s); the curve gives hertz. The 1450 Hz at no flow is [I] (the PCM clamps below 1536).
+[[sim.wiring.sensors]]
+frequency = "mass air flow"
+quantity = "maf_gps"
+curve = [[0.0, 1450.0], [1.58, 1500.0], [2.22, 1800.0], [3.53, 2200.0], [6.36, 2800.0], [11.28, 3500.0], [22.39, 4500.0], [51.25, 6000.0], [121.03, 8000.0], [235.69, 10000.0], [417.19, 12000.0]]
+
+# The throttle actuator control (TAC) module: this calibration is drive-by-wire (the IAC
+# stepper's codes off, the TAC module's on), so the PCM moves the plate by sending it a
+# rotation to go to (KNOWLEDGE §2b, "Idle air: a throttle command to the TAC module").
+[sim.board.serial_throttle]
+name = "throttle actuator control module"
+command_channel = 14
+reply_channel = 15
+reply_ms = 1.5
+command = { byte = 0, bits = 10 }
+rotation_raw = [10.0, 700.0]
+opening = [[0.0, 0.0], [0.0586, 0.0178], [0.1141, 0.0418], [0.1574, 0.0625], [0.1875, 0.081], [0.2074, 0.0979], [0.24, 0.1423], [0.3031, 0.2332], [0.4123, 0.3659], [0.5385, 0.5566], [0.70, 0.70], [1.0, 1.0]]
+lag_ms = 30.0
+reply_len = 7
+set = [[0, 0x80]]
+echo = [[0, 0x78]]
+position = { byte = 4, bits = 10 }
+pedal = { field = { byte = 0, bits = 10 }, raw = [10.0, 290.0] }
+checksum = { kind = "negated_sum", byte = 6 }
+evidence = "I"
+note = "The command: bits 0-9 of the frame's first word, 0xFF9050 (rotation, 0x1400 = 100 %) x 0xB4C2 (0x2B2) / 0x1400 + 10, so raw 10 is closed and 700 fully open [O, routine 0x22C0C]. The answer (routine 0x223EA, 7 bytes, checked in this order): byte 0 bit 7 set and bits 3-6 the command's message number (0xFFA5CE, set from the frame just sent, 0x22D84) [O]; the word at byte 0 bits 0-9 the accelerator pedal and the word at byte 4 bits 0-9 the plate's rotation, each 10 to 0x3F2 [O]; bytes 2-3 and the upper bits of byte 4 the module's fault flags, all clear here [O: each set flag raises a code through 0x5F110]; byte 6 0x100 less the sum of bytes 0-5 [O]. The rotation reported is scaled into 0xFFA598 (PID 11) with the command's own step (0xB592: 7.42 units a count, as 0xB4C2's) and compared with the command (0x22CAE, P1516) [O]. The pedal: 0xFF900C = (raw - 10 - the learned rest 0xFF82CA) x 18.97 (calibration 0xA882), less a 4 % deadband (0xA884) [O]; the learned rest starts at 0 here, so the pedal at rest is sent as 10, fully down as 290 (100 % at 280) [I]. The opening is the engine model's plate against rotation, from the PCM's own ETC Throttle Rotation Vs. Throttle Area (calibration 0xB5DC, read from this image) [D], the model's flow capacity taken as 3.5 x the PCM's area fraction (fitted so the PCM's idle area, 0.74 %, passes the model's idle air) [I]; at 0.60 the model's capacity is full, so the opening above it only shows. The reply's timing and the plate's 30 ms lag are invented [I]."
+
+# What a healthy car on this controller does, for the technician checks (patina-virtual
+# `check`, the bench's `run_checks`). Regression limits from the simulator itself [O: the
+# 2004 LQ4 image (OS 12587603) with its 4L80E, warm, run by the checks on 2026-12-17], loose
+# enough to pass a healthy run and catch a broken one; not the PCM's own limiter, idle target
+# or shift table, which come with an XDF and are not copied here.
+[sim.checks]
+idle_rpm = { min = 600, max = 900, evidence = "O", source = "idles 723-726 rpm warm in park in the simulator" }
+free_rev_min_rpm = { value = 5000, evidence = "O", source = "revs to 5614-6052 rpm in neutral at full pedal in the simulator" }
+stall_rpm = { min = 1500, max = 2100, evidence = "O", source = "1773-1777 rpm against the brake in drive in the simulator (converter invented [I])" }
+pull_min_kmh = { value = 120, evidence = "O", source = "142-143 km/h after 30 s at full throttle from rest in the simulator" }
+pull_min_gear = { value = 3, evidence = "O", source = "1-2 at about 70 km/h and 2-3 at about 123 km/h in that pull" }

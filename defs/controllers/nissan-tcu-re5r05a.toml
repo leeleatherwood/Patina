@@ -1,0 +1,28 @@
+# The stock 5AT's TCU, as it talks to the legacy ECM. The baseline every other pairing is
+# compared against.
+
+name = "Nissan TCU, RE5R05A 5AT"
+kind = "tcu"
+behavior = "nissan-legacy-tcu"
+message_set = "nissan-legacy-pt"
+
+[identity]
+calibration_id = "MOCK01"
+cvn = 0xBEEF
+evidence = "I"
+note = "placeholder identification for the simulator; the real TCU's to be read"
+
+[profile]
+gear_codes = { park_neutral = [0], reverse = [9], forward_max = 5, unknown_as = "P/N", evidence = "I", note = "sends gear numbers; P/N = 0 and R = 9 are the decode's best reading" }
+
+[[profile.monitor]]
+messages = ["ECM_TORQUE", "ECM_ENGINE"]
+timeout_ms = 500
+dtc = "MOCK-ECM-COMM-LOST"
+action = "limp"
+evidence = "I"
+note = "the real TCU's timeout and fault code are unknown; the simulator's choice"
+
+[params]
+pedal_integrity_fault = "MOCK-PEDAL-INTEGRITY"
+atf_temp_c = 70.0

@@ -1,0 +1,18 @@
+name = "Jatco RE7R01B 7-speed automatic"
+controller = "nissan-tcu-re7r01b"
+
+[ratios]
+forward = [4.887, 3.170, 2.027, 1.412, 1.000, 0.864, 0.775]
+evidence = "I"
+note = "VK56VD application, from memory; verify against the FSM"
+
+[shift]
+shift_time_ms = 400
+upshift_rpm = [1200, 5600]
+downshift_margin = 0.75
+torque_cut = 0.35
+lockup_from_gear = 3
+lockup_min_turbine_rpm = 1100
+limp_gear = 3
+evidence = "I"
+note = "invented for the simulator"

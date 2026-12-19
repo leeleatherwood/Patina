@@ -1,0 +1,17 @@
+# Scripts written for the 9GC4B image: investigations of its RAM, throttle, enhanced data and
+# boot loader on Patina's emulator. Run from this folder: `cargo run --release --bin probe -- IMAGE`.
+[package]
+name = "vk56de-8hp-scripts"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own workspace: Patina's does not include its projects.
+[workspace]
+
+[dependencies]
+patina-defs = { path = "../../../crates/patina-defs" }
+patina-obd = { path = "../../../crates/patina-obd" }
+patina-re = { path = "../../../crates/patina-re" }
+patina-transport = { path = "../../../crates/patina-transport" }
+patina-virtual = { path = "../../../crates/patina-virtual" }

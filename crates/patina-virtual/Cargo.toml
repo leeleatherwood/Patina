@@ -1,0 +1,29 @@
+[package]
+name = "patina-virtual"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-log = { path = "../patina-log" }
+patina-defs = { path = "../patina-defs" }
+patina-re = { path = "../patina-re" }
+patina-transport = { path = "../patina-transport" }
+patina-sim = { path = "../patina-sim" }
+patina-obd = { path = "../patina-obd" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+patina-cal = { path = "../patina-cal" }
+patina-nissan = { path = "../../vendors/patina-nissan" }
+patina-flash = { path = "../patina-flash" }
+patina-vendor = { path = "../patina-vendor" }
+# Reads the logs back.
+mf4-rs = "=5.2.0"
+toml = "1.2.3"
+
+[lints]
+workspace = true

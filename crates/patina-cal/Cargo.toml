@@ -1,0 +1,20 @@
+[package]
+name = "patina-cal"
+description = "Controller images and calibration maps: decode to standard tables, encode back, checksums and build checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-session = { path = "../patina-session" }
+sha2 = "0.11"
+toml = "1.2.3"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

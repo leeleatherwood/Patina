@@ -1,0 +1,15 @@
+[package]
+name = "patina-log"
+description = "Patina's logs: ASAM MDF 4 files of CAN frames and decoded signals, written as they happen and read back"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+# Reads MDF files. Pinned: its major version moves often.
+mf4-rs = "=5.2.0"
+
+[lints]
+workspace = true

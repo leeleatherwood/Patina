@@ -1,0 +1,3 @@
+# Build into Patina's target folder, so Patina's crates are not compiled twice.
+[build]
+target-dir = "../../../target"

@@ -1,0 +1,32 @@
+[package]
+name = "patina-bench"
+description = "The virtual car: a controller image running on its board and engine in real time, with a driver's controls, the simulator's inside view, and a real diagnostic wire (CAN) as its only link to Patina"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "patina_bench"
+
+[[bin]]
+name = "patina-bench"
+path = "src/main.rs"
+
+[dependencies]
+patina-core = { path = "../patina-core" }
+patina-defs = { path = "../patina-defs" }
+patina-re = { path = "../patina-re" }
+patina-transport = { path = "../patina-transport" }
+patina-virtual = { path = "../patina-virtual" }
+patina-sim = { path = "../patina-sim" }
+patina-nissan = { path = "../../vendors/patina-nissan" }
+patina-obd = { path = "../patina-obd" }
+patina-vendor = { path = "../patina-vendor" }
+serde_json = "1"
+tiny_http = "0.12"
+eframe = "0.38"
+rfd = "0.18"
+
+[lints]
+workspace = true
