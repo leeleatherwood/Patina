@@ -63,10 +63,11 @@ jobs:
         run: python3 site/llms.py
 
       # Internal links and #anchors only; external sites are not fetched, so a site that is
-      # down does not fail the build.
+      # down does not fail the build. mdBook's 404 page is left out: its links resolve against
+      # <base href="/Patina/">, root-relative, which an offline check cannot follow.
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --no-progress 'site/book/html/**/*.html'
+          args: --offline --include-fragments --no-progress --exclude-path 'site/book/html/404\.html' 'site/book/html/**/*.html'
           fail: true
 
