@@ -28,7 +28,7 @@ note = "invented for the simulator around the published peak"
 #
 # The VK56DE as its ECM (9GC4B) reads it: worked out by running the firmware, which syncs to
 # these wheels, reads the right speed and fires the injectors and coils in firing order
-# (docs/KNOWLEDGE.md §2a). Which timer input each wheel drives, and which outputs fire the
+# (notes/KNOWLEDGE.md §2a). Which timer input each wheel drives, and which outputs fire the
 # injectors and coils, is the controller's wiring (`[sim.wiring]` in its definition).
 [sim]
 # Cylinders in firing order [O: the ECM fires the injectors and coils in this order].

@@ -9,7 +9,7 @@ patch that teaches one ECM an 8-speed.
 TCU behaviours `nissan-legacy-tcu` for the 5AT, 7AT and 9AT; the patch `nissan-9gc4b-8gear`.
 See [Known hardware](../reference/known-hardware.md) and [Virtual gears](../concepts/virtual-gears.md).
 
-**Full notes:** `docs/KNOWLEDGE.md` §2, §3, §3b and §4 in the repository.
+**Full notes:** `notes/KNOWLEDGE.md` §2, §3, §3b and §4 in the repository.
 
 ## The first decode: a VQ40DE ECM
 

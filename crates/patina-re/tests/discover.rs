@@ -1456,6 +1456,6 @@ fn the_9gc4b_split_pair_checksum_is_found_where_its_sums_meet() {
     };
     let img = Image::new(std::fs::read(path).unwrap());
     let found = checksum::find(&img);
-    // [O] docs/KNOWLEDGE.md: from 0x8204, the word at 0x20000 left out, the pair at 0x9690 / 0x9688.
+    // [O] notes/KNOWLEDGE.md: from 0x8204, the word at 0x20000 left out, the pair at 0x9690 / 0x9688.
     assert!(found.iter().any(|f| f.kind == checksum::Kind::SplitPair && f.split == Some(0x20000) && (f.sum_at, f.xor_at) == (0x9690, 0x9688)), "{found:#?}");
 }

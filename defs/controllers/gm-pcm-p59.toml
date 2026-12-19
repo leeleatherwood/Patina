@@ -30,7 +30,7 @@ store = "negate"
 
 # Running its images in the simulator (patina-re::rig, board32): the MC68336-family board as the
 # 2004 LQ4 image (OS 12587603) needs it, learned by running that image from reset
-# (docs/KNOWLEDGE.md §2b). Code addresses are that image's.
+# (notes/KNOWLEDGE.md §2b). Code addresses are that image's.
 [sim]
 cpu = "mc68336"
 engine = "lq4"
@@ -104,7 +104,7 @@ note = "Bit 6 of 0xFFD006 is a status the chip reports: clear, the PCM takes its
 
 # ---- The transmission (a 4L80E: the PCM is its controller) -----------------------------------
 #
-# What the PCM's code drives and reads (docs/KNOWLEDGE.md §2b, "The transmission") [O unless
+# What the PCM's code drives and reads (notes/KNOWLEDGE.md §2b, "The transmission") [O unless
 # marked]: the gear it commands (0xFF95DC) switches shift solenoids A and B from table 0x216C
 # as discrete outputs 0x24 and 0x26 (routine 0x1122: bits 2 and 3 of its output image byte
 # 0xFFBF2C, which 0x81C06 copies to SCIM port E, 0xFFFA11); the converter clutch is output 0x30,

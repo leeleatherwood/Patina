@@ -31,8 +31,8 @@ To preview it while you write:
    mdbook build site
    ```
 
-4. After your change is merged, publish the site. The script builds it and pushes the static
-   files to the `gh-pages` branch, which GitHub Pages serves as they are:
+4. After your change is merged, publish the site. The script builds it into `docs/` and
+   commits it there; GitHub Pages serves `docs/` from `main` once it is pushed:
 
    ```sh
    python -X utf8 site/publish.py

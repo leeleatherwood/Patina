@@ -1,5 +1,5 @@
 # Builds the documentation site (site/) on every change and checks its links. It does not
-# publish it: the site is built locally and pushed to the gh-pages branch by site/publish.py.
+# publish it: site/publish.py builds it into docs/ on main, which GitHub Pages serves.
 #
 # The reference pages under site/src/reference/generated/ come from the code and defs/, so
 # a change there runs this workflow too, and the build fails if they were not regenerated

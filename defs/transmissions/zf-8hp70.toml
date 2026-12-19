@@ -3,7 +3,7 @@
 # and five shift elements; every single-step shift releases one element and applies one.
 #
 # Facts are [W]: from AllDogs Offroad's 8hp-tcu-open (docs/spec/11-shift-execution.md and the
-# manuals quoted in docs/reference/); Patina has no 8HP of its own (docs/KNOWLEDGE.md §3a).
+# manuals quoted in docs/reference/); Patina has no 8HP of its own (notes/KNOWLEDGE.md §3a).
 
 name = "ZF 8HP70 8-speed automatic (Gen 1)"
 controller = "zf-8hp70-tcu-1034420267"

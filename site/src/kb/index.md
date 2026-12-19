@@ -40,4 +40,4 @@ as …". See [Evidence grades](../concepts/evidence-grades.md).
   those states satisfied for a run when it must; it never changes an image to do so.
 - Controller images and community definitions. Patina never includes them; bring your own.
 - The full research log, with every routine address and each step of each finding, is
-  `docs/KNOWLEDGE.md` in the repository. These pages summarise it.
+  `notes/KNOWLEDGE.md` in the repository. These pages summarise it.

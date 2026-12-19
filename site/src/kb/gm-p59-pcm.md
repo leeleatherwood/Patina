@@ -14,7 +14,7 @@ J1850 VPW, cranks, idles and drives its 4L80E through the gears, in simulation s
 tables: they come from a TunerPro XDF for the OS (see
 [Read an image through TunerPro](../howto/read-tunerpro.md)).
 
-**Full notes:** `docs/KNOWLEDGE.md` §2b in the repository, with every routine address and the
+**Full notes:** `notes/KNOWLEDGE.md` §2b in the repository, with every routine address and the
 corrections made along the way.
 
 Grades: [O] unless marked; [O, emulated] means seen on the emulated board, only as right as

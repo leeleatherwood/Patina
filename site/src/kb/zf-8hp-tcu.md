@@ -15,7 +15,7 @@ signature and checksums, for identifying an image), the open firmware's Nissan p
 `zf-8hp70-tcu-nissan` and the message set `fca-8hp-pt`. The SH-2A instruction set is decoded and emulated; the SH7254R's
 peripherals are not.
 
-**Full notes:** `docs/KNOWLEDGE.md` §3a in the repository, with the spec section behind each fact.
+**Full notes:** `notes/KNOWLEDGE.md` §3a in the repository, with the spec section behind each fact.
 
 Gen 2 units (8HP50/75/95, from 2019) use the same SH-2A family with the B and D solenoids
 swapped and other ratios (M). Gen 3 uses an Infineon TriCore and is out of scope.

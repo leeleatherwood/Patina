@@ -36,8 +36,8 @@ The [tutorials](site/src/tutorials/build-and-run.md) walk through each of these.
 ## Documentation (the wiki)
 
 The documentation is an mdBook site in [`site/`](site/src/introduction.md), published at
-<https://leeleatherwood.github.io/Patina/>: `python -X utf8 site/publish.py` builds it and pushes
-the static files to the `gh-pages` branch, which GitHub Pages serves. To read it locally:
+<https://leeleatherwood.github.io/Patina/>: `python -X utf8 site/publish.py` builds it into `docs/`
+and commits it, and pushing `main` publishes it. To read it locally:
 
 ```sh
 cargo install --locked mdbook
@@ -68,7 +68,8 @@ Where to start:
 | `defs/` | definitions as TOML: controllers, engines, transmissions, vehicles, message sets, tables, patches, trouble codes |
 | `projects/` | work on specific vehicles: images, builds, scripts, notes ([`projects/README.md`](projects/README.md)) |
 | `site/` | the documentation site (mdBook) |
-| `docs/` | working documents: the full research log (`KNOWLEDGE.md`), open work (`TODO.md`), the integration playbook |
+| `docs/` | the documentation site as built, which GitHub Pages serves: written by `site/publish.py`, never by hand |
+| `notes/` | working documents: the full research log (`KNOWLEDGE.md`), open work (`TODO.md`), the integration playbook |
 | `.claude/` | Claude Code settings for this repository: after a commit, hooks re-index the codebase memory and list the docs to check |
 
 ## Development

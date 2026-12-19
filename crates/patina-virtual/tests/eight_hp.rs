@@ -6,7 +6,7 @@
 //! The image tests run the real 9GC4B ECM image (found in a project's `images/`) and read the
 //! ECM's own gear cells: its 0x174 handler (0xE37CE) puts the engaged gear − 1 at 0xFFFF10D8 and
 //! the target gear − 1 at 0xFFFF10D9 when the nibble is 1–7, and 0 (1st) otherwise — the same
-//! decode as the VQ40DE's 9CJ3A (docs/KNOWLEDGE.md §3b) [O: disassembly, and the runs below].
+//! decode as the VQ40DE's 9CJ3A (notes/KNOWLEDGE.md §3b) [O: disassembly, and the runs below].
 //! With AllDogs' 8-gear patch (D-N5) ported to it (`defs/patches/nissan-9gc4b-8gear.toml`) it
 //! takes 8th as 8th.
 
