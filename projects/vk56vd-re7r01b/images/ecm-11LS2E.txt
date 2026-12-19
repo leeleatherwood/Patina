@@ -1,0 +1,24 @@
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+Going on from projects/vk56vd-re7r01b/notes/ecm-11LS2E.bin.part: 1048576 of 1572864 bytes.
+    5.0 s  reading 1073152 of 1572864 bytes
+   10.1 s  reading 1097728 of 1572864 bytes
+   15.8 s  reading 1126400 of 1572864 bytes
+   20.8 s  reading 1150976 of 1572864 bytes
+   25.9 s  reading 1175552 of 1572864 bytes
+   31.7 s  reading 1204224 of 1572864 bytes
+   36.9 s  reading 1228800 of 1572864 bytes
+   42.8 s  reading 1257472 of 1572864 bytes
+   48.5 s  reading 1286144 of 1572864 bytes
+   54.3 s  reading 1314816 of 1572864 bytes
+   60.1 s  reading 1343488 of 1572864 bytes
+   65.3 s  reading 1368064 of 1572864 bytes
+   71.0 s  reading 1396736 of 1572864 bytes
+   76.2 s  reading 1421312 of 1572864 bytes
+   81.3 s  reading 1445888 of 1572864 bytes
+   86.4 s  reading 1470464 of 1572864 bytes
+   91.5 s  reading 1495040 of 1572864 bytes
+   97.3 s  reading 1523712 of 1572864 bytes
+  102.4 s  reading 1548288 of 1572864 bytes
+  107.5 s  reading 1572864 of 1572864 bytes
+Read 1572864 bytes from 0x0 into projects/vk56vd-re7r01b/notes/ecm-11LS2E.bin (SHA-256 40fc34f72bbc1cfd6c4d790a5931500747fe38fcb0c202f1fd4a217d61673ad3). Its software and sums are not checked.
