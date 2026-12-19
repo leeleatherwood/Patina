@@ -1,0 +1,1330 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>MCP tools - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/reference/mcp-tools.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="mcp-tools"><a class="header" href="#mcp-tools">MCP tools</a></h1>
+<p>Every tool Patina offers an AI client over MCP (the Model Context Protocol), with its
+arguments. This page is generated from Patina’s tool catalogue, so it lists exactly what the
+current code serves.</p>
+<p>An AI client reaches these tools through the Patina engine. The desktop app runs one on
+<code>127.0.0.1:7878</code>, and so does <code>patina engine</code>. For Claude Code:</p>
+<pre><code class="language-sh">claude mcp add --transport http patina http://127.0.0.1:7878/mcp
+</code></pre>
+<p>Clients that can only start a server themselves (Claude Desktop) run <code>patina mcp</code> instead.</p>
+<h2 id="tiers"><a class="header" href="#tiers">Tiers</a></h2>
+<p>Each tool belongs to one tier, by what it can change. The tier sets the hints the tool
+reports to the client (<code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>; <code>openWorldHint</code>
+is always <code>false</code>). Your AI client uses them, and its own permission settings, to decide
+which tools run without asking.</p>
+<p><code>patina permissions</code> prints a Claude Code permission profile built from these tiers: tools in
+the observe, analyze and draft tiers are allowed, vehicle and write tools ask first.</p>
+<!-- Generated from the code by `PATINA_BLESS=1 cargo test -p patina-cli docs`. Do not edit: change the code and generate it again. -->
+<p>66 tools, by tier.</p>
+<h2 id="observe-tier"><a class="header" href="#observe-tier">Observe tier</a></h2>
+<p>Reads the session, the definitions or a vehicle. A vehicle only answers; nothing on it changes.</p>
+<p>MCP hints: <code>readOnlyHint: true</code>, <code>idempotentHint: true</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tool</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#status"><code>status</code></a></td><td>Engine status</td></tr>
+<tr><td><a href="#list_tables"><code>list_tables</code></a></td><td>List calibration tables</td></tr>
+<tr><td><a href="#read_table"><code>read_table</code></a></td><td>Read a calibration table</td></tr>
+<tr><td><a href="#read_selection"><code>read_selection</code></a></td><td>Read the person’s selection</td></tr>
+<tr><td><a href="#read_activity"><code>read_activity</code></a></td><td>Read session activity</td></tr>
+<tr><td><a href="#list_definitions"><code>list_definitions</code></a></td><td>List definitions</td></tr>
+<tr><td><a href="#read_definition"><code>read_definition</code></a></td><td>Read a definition</td></tr>
+<tr><td><a href="#list_versions"><code>list_versions</code></a></td><td>List a project’s versions</td></tr>
+<tr><td><a href="#diagnostics_status"><code>diagnostics_status</code></a></td><td>Diagnostic connection status</td></tr>
+<tr><td><a href="#list_modules"><code>list_modules</code></a></td><td>List the modules on the bus</td></tr>
+<tr><td><a href="#read_supported_pids"><code>read_supported_pids</code></a></td><td>List supported OBD-II PIDs</td></tr>
+<tr><td><a href="#read_pids"><code>read_pids</code></a></td><td>Read OBD-II PIDs</td></tr>
+<tr><td><a href="#read_trouble_codes"><code>read_trouble_codes</code></a></td><td>Read trouble codes</td></tr>
+<tr><td><a href="#read_freeze_frame"><code>read_freeze_frame</code></a></td><td>Read the freeze frame</td></tr>
+<tr><td><a href="#read_readiness"><code>read_readiness</code></a></td><td>Read readiness monitors</td></tr>
+<tr><td><a href="#read_vehicle_info"><code>read_vehicle_info</code></a></td><td>Read vehicle information</td></tr>
+<tr><td><a href="#read_enhanced"><code>read_enhanced</code></a></td><td>Read enhanced parameters</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="status"><a class="header" href="#status"><code>status</code></a></h3>
+<p><strong>Engine status</strong></p>
+<p>What the engine has loaded: definitions, draft tables, connected clients (and where each is focused), pending proposals and write plans.</p>
+<p>No arguments.</p>
+<h3 id="list_tables"><a class="header" href="#list_tables"><code>list_tables</code></a></h3>
+<p><strong>List calibration tables</strong></p>
+<p>The draft’s calibration tables: id, name, unit, axes, size and limits.</p>
+<p>No arguments.</p>
+<h3 id="read_table"><a class="header" href="#read_table"><code>read_table</code></a></h3>
+<p><strong>Read a calibration table</strong></p>
+<p>Values of a table (or a rectangle of cells), with axis breakpoints, limits and the latest changes to it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td>object</td><td></td><td>A rectangle of cells: <code>rows</code> x <code>cols</code> starting at (<code>row</code>, <code>col</code>), counted from 0. Rows follow the y axis, columns the x axis. Omit for the whole table.</td></tr>
+<tr><td><code>table</code></td><td>string</td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_selection"><a class="header" href="#read_selection"><code>read_selection</code></a></h3>
+<p><strong>Read the person’s selection</strong></p>
+<p>The cells the person last selected in the Patina GUI, with their values. Use when they say “this” or “what I selected”.</p>
+<p>No arguments.</p>
+<h3 id="read_activity"><a class="header" href="#read_activity"><code>read_activity</code></a></h3>
+<p><strong>Read session activity</strong></p>
+<p>Session events (edits, undos, proposals, notes, focus, write plans) by anyone, newest last. Use <code>since</code> with the last event number you saw.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>limit</code></td><td>integer ≥ 1, ≤ 500</td><td></td><td>At most this many (default 50, the latest).</td></tr>
+<tr><td><code>since</code></td><td>integer ≥ 0</td><td></td><td>Events after this number.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="list_definitions"><a class="header" href="#list_definitions"><code>list_definitions</code></a></h3>
+<p><strong>List definitions</strong></p>
+<p>Engines, transmissions, controllers, vehicles and CAN message sets Patina has definitions for.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kind</code></td><td><code>"engines"</code> | <code>"transmissions"</code> | <code>"controllers"</code> | <code>"vehicles"</code> | <code>"messages"</code></td><td></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_definition"><a class="header" href="#read_definition"><code>read_definition</code></a></h3>
+<p><strong>Read a definition</strong></p>
+<p>The definition file (TOML) for one engine, transmission, controller, vehicle or message set, found by id or name. Facts carry evidence grades.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>id</code></td><td>string</td><td>yes</td><td>Id or name.</td></tr>
+<tr><td><code>kind</code></td><td><code>"engines"</code> | <code>"transmissions"</code> | <code>"controllers"</code> | <code>"vehicles"</code> | <code>"messages"</code></td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="list_versions"><a class="header" href="#list_versions"><code>list_versions</code></a></h3>
+<p><strong>List a project’s versions</strong></p>
+<p>A tune project’s saved versions on its current variant (newest first), its variants, what was flashed, and how the session’s draft differs from the latest version. Reads the project only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="diagnostics_status"><a class="header" href="#diagnostics_status"><code>diagnostics_status</code></a></h3>
+<p><strong>Diagnostic connection status</strong></p>
+<p>The engine’s diagnostic connection to a vehicle: whether one is open, its channel URI and adapter, who connected, and whether a vendor’s enhanced session is open; also the adapters that can be opened and the vendor enhanced-diagnostics providers registered. The desktop app’s scan tab uses the same connection.</p>
+<p>No arguments.</p>
+<h3 id="list_modules"><a class="header" href="#list_modules"><code>list_modules</code></a></h3>
+<p><strong>List the modules on the bus</strong></p>
+<p>Which modules answer OBD-II on the connected bus (engine controller, transmission controller…): each by its CAN id (answers from 7E8–7EF, requests to 7E0–7E7; on a 29-bit vehicle answers from 18DAF1xx, requests to 18DAxxF1), or on J1850 by its node (J1850-10, requests to header 6C 10 F1), with the name it reports (mode 09). It tries 11-bit addressing, then 29-bit if nothing answers, and keeps the one the vehicle uses (diagnostics_status shows it). The other diagnostic tools take one of these ids as module; without it they broadcast and read the first module (7E8, or 18DAF110). Sends OBD requests the modules only answer.</p>
+<p>No arguments.</p>
+<h3 id="read_supported_pids"><a class="header" href="#read_supported_pids"><code>read_supported_pids</code></a></h3>
+<p><strong>List supported OBD-II PIDs</strong></p>
+<p>The mode-01 PIDs a module reports as supported, with names and units where the standard catalogue has them. Sends OBD requests the module only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_pids"><a class="header" href="#read_pids"><code>read_pids</code></a></h3>
+<p><strong>Read OBD-II PIDs</strong></p>
+<p>Read live mode-01 PIDs (engine speed, coolant temperature, fuel trims…) from a module: decoded value and unit, and the raw bytes. A PID the ECU refuses comes back with its error. Sends OBD requests the ECU only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+<tr><td><code>pids</code></td><td>array of integer or string</td><td>yes</td><td>Mode-01 PIDs: numbers (12) or hex strings (“0x0C”). read_supported_pids lists the ones the ECU has.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_trouble_codes"><a class="header" href="#read_trouble_codes"><code>read_trouble_codes</code></a></h3>
+<p><strong>Read trouble codes</strong></p>
+<p>A module’s diagnostic trouble codes: stored (confirmed, mode 03), pending (mode 07) and permanent (mode 0A), each with a short standard meaning where known. Sends OBD requests the ECU only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kinds</code></td><td>array of <code>"stored"</code> | <code>"pending"</code> | <code>"permanent"</code></td><td></td><td>Which lists; default all three.</td></tr>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_freeze_frame"><a class="header" href="#read_freeze_frame"><code>read_freeze_frame</code></a></h3>
+<p><strong>Read the freeze frame</strong></p>
+<p>A module’s freeze frame (mode 02): the code that triggered it and the PID values the ECU captured at that moment. Sends OBD requests the ECU only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>frame</code></td><td>integer ≥ 0, ≤ 255</td><td></td><td>Frame number; default 0, the standard one.</td></tr>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_readiness"><a class="header" href="#read_readiness"><code>read_readiness</code></a></h3>
+<p><strong>Read readiness monitors</strong></p>
+<p>A module’s I/M readiness monitors (mode 01 PID 01): MIL state, confirmed-code count, and which emissions monitors are supported and have run to completion since codes were last cleared. Sends OBD requests the module only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_vehicle_info"><a class="header" href="#read_vehicle_info"><code>read_vehicle_info</code></a></h3>
+<p><strong>Read vehicle information</strong></p>
+<p>A module’s identity (mode 09): VIN, calibration IDs, calibration verification numbers and ECU name; missing items come back empty. Sends OBD requests the module only answers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td></td><td>Which module to ask, by its id from list_modules (e.g. “7E9”, or “18DAF118” on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_enhanced"><a class="header" href="#read_enhanced"><code>read_enhanced</code></a></h3>
+<p><strong>Read enhanced parameters</strong></p>
+<p>Read the manufacturer-enhanced parameters through the open enhanced session, from the module it is open on (open_enhanced_session first): named and decoded where identified, raw bytes otherwise. Keeps that session alive; changes nothing else.</p>
+<p>No arguments.</p>
+<h2 id="analyze-tier"><a class="header" href="#analyze-tier">Analyze tier</a></h2>
+<p>Computes without changing anything: image analysis, simulation.</p>
+<p>MCP hints: <code>readOnlyHint: true</code>, <code>idempotentHint: true</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tool</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#simulate_drive"><code>simulate_drive</code></a></td><td>Simulate a drive</td></tr>
+<tr><td><a href="#inspect_image"><code>inspect_image</code></a></td><td>Inspect an image</td></tr>
+<tr><td><a href="#disassemble"><code>disassemble</code></a></td><td>Disassemble</td></tr>
+<tr><td><a href="#find_tables"><code>find_tables</code></a></td><td>Find tables</td></tr>
+<tr><td><a href="#find_checksums"><code>find_checksums</code></a></td><td>Find checksums</td></tr>
+<tr><td><a href="#read_image"><code>read_image</code></a></td><td>Read an image’s values</td></tr>
+<tr><td><a href="#find_can_messages"><code>find_can_messages</code></a></td><td>Find CAN messages</td></tr>
+<tr><td><a href="#check_board"><code>check_board</code></a></td><td>Check a board</td></tr>
+<tr><td><a href="#run_routine"><code>run_routine</code></a></td><td>Run a routine</td></tr>
+<tr><td><a href="#map_obd_pids"><code>map_obd_pids</code></a></td><td>Map OBD-II PIDs to RAM</td></tr>
+<tr><td><a href="#decode_lookup"><code>decode_lookup</code></a></td><td>Decode a table lookup</td></tr>
+<tr><td><a href="#evaluate_lookup"><code>evaluate_lookup</code></a></td><td>Evaluate a table lookup</td></tr>
+<tr><td><a href="#find_references"><code>find_references</code></a></td><td>Find references</td></tr>
+<tr><td><a href="#trace_variable"><code>trace_variable</code></a></td><td>Trace a RAM variable</td></tr>
+<tr><td><a href="#compare_images"><code>compare_images</code></a></td><td>Compare two images</td></tr>
+<tr><td><a href="#port_definition"><code>port_definition</code></a></td><td>Port a definition</td></tr>
+<tr><td><a href="#check_definition"><code>check_definition</code></a></td><td>Check a definition</td></tr>
+<tr><td><a href="#sim_open"><code>sim_open</code></a></td><td>Open a simulation session</td></tr>
+<tr><td><a href="#sim_run"><code>sim_run</code></a></td><td>Run a simulation session</td></tr>
+<tr><td><a href="#sim_probe"><code>sim_probe</code></a></td><td>Set a session’s probes</td></tr>
+<tr><td><a href="#sim_checkpoint"><code>sim_checkpoint</code></a></td><td>Checkpoint a session</td></tr>
+<tr><td><a href="#sim_restore"><code>sim_restore</code></a></td><td>Restore a checkpoint</td></tr>
+<tr><td><a href="#sim_read"><code>sim_read</code></a></td><td>Read a session’s memory</td></tr>
+<tr><td><a href="#sim_obd"><code>sim_obd</code></a></td><td>Ask a session over OBD</td></tr>
+<tr><td><a href="#sim_send"><code>sim_send</code></a></td><td>Send a frame to a simulation</td></tr>
+<tr><td><a href="#sim_list"><code>sim_list</code></a></td><td>List simulation sessions</td></tr>
+<tr><td><a href="#sim_close"><code>sim_close</code></a></td><td>Close a simulation session</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="simulate_drive"><a class="header" href="#simulate_drive"><code>simulate_drive</code></a></h3>
+<p><strong>Simulate a drive</strong></p>
+<p>Run the launch-and-cruise drive in the simulator for a vehicle (optionally with another transmission) and report shifts, torque cuts, what the ECM understood, DTCs and faults. Built from definitions; touches nothing.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ratio_plausibility</code></td><td>boolean</td><td></td><td>Turn the ECM’s hypothetical ratio-plausibility monitor on or off.</td></tr>
+<tr><td><code>transmission</code></td><td>string</td><td></td><td>Put this transmission in instead (its id in defs/transmissions/).</td></tr>
+<tr><td><code>true_gears</code></td><td>boolean</td><td></td><td>TCU reports real gear numbers.</td></tr>
+<tr><td><code>vehicle</code></td><td>string</td><td></td><td>Vehicle definition (default: the first whose transmission has a controller of its own).</td></tr>
+<tr><td><code>virtual_cap</code></td><td>integer ≥ 1</td><td></td><td>TCU reports gears above this as this gear.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="inspect_image"><a class="header" href="#inspect_image"><code>inspect_image</code></a></h3>
+<p><strong>Inspect an image</strong></p>
+<p>Size, fill bytes, the ID-like text and the processor of a controller image file: the first look at an image no definition describes. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>min_length</code></td><td>integer ≥ 3</td><td></td><td>Shortest text run listed (default 5).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="disassemble"><a class="header" href="#disassemble"><code>disassemble</code></a></h3>
+<p><strong>Disassemble</strong></p>
+<p>Decode the code of a controller image from an address: Renesas SH-2 / SH-2A (constants loaded from literal pools shown with their values) or Motorola CPU32 (MC68332 / MC68336). The CPU is the one given, else the one of the controller definition that identifies the image, else the one its vector table shows (cpu_reason says which). Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer or string</td><td>yes</td><td>Where to start: a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>count</code></td><td>integer ≥ 1, ≤ 400</td><td></td><td>Instructions (default 40).</td></tr>
+<tr><td><code>cpu</code></td><td><code>"sh2"</code> | <code>"sh2a"</code> | <code>"cpu32"</code></td><td></td><td>The instruction set: sh2 (SH-2 / SH-2E: SH7055, SH7058), sh2a (SH7254R) or cpu32 (MC68332 / MC68336). Default: the controller definition that identifies the image, else its vector table.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="find_tables"><a class="header" href="#find_tables"><code>find_tables</code></a></h3>
+<p><strong>Find tables</strong></p>
+<p>Every table the code of a controller image looks up through a lookup routine, with its axes (address, element size, values), the values it is looked up with, and how each routine takes its arguments. CPU32 images: routines most of whose calls pass a pointer into the data in one register (each pointer a table, with the call’s constants such as a row length and the RAM values looked up), and tables read by tbl instructions. The starting point for a definition. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer or string</td><td></td><td>Only tables in a range: its first address (default 0): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>cpu</code></td><td><code>"sh2"</code> | <code>"sh2a"</code> | <code>"cpu32"</code></td><td></td><td>The instruction set: sh2 (SH-2 / SH-2E: SH7055, SH7058), sh2a (SH7254R) or cpu32 (MC68332 / MC68336). Default: the controller definition that identifies the image, else its vector table.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>size</code></td><td>integer</td><td></td><td>Only tables in a range: its bytes from address (default: to the end).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="find_checksums"><a class="header" href="#find_checksums"><code>find_checksums</code></a></h3>
+<p><strong>Find checksums</strong></p>
+<p>Checksums that hold on a controller image, found from the stored values alone (32-bit sum and exclusive-or pairs, over the whole image or a range). Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_image"><a class="header" href="#read_image"><code>read_image</code></a></h3>
+<p><strong>Read an image’s values</strong></p>
+<p>Raw values from a controller image: bytes, 16- or 32-bit big-endian values, optionally in rows; optionally whether an axis (a rising run) starts there. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer or string</td><td>yes</td><td>First value: a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>axis</code></td><td>boolean</td><td></td><td>Also report the rising run (axis) starting here.</td></tr>
+<tr><td><code>columns</code></td><td>integer ≥ 1</td><td></td><td>Values per row.</td></tr>
+<tr><td><code>count</code></td><td>integer ≥ 1, ≤ 4096</td><td>yes</td><td>—</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>size</code></td><td><code>1</code> | <code>2</code> | <code>4</code></td><td></td><td>Bytes per value, big-endian (default 1).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="find_can_messages"><a class="header" href="#find_can_messages"><code>find_can_messages</code></a></h3>
+<p><strong>Find CAN messages</strong></p>
+<p>Which CAN messages a controller’s image sends and receives: tables of identifiers (plain or in HCAN register layout) found from the messages Patina’s message sets know, with each entry’s direction and length learned from those known messages and applied to the rest. With trace (or ids / direction), also what the code does with them. Received: each message’s buffer, the routines unpacking it, and for every byte the RAM variables it is stored in (with the arithmetic) and the constants it is compared with. Sent: the routine filling the message and its signals — the bits each occupies and the RAM variables, calibration values and arithmetic that fill them, like a message database built from the code. With other_image, the same for another image and the differences (per message; traced, per byte received and per signal sent), e.g. an ECM built for one transmission against one built for another. SH-2 images. Reads the image files only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>direction</code></td><td><code>"received"</code> | <code>"sent"</code> | <code>"both"</code></td><td></td><td>Which of the table’s messages to follow by default (default both).</td></tr>
+<tr><td><code>ids</code></td><td>array of integer or string</td><td></td><td>Messages to follow (default: every message in the controller’s message table).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>message_set</code></td><td>string</td><td></td><td>Start from this message set only (default: all).</td></tr>
+<tr><td><code>other_image</code></td><td>string</td><td></td><td>Another image file to compare with.</td></tr>
+<tr><td><code>role</code></td><td>string</td><td></td><td>The image’s controller role, as a message set names senders: ecm, tcu (default ecm).</td></tr>
+<tr><td><code>trace</code></td><td>boolean</td><td></td><td>Also follow what the code does with each message (default false; implied by ids or direction).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="check_board"><a class="header" href="#check_board"><code>check_board</code></a></h3>
+<p><strong>Check a board</strong></p>
+<p>What a controller image is missing from its simulated board, in one run: boot it on its rig (any board the definitions describe, SH7058 or CPU32; or a bare SH7058) for an emulated time and report the loops the CPU spins in (with the instructions, the masks they test and each address they poll, marked when it is a peripheral register the chip model keeps as plain storage: hardware not modelled), the vectors with a handler of their own whose interrupt never came (a timer, capture or serial source not raised), the peripheral registers used that no model behaves for, the gaps between the board watchdog’s feeds (and when it would reset the processor), the frames sent per identifier, and the OBD-II trouble codes it reports (modes 03 / 07 on its diagnostic wire). Give it frames on the way (e.g. a diagnostic request that hands it to its boot loader) and, on an SH7058, timers to take off the chip to see what depends on them. The first step of bringing a controller up (the bring-up guide, site/src/howto/bring-up.md). Reads the image file only; a fresh unit, nothing kept.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>board</code></td><td>string</td><td></td><td>The board: by default the rig whose software signature the image holds (defs/); a controller id to use that controller’s board; bare for an SH7058 with nothing around it.</td></tr>
+<tr><td><code>codes</code></td><td>boolean</td><td></td><td>Ask for its trouble codes (modes 03 and 07) after the run (default true).</td></tr>
+<tr><td><code>duration_ms</code></td><td>number</td><td></td><td>Emulated milliseconds to run from reset (default 2000, at most 60000).</td></tr>
+<tr><td><code>frames</code></td><td>array of object</td><td></td><td>Frames to give the controller during the run, on its diagnostic wire. CAN: id (default 0x7e0) and data (hex, up to 8 bytes), or request (service and bytes, hex, sent as one ISO-TP single frame padded to 8), controller (default the diagnostic one). J1850: data (the whole frame, header first, no CRC) or request (after the functional header 68 6A F1).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>without_timers</code></td><td>array of string</td><td></td><td>SH7058: timers (ATU channels by name: 1, 1B, 3, 4, 5, 11 …) taken off the chip for the run, to see what needs them.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="run_routine"><a class="header" href="#run_routine"><code>run_routine</code></a></h3>
+<p><strong>Run a routine</strong></p>
+<p>Run one routine of a controller image in an SH-2/SH-2E or CPU32 interpreter (the image’s CPU, as disassemble settles it), from the registers and memory you give, and report what it did: where it stopped, final registers, the memory it wrote (final values and in order), the memory it read that nothing set (its inputs, read as fill), the calls it made, and optionally an instruction trace with the registers each changed. Use it to see what code does with given values (e.g. a CAN handler fed a gear code), to check what static tracing inferred, or to compare a patched routine with stock (memory inside the image patches a copy). Calls run in full unless stubbed; chip hardware is not modelled. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cpu</code></td><td><code>"sh2"</code> | <code>"sh2a"</code> | <code>"cpu32"</code></td><td></td><td>The instruction set: sh2 (SH-2 / SH-2E: SH7055, SH7058), sh2a (SH7254R) or cpu32 (MC68332 / MC68336). Default: the controller definition that identifies the image, else its vector table.</td></tr>
+<tr><td><code>fill</code></td><td>integer</td><td></td><td>What memory nothing set reads as (default 0).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>max_steps</code></td><td>integer</td><td></td><td>Most instructions to run (default 200000).</td></tr>
+<tr><td><code>memory</code></td><td>array of object</td><td></td><td>Memory to set before the run: RAM, hardware registers, or (inside the image) a patch to a copy.</td></tr>
+<tr><td><code>registers</code></td><td>object</td><td></td><td>Starting registers: r0-r15 (sp is r15, by default from the image’s reset vector), pr, gbr, vbr, mach, macl, fpul, fr0-fr15 (bits), sr. Arguments go in r4-r7.</td></tr>
+<tr><td><code>start</code></td><td>integer or string</td><td>yes</td><td>Where the routine starts: a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>stop_at</code></td><td>array of integer or string</td><td></td><td>End the run when one of these is reached.</td></tr>
+<tr><td><code>stubs</code></td><td>array of object</td><td></td><td>Called addresses not to run: the call returns at once with r0 set.</td></tr>
+<tr><td><code>trace</code></td><td>integer</td><td></td><td>Keep this many executed instructions with the registers each changed (default 0, at most 5000).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="map_obd_pids"><a class="header" href="#map_obd_pids"><code>map_obd_pids</code></a></h3>
+<p><strong>Map OBD-II PIDs to RAM</strong></p>
+<p>Which RAM variable each OBD-II mode 01 PID of a controller image answers from, and its scale in the PID’s standard unit — engine speed, coolant, air flow, throttle and the rest named in the controller’s own memory in one call. Runs the image on its rig (key on, engine stopped) and asks it over its diagnostic bus (CAN or J1850), logging which code reads which RAM while it answers and holding candidates at chosen values to see the answer move, then fitting value = per_count × raw + offset. Works on any rig the definitions describe (SH7058 or CPU32). Takes from seconds to a few minutes of host time (all supported PIDs; give pids to ask fewer). Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>boot_ms</code></td><td>number</td><td></td><td>Emulated ms to run before asking (default 2000).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>pids</code></td><td>array of integer</td><td></td><td>The PIDs to map (numbers, e.g. 12 for 0C); default every supported one but the support bitmaps.</td></tr>
+<tr><td><code>vehicle</code></td><td>string</td><td></td><td>A vehicle definition id to run the controller in (its bus carries the diagnostic wire), or “none” (default: the one vehicle whose definition runs this controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="decode_lookup"><a class="header" href="#decode_lookup"><code>decode_lookup</code></a></h3>
+<p><strong>Decode a table lookup</strong></p>
+<p>What one table lookup of a controller image is: given the call to the interpolation routine (or the table’s address), the table’s address, rows, columns, element size and sign and its values, and for each axis the RAM inputs moving it with the raw input value at every breakpoint and a linear fit. On CPU32 images learned by running the firmware (caller, interpolation on synthetic tables, inputs swept), following position variables to the routines computing them — there the breakpoints are in the physical inputs (speed, load…) and the axis length is the code’s clamp; on SH-2E images from the breakpoint arrays find_tables finds. Use it to name a table and its axes, to check a definition, or before evaluate_lookup. Values are raw. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>call</code></td><td>integer or string</td><td></td><td>The call to the interpolation routine, e.g. 0x39fd4 (find_references on the routine lists its calls): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>cpu</code></td><td>string</td><td></td><td>sh2 or cpu32 (or a chip); default: from the image’s definition.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>inputs</code></td><td>array of object</td><td></td><td>RAM inputs set before the caller runs (others read 0): to reach the call, or the values to evaluate at.</td></tr>
+<tr><td><code>table</code></td><td>integer or string</td><td></td><td>Instead of call: the table’s address (the first call passing it is used; the others are listed).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="evaluate_lookup"><a class="header" href="#evaluate_lookup"><code>evaluate_lookup</code></a></h3>
+<p><strong>Evaluate a table lookup</strong></p>
+<p>The value the firmware’s own code computes at a table lookup for stated RAM inputs: the caller run from its start with them, then the interpolation routine — clamps, rounding and interpolation exactly as the controller does them — with where it looked (row and column, fractions included). CPU32 images. Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>call</code></td><td>integer or string</td><td></td><td>The call to the interpolation routine, e.g. 0x39fd4 (find_references on the routine lists its calls): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>cpu</code></td><td>string</td><td></td><td>sh2 or cpu32 (or a chip); default: from the image’s definition.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>inputs</code></td><td>array of object</td><td></td><td>RAM inputs set before the caller runs (others read 0): to reach the call, or the values to evaluate at.</td></tr>
+<tr><td><code>table</code></td><td>integer or string</td><td></td><td>Instead of call: the table’s address (the first call passing it is used; the others are listed).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="find_references"><a class="header" href="#find_references"><code>find_references</code></a></h3>
+<p><strong>Find references</strong></p>
+<p>Every instruction of a controller image that uses an address or a range: reads, writes, read-modify-writes, its address taken (an immediate, a literal pool, lea / pea), calls and jumps into it — with the routine each sits in, how the address is formed (an address register holding a constant, indexed from a table base, a pointer a caller passes, GBR), the values known in registers and stack slots at each call (a lookup routine’s table and size, RAM values read just before), and the instructions around it. Works on SH-2E and CPU32 (68k) images; the processor comes from the image’s definition, or give cpu. Use it to find what writes a RAM variable, who reads a calibration value or table, who calls a routine and with what (give the routine’s address). Reads the image file only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer or string</td><td>yes</td><td>The address (RAM, calibration, chip register or routine), e.g. “0xFFA0E6”.</td></tr>
+<tr><td><code>context</code></td><td>integer</td><td></td><td>Instructions shown before and after each (default 2, at most 8).</td></tr>
+<tr><td><code>cpu</code></td><td>string</td><td></td><td>sh2, sh2a or cpu32 (or a chip: sh7058, mc68336…); default: from the image’s definition.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>limit</code></td><td>integer</td><td></td><td>At most this many references (default 100, at most 500).</td></tr>
+<tr><td><code>size</code></td><td>integer</td><td></td><td>Bytes from the address that count (default 1): 2 for a word variable, a table’s length for any access inside it.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="trace_variable"><a class="header" href="#trace_variable"><code>trace_variable</code></a></h3>
+<p><strong>Trace a RAM variable</strong></p>
+<p>Where a RAM variable’s value comes from: every routine storing to it, what each stored value is computed from (RAM variables, calibration values, routine results, and the arithmetic), and the routines reading it with what each does with the value (its tests, optionally of one bit, and where it stores what it makes from it). With depth, the RAM variables it is computed from are traced the same way, back toward sensors and calculations. Use it to learn what a variable is (a signal a message carries, a table’s input) or what a patch would have to compute. Reads the image file only. CPU32 images: every instruction writing the variable (with the value a plain store puts there) and reading it (with the instructions that follow), instruction by instruction rather than as expressions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer or string</td><td>yes</td><td>The variable’s RAM address: a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>bit</code></td><td>integer</td><td></td><td>Show only the readers’ tests of this bit of the variable (0 = lowest).</td></tr>
+<tr><td><code>cpu</code></td><td><code>"sh2"</code> | <code>"sh2a"</code> | <code>"cpu32"</code></td><td></td><td>The instruction set: sh2 (SH-2 / SH-2E: SH7055, SH7058), sh2a (SH7254R) or cpu32 (MC68332 / MC68336). Default: the controller definition that identifies the image, else its vector table.</td></tr>
+<tr><td><code>depth</code></td><td>integer</td><td></td><td>Levels of source variables to follow (default 1, at most 4).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>size</code></td><td><code>1</code> | <code>2</code> | <code>4</code></td><td></td><td>Its width in bytes (default 2).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="compare_images"><a class="header" href="#compare_images"><code>compare_images</code></a></h3>
+<p><strong>Compare two images</strong></p>
+<p>Which tables one image’s code looks up have no counterpart in another image (a sibling calibration, an older version): each is searched for by identical bytes, the same lookup, or its position between tables found. The ones without a counterpart, with their axes and inputs, are what the first image adds or changed beyond recognition. Reads the image files only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>list_matched</code></td><td>boolean</td><td></td><td>Also list each table’s counterpart.</td></tr>
+<tr><td><code>other_image</code></td><td>string</td><td>yes</td><td>The image file to compare with.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="port_definition"><a class="header" href="#port_definition"><code>port_definition</code></a></h3>
+<p><strong>Port a definition</strong></p>
+<p>Carry a definition made for one image (a tune project’s, or a definition file with its image) over to a related image: each table and axis is found again (identical bytes, the same lookup, or its position between tables already found), checksums are found on the new image, and the result is checked as a project would check it. Returns the new definition text, how each table was placed, and what was left out and why. Reads files only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>from_catalogue</code></td><td>string</td><td></td><td>…its table catalogue TOML file, if any…</td></tr>
+<tr><td><code>from_definition</code></td><td>string</td><td></td><td>Instead of a project: a controller definition TOML file…</td></tr>
+<tr><td><code>from_image</code></td><td>string</td><td></td><td>…and the image it was made for.</td></tr>
+<tr><td><code>from_project</code></td><td>string</td><td></td><td>Tune project whose definition (and stock image) to carry over.</td></tr>
+<tr><td><code>id_at</code></td><td>integer or string</td><td></td><td>Where the new image keeps its calibration ID (see inspect_image): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>id_len</code></td><td>integer ≥ 1, ≤ 32</td><td></td><td>Length of the calibration ID.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>name</code></td><td>string</td><td></td><td>Name for the new definition.</td></tr>
+<tr><td><code>role</code></td><td>string</td><td></td><td>The project’s controller by role (ecm, tcu), when it has several.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="check_definition"><a class="header" href="#check_definition"><code>check_definition</code></a></h3>
+<p><strong>Check a definition</strong></p>
+<p>Check a controller definition (TOML) against an image the way a project checks its stock image: size, checksums, decoding every table, and the round trip. Returns each table’s shape and value range, or the first problem. Reads files only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>catalogue</code></td><td>string</td><td></td><td>Table catalogue TOML for tables the library does not have.</td></tr>
+<tr><td><code>definition</code></td><td>string</td><td>yes</td><td>The controller definition, TOML text (with a [calibration] section).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_open"><a class="header" href="#sim_open"><code>sim_open</code></a></h3>
+<p><strong>Open a simulation session</strong></p>
+<p>Boot a controller image on its rig (the board, wiring and engine its definition gives) inside its vehicle (the buses, transmission and other modules), from the ECM’s saved state, and keep it open for sim_run / sim_probe / sim_obd / sim_checkpoint. Every chip Patina emulates: an SH7058 image the definitions identify runs in its vehicle (runner “vehicle”: checkpoints are copies of the machine); a CPU32 image (with its J1850 link and the transmission it shifts), a controller named by hand, or controller “bare” (the chip alone, for an image no definition describes yet) runs on the board runner (runner “board”: checkpoints replay the inputs). Emulated time moves only in sim_run, so every session is exactly repeatable. Gives the session’s name and, in a vehicle, the fault records set at boot with their trouble codes. A session is for working towards something: reach a moment once, checkpoint it, then probe and try things from there.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>controller</code></td><td>string</td><td></td><td>A controller definition’s id to run the image on instead of the one its software signature picks, or “bare” (the chip alone: an image no definition describes yet). Either opens the board runner.</td></tr>
+<tr><td><code>fresh</code></td><td><code>"battery"</code> | <code>"unit"</code></td><td></td><td>Start the state over: as after a battery disconnect (RAM lost) or as a new unit (EEPROM too).</td></tr>
+<tr><td><code>gear_report</code></td><td>string</td><td></td><td>How the vehicle’s transmission reports gears: “true” or “virtual:N” (default: its definition’s).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>session</code></td><td>string</td><td></td><td>A name for the session (default s1, s2, …).</td></tr>
+<tr><td><code>start</code></td><td>boolean</td><td></td><td>Turn the starter at boot until the engine runs. Default: true on the vehicle runner (1.5 s), false on the board runner. false: key on, engine stopped, as for protocol work or reprogramming.</td></tr>
+<tr><td><code>state</code></td><td>string</td><td></td><td>The ECM’s saved state to start from: a name (ecus/&lt;name&gt; in the project’s .patina folder), a folder, or “none” (a fresh unit). Default: ecus/&lt;image file name&gt; there. Only read here; sim_save_state writes it.</td></tr>
+<tr><td><code>vehicle</code></td><td>string</td><td></td><td>The vehicle definition around the controller (its buses, transmission and modules), or “none” for the controller alone. Default: the one vehicle definition that runs this controller.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_run"><a class="header" href="#sim_run"><code>sim_run</code></a></h3>
+<p><strong>Run a simulation session</strong></p>
+<p>Run an open session for a time (or only set inputs, duration_ms 0), as fast as the emulator goes, with the driver’s inputs set and scheduled (pedal, brake, selector, road grade, a held road speed, coolant and intake temperatures, port input bits, RAM bytes held, the starter (a restart after a stall); on the board runner also the key, analog inputs, frequency inputs, engine load and the vehicle’s modules plugged or pulled), optionally until a RAM value, a named value or the engine speed meets a condition. Gives a line every interval: engine speed, pedal, plate, throttle duty, lambda, advance, air, load, road speed, cam phasers, catalyst oxygen, the transmission’s state, and what the probes saw (sim_probe: the controller’s own variables scaled and named beside the engine’s true state by name — its estimates against the truth through a start, a pedal step, a shift —, the burns of each interval, writers of an address, registers at a pc, output pins, fault records that changed with their codes).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>duration_ms</code></td><td>number</td><td>yes</td><td>Emulated ms to run (at most 600000; 0: only set the inputs).</td></tr>
+<tr><td><code>every_ms</code></td><td>number</td><td></td><td>A line every this many emulated ms (default duration_ms / 20, at least 100).</td></tr>
+<tr><td><code>schedule</code></td><td>object</td><td></td><td>Changes during the run, each from its time (ms from the run’s start) on.</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>set</code></td><td>object</td><td></td><td>Inputs set before the run, held until changed. A vehicle session takes start, starter, pedal, brake, selector, grade, speed_kmh, coolant_c, intake_c, evap_leak_mm2, pins and hold; the board runner all but speed_kmh and evap_leak_mm2.</td></tr>
+<tr><td><code>until</code></td><td>object</td><td></td><td>End the run early when this holds (checked every emulated ms on the board runner, at each line on a vehicle session).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_probe"><a class="header" href="#sim_probe"><code>sim_probe</code></a></h3>
+<p><strong>Set a session’s probes</strong></p>
+<p>Choose what each sim_run line shows: the controller’s variables to watch (RAM, on-chip or external chip registers, scaled and named: value = raw x scale + offset), the simulated engine’s true state by name (speed, manifold pressure, air flow, mixture, a cylinder’s air, wall film…) to put beside them, the burns of each interval (summary or each), addresses whose writers (instruction and value) to report, instruction addresses to stop at and show registers, output pin activity, and fault record changes with their trouble codes. Gives the probes now set.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>burns</code></td><td><code>"none"</code> | <code>"summary"</code> | <code>"each"</code></td><td></td><td>The burns of each line’s interval: summary (count, misfires, mean lambda and advance), each (also every burn: cylinder, fuel and air mg, lambda, advance, misfire) or none (default).</td></tr>
+<tr><td><code>clear</code></td><td>boolean</td><td></td><td>Drop the watches, written addresses and stops set so far first.</td></tr>
+<tr><td><code>engine</code></td><td>array of <code>"rpm"</code> | <code>"maf_gps"</code> | <code>"throttle"</code> | <code>"pedal"</code> | <code>"map_kpa"</code> | <code>"lambda"</code> | <code>"air_mg"</code> | <code>"film_mg"</code> | <code>"load_nm"</code> | <code>"coolant_c"</code> | <code>"intake_c"</code> | <code>"port_c"</code> | <code>"battery_v"</code> | <code>"battery_a"</code> | <code>"injector_dead_ms"</code> | <code>"baro_kpa"</code> | <code>"fuel_c"</code> | <code>"steering_mpa"</code></td><td></td><td>The simulated engine’s true state shown on every line, by name (replaces the list): beside the controller’s own estimates in watch.</td></tr>
+<tr><td><code>pins</code></td><td>boolean</td><td></td><td>Show the output pins that changed on each line (not injectors and coils): busy ones as a count and share of time high, quiet ones as each change.</td></tr>
+<tr><td><code>reads</code></td><td>array of integer or string or object</td><td></td><td>Addresses or ranges whose reads are reported the same way (device registers too, as the code reads them): who reads a flag, a sensor input, a register.</td></tr>
+<tr><td><code>records</code></td><td>boolean</td><td></td><td>Show the fault records that changed on each line, with their trouble codes (the software definition’s [sim.software.faults]).</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>stops</code></td><td>array of integer or string</td><td></td><td>Instruction addresses: on each line, the registers the last time each was reached in the interval.</td></tr>
+<tr><td><code>watch</code></td><td>array of object</td><td></td><td>The controller’s variables shown on every line (RAM, on-chip or, on CPU32 boards, external chip registers): value = raw x scale + offset.</td></tr>
+<tr><td><code>writes</code></td><td>array of integer or string or object</td><td></td><td>Addresses or ranges ({address, size} up to 65536 bytes) whose writes are reported with the instruction (pc) that made each: on a vehicle session’s lines, per address and pc with the last value and a count; on a board session kept in time order for sim_read (watched_since_ms).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_checkpoint"><a class="header" href="#sim_checkpoint"><code>sim_checkpoint</code></a></h3>
+<p><strong>Checkpoint a session</strong></p>
+<p>Keep the session as it is now under a name — on a vehicle session a copy of the whole machine (processor, memory, chip and its devices, the engine, the vehicle’s buses and nodes, inputs and probes), on the board runner a point in its input log. sim_restore goes back to it as often as needed: reach a rare moment (a monitor’s test minutes into a drive) once, then try each probe or change from there (in seconds from a copy; a board session replays to it). Either way it runs on exactly as the original would.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>checkpoint</code></td><td>string</td><td>yes</td><td>The checkpoint’s name (replaces one of that name).</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_restore"><a class="header" href="#sim_restore"><code>sim_restore</code></a></h3>
+<p><strong>Restore a checkpoint</strong></p>
+<p>Put a session back to one of its checkpoints (the checkpoint is kept for later restores). What the session did since is dropped.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>checkpoint</code></td><td>string</td><td>yes</td><td>—</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_read"><a class="header" href="#sim_read"><code>sim_read</code></a></h3>
+<p><strong>Read a session’s memory</strong></p>
+<p>Read an open session now: memory or on-chip register values, a block of memory as hex, every fault record set with its trouble code, and the RAM values its software definition names.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>can</code></td><td>boolean</td><td></td><td>Board runner: CAN frames sent per id with their period, J1850 frames sent, and each vehicle bus’s nodes and traffic.</td></tr>
+<tr><td><code>cylinders</code></td><td>boolean</td><td></td><td>Board runner: the engine’s last two firings of each cylinder (advance, dwell, fuel, air, lambda, work).</td></tr>
+<tr><td><code>dump</code></td><td>object</td><td></td><td>A block of memory as hex lines (at most 16384 bytes).</td></tr>
+<tr><td><code>faults</code></td><td>boolean</td><td></td><td>Every fault record not clear, with its trouble code.</td></tr>
+<tr><td><code>interrupts</code></td><td>boolean</td><td></td><td>The interrupts taken, per vector.</td></tr>
+<tr><td><code>mailboxes</code></td><td>boolean</td><td></td><td>SH7058: the CAN controllers’ mailboxes in use (identifier, send or receive).</td></tr>
+<tr><td><code>named</code></td><td>boolean</td><td></td><td>The RAM values the software definition names, scaled.</td></tr>
+<tr><td><code>pins</code></td><td>boolean</td><td></td><td>Board runner: every output pin with its level, changes and last edges.</td></tr>
+<tr><td><code>registers</code></td><td>boolean</td><td></td><td>The CPU’s registers.</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>values</code></td><td>array of object</td><td></td><td>Memory or on-chip registers to read (big-endian), optionally signed and scaled (value = raw × scale + offset).</td></tr>
+<tr><td><code>watched_since_ms</code></td><td>number</td><td></td><td>Board runner: the accesses kept (sim_probe writes and reads, each with its pc, value and time) after this emulated time; without it, all kept (the last 2000).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_obd"><a class="header" href="#sim_obd"><code>sim_obd</code></a></h3>
+<p><strong>Ask a session over OBD</strong></p>
+<p>Send an OBD-II / diagnostic request on the simulated vehicle’s diagnostic connector, as a scan tool would, and run until the answers are in: CAN for an SH7058 vehicle session (single-frame request; multi-frame answers gathered with flow control), J1850 VPW for a CPU32 board (functional 68 6A F1, or to one node). Decodes monitors (01 01), trouble codes (03 / 07 / 0A) and negative answers. The vehicle runs on meanwhile with its inputs as they are.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td></td><td>The one module to ask, as the diagnostic tools name it: CAN 7E0-7E7 (or its answer id 7E8-7EF), J1850 a node (J1850-10, the engine controller). Default: all modules (CAN 7DF, J1850 functional 68 6A F1).</td></tr>
+<tr><td><code>request</code></td><td>string</td><td>yes</td><td>The request’s bytes in hex, 1 to 7 (a single frame), e.g. “01 01” (monitors), “03” (stored codes), “07” (pending), “01 0c” (rpm), “09 02” (VIN).</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>timeout_ms</code></td><td>number</td><td></td><td>Emulated ms to wait (default 1000).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_send"><a class="header" href="#sim_send"><code>sim_send</code></a></h3>
+<p><strong>Send a frame to a simulation</strong></p>
+<p>Put one raw frame, any identifier and bytes, on an open session’s diagnostic wire, as a tester would for protocol work that sim_obd does not form (a frame to another identifier, a consecutive or flow-control frame, a boot loader’s own frames), and with timeout_ms run until the controller answers. CAN on an SH7058 vehicle session (multi-frame answers get flow control); J1850 on a CPU32 board (the whole frame, header first). Returns the answers with their emulated time and the other frames counted per identifier. Diagnostic requests (a session switch, security access, OBD-II) are sim_obd’s. Changes only the simulation.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>answer_id</code></td><td>integer or string</td><td></td><td>CAN: the identifier its answer comes with (default the request’s + 8; 0x7E8-0x7EF for 0x7DF): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>data</code></td><td>string</td><td>yes</td><td>The frame’s bytes, hex: CAN up to 8 (an ISO-TP single frame starts with its length, e.g. “02 10 85”); J1850 the whole frame, header first (no CRC).</td></tr>
+<tr><td><code>id</code></td><td>integer or string</td><td></td><td>CAN identifier (default 0x7E0): a number, or hex text such as “0x9b3c”.</td></tr>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>timeout_ms</code></td><td>number</td><td></td><td>Then run until the controller answers, at most this long, emulated ms (default 0: only send).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_list"><a class="header" href="#sim_list"><code>sim_list</code></a></h3>
+<p><strong>List simulation sessions</strong></p>
+<p>The open simulation sessions: image, vehicle, controller, emulated time and checkpoints.</p>
+<p>No arguments.</p>
+<h3 id="sim_close"><a class="header" href="#sim_close"><code>sim_close</code></a></h3>
+<p><strong>Close a simulation session</strong></p>
+<p>Close a session and drop its checkpoints (nothing is saved; sim_save_state first to keep the ECM’s state).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="draft-tier"><a class="header" href="#draft-tier">Draft tier</a></h2>
+<p>Changes the session’s draft, its views or a project’s files. Never touches a vehicle.</p>
+<p>MCP hints: <code>readOnlyHint: false</code>, <code>destructiveHint: false</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tool</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#edit_table"><code>edit_table</code></a></td><td>Edit the draft</td></tr>
+<tr><td><a href="#undo_change"><code>undo_change</code></a></td><td>Undo a change</td></tr>
+<tr><td><a href="#propose_edits"><code>propose_edits</code></a></td><td>Propose edits</td></tr>
+<tr><td><a href="#accept_proposal"><code>accept_proposal</code></a></td><td>Accept a proposal</td></tr>
+<tr><td><a href="#reject_proposal"><code>reject_proposal</code></a></td><td>Reject a proposal</td></tr>
+<tr><td><a href="#focus"><code>focus</code></a></td><td>Show where you are working</td></tr>
+<tr><td><a href="#add_note"><code>add_note</code></a></td><td>Add a note</td></tr>
+<tr><td><a href="#prepare_write"><code>prepare_write</code></a></td><td>Prepare a write</td></tr>
+<tr><td><a href="#update_definition"><code>update_definition</code></a></td><td>Correct a project’s definition</td></tr>
+<tr><td><a href="#create_project"><code>create_project</code></a></td><td>Create a project</td></tr>
+<tr><td><a href="#save_version"><code>save_version</code></a></td><td>Save a version</td></tr>
+<tr><td><a href="#restore_version"><code>restore_version</code></a></td><td>Restore a version</td></tr>
+<tr><td><a href="#create_variant"><code>create_variant</code></a></td><td>Create a variant</td></tr>
+<tr><td><a href="#switch_variant"><code>switch_variant</code></a></td><td>Switch variants</td></tr>
+<tr><td><a href="#sim_save_state"><code>sim_save_state</code></a></td><td>Key off and save a session’s state</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="edit_table"><a class="header" href="#edit_table"><code>edit_table</code></a></h3>
+<p><strong>Edit the draft</strong></p>
+<p>Apply an operation (set, fill, add, scale, interpolate, smooth) to cells of a draft table. Changes only the draft, never a vehicle. Values outside the table’s limits are refused. Say why; add a prediction when the result is measurable.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td>object</td><td></td><td>A rectangle of cells: <code>rows</code> x <code>cols</code> starting at (<code>row</code>, <code>col</code>), counted from 0. Rows follow the y axis, columns the x axis. Omit for the whole table.</td></tr>
+<tr><td><code>op</code></td><td>object</td><td>yes</td><td>The operation. set: <code>values</code> row by row; fill: <code>value</code>; add: <code>delta</code>; scale: <code>factor</code> (1.04 = +4 %); interpolate: <code>direction</code> horizontal (along rows, by x breakpoints) or vertical; smooth: <code>passes</code> 1-10.</td></tr>
+<tr><td><code>prediction</code></td><td>string</td><td></td><td>What the next log should show.</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td>yes</td><td>Why: the evidence for this edit.</td></tr>
+<tr><td><code>table</code></td><td>string</td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="undo_change"><a class="header" href="#undo_change"><code>undo_change</code></a></h3>
+<p><strong>Undo a change</strong></p>
+<p>Undo a change to the draft (by number), or your own latest change. Refused if those cells were changed since. Undoing an undo redoes.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>change</code></td><td>integer</td><td></td><td>Change number; default: your latest.</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="propose_edits"><a class="header" href="#propose_edits"><code>propose_edits</code></a></h3>
+<p><strong>Propose edits</strong></p>
+<p>Suggest a set of edits without applying them: a title, the rationale, evidence and a prediction. Shown in the GUI with a preview; accept_proposal applies it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>edits</code></td><td>array of object</td><td>yes</td><td>—</td></tr>
+<tr><td><code>evidence</code></td><td>array of string</td><td></td><td>—</td></tr>
+<tr><td><code>prediction</code></td><td>string</td><td></td><td>—</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td>yes</td><td>—</td></tr>
+<tr><td><code>title</code></td><td>string</td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="accept_proposal"><a class="header" href="#accept_proposal"><code>accept_proposal</code></a></h3>
+<p><strong>Accept a proposal</strong></p>
+<p>Apply a pending proposal to the draft, all of it or chosen edits. Applied together or not at all.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>edits</code></td><td>array of integer ≥ 0</td><td></td><td>Which edits (by index); default all.</td></tr>
+<tr><td><code>proposal</code></td><td>integer</td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="reject_proposal"><a class="header" href="#reject_proposal"><code>reject_proposal</code></a></h3>
+<p><strong>Reject a proposal</strong></p>
+<p>Reject a pending proposal, with a reason.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>proposal</code></td><td>integer</td><td>yes</td><td>—</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td>yes</td><td>Why it is rejected.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="focus"><a class="header" href="#focus"><code>focus</code></a></h3>
+<p><strong>Show where you are working</strong></p>
+<p>Point the GUI at a table (and cells) or another view; the person’s GUI shows it and can follow you.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td>object</td><td></td><td>A rectangle of cells: <code>rows</code> x <code>cols</code> starting at (<code>row</code>, <code>col</code>), counted from 0. Rows follow the y axis, columns the x axis. Omit for the whole table.</td></tr>
+<tr><td><code>table</code></td><td>string</td><td></td><td>A table id.</td></tr>
+<tr><td><code>view</code></td><td>string</td><td></td><td>Another view, e.g. log:drive-3 or definition:ID.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="add_note"><a class="header" href="#add_note"><code>add_note</code></a></h3>
+<p><strong>Add a note</strong></p>
+<p>Pin a note to a table, cells or another view (a log, a definition).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td>object</td><td></td><td>A rectangle of cells: <code>rows</code> x <code>cols</code> starting at (<code>row</code>, <code>col</code>), counted from 0. Rows follow the y axis, columns the x axis. Omit for the whole table.</td></tr>
+<tr><td><code>table</code></td><td>string</td><td></td><td>A table id.</td></tr>
+<tr><td><code>text</code></td><td>string</td><td>yes</td><td>—</td></tr>
+<tr><td><code>view</code></td><td>string</td><td></td><td>Another view, e.g. log:drive-3 or definition:ID.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="prepare_write"><a class="header" href="#prepare_write"><code>prepare_write</code></a></h3>
+<p><strong>Prepare a write</strong></p>
+<p>Lay out writing an image file to the controller on the connected vehicle (connect_vehicle first): target, summary and a prediction of the outcome. Touches no vehicle. Finds the controller definition whose [flash] applies to the image (or the one named), checks the image is whole (its software and every sum the controller checks) and picks where the backup goes. Returns a plan: the controller, its flash method, the channel, the image and its SHA-256, the backup file; pass those fields unchanged to write_controller.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>backup</code></td><td>string</td><td></td><td>Where to store the backup read from the controller before anything is erased (a new file); in backups/ in the project’s .patina folder when omitted.</td></tr>
+<tr><td><code>controller</code></td><td>string</td><td></td><td>The controller definition id; found from the image’s size and software when omitted.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the image file to write: the controller’s whole image (e.g. from <code>patina patch</code> or a project build).</td></tr>
+<tr><td><code>prediction</code></td><td>string</td><td>yes</td><td>What the next drive or log should show.</td></tr>
+<tr><td><code>role</code></td><td>string</td><td>yes</td><td>The controller to write, by its role: ecm or tcu.</td></tr>
+<tr><td><code>summary</code></td><td>string</td><td>yes</td><td>What changes, in a sentence a person can check.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="update_definition"><a class="header" href="#update_definition"><code>update_definition</code></a></h3>
+<p><strong>Correct a project’s definition</strong></p>
+<p>Replace the definition a tune project keeps for a controller (TOML: the project’s &lt;slot&gt;/definition/controller.toml, edited) to correct names, scalings or add tables, saved as a new version of the project. Refused unless it still describes the stock image, keeps every table the project has, and reads every saved version. Table values are not changed; touches no vehicle.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>catalogue</code></td><td>string</td><td></td><td>New table catalogue TOML (default: keep the project’s).</td></tr>
+<tr><td><code>definition</code></td><td>string</td><td>yes</td><td>The whole new controller definition, TOML text.</td></tr>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td></td><td>What changed and why, for the version history.</td></tr>
+<tr><td><code>role</code></td><td>string</td><td></td><td>The controller by role (ecm, tcu), when the project has several.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="create_project"><a class="header" href="#create_project"><code>create_project</code></a></h3>
+<p><strong>Create a project</strong></p>
+<p>Start a tune project from an image file and a definition (TOML, e.g. from port_definition): the image is kept as stock (version 0) and the definition stays in the project. Writes a new folder only; touches no vehicle and refuses a folder that is not empty.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>catalogue</code></td><td>string</td><td></td><td>Table catalogue TOML, if any.</td></tr>
+<tr><td><code>definition</code></td><td>string</td><td>yes</td><td>The controller definition, TOML text.</td></tr>
+<tr><td><code>definition_id</code></td><td>string</td><td></td><td>Id for the definition (default own-definition).</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>Path of the controller image file (a whole flash image, e.g. a .bin read from the controller).</td></tr>
+<tr><td><code>name</code></td><td>string</td><td></td><td>—</td></tr>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>Folder for the new project (must not exist or be empty).</td></tr>
+<tr><td><code>role</code></td><td>string</td><td></td><td>The controller’s role in the project (default from the definition’s kind, e.g. ecm).</td></tr>
+<tr><td><code>vehicle</code></td><td>string</td><td></td><td>The vehicle, as free text: year, model and engine.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="save_version"><a class="header" href="#save_version"><code>save_version</code></a></h3>
+<p><strong>Save a version</strong></p>
+<p>Save the session’s draft of a tune project’s tables, with the session’s history, as a new version of the project (its git repository), with rationale as the message. Nothing is saved when the draft is the latest version. Writes the project only; touches no vehicle.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td>yes</td><td>What changed and why: the version’s message.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="restore_version"><a class="header" href="#restore_version"><code>restore_version</code></a></h3>
+<p><strong>Restore a version</strong></p>
+<p>Bring a saved version’s table values into the session’s draft, one change per table that differs (each undoable with undo_change); the project’s tables are loaded into the session first when they are not there. Saves nothing.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+<tr><td><code>rationale</code></td><td>string</td><td></td><td>Why, for the draft’s history (default: “Restored version N”).</td></tr>
+<tr><td><code>version</code></td><td>string</td><td>yes</td><td>The version’s number on the current variant, or its id (list_versions gives both).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="create_variant"><a class="header" href="#create_variant"><code>create_variant</code></a></h3>
+<p><strong>Create a variant</strong></p>
+<p>Start a variant of a tune project (a branch of its versions, e.g. a race fuel tune beside the street one) from its current version, and make it the project’s variant. Writes the project only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The new variant’s name.</td></tr>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="switch_variant"><a class="header" href="#switch_variant"><code>switch_variant</code></a></h3>
+<p><strong>Switch variants</strong></p>
+<p>Make another variant the project’s and bring its latest version into the session’s draft (one change per table that differs). Refused while the draft has unsaved changes. Writes the project only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>project</code></td><td>string</td><td>yes</td><td>The tune project’s folder.</td></tr>
+<tr><td><code>variant</code></td><td>string</td><td>yes</td><td>The variant to switch to (list_versions lists them).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim_save_state"><a class="header" href="#sim_save_state"><code>sim_save_state</code></a></h3>
+<p><strong>Key off and save a session’s state</strong></p>
+<p>Turn the key off, let the ECM finish its after-run until it powers down (at most 60 s), and save its EEPROM and RAM as the state the next drive starts from (in ecus/ in the project’s .patina folder). Writes only that local state.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>session</code></td><td>string</td><td>yes</td><td>The session’s name, from sim_open.</td></tr>
+<tr><td><code>state</code></td><td>string</td><td></td><td>Where to save: a name (ecus/&lt;name&gt; in the project’s .patina folder) or a folder (default: the state it was opened from).</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="vehicle-tier"><a class="header" href="#vehicle-tier">Vehicle tier</a></h2>
+<p>Connects to a vehicle or changes a controller’s diagnostic session. Erases and writes nothing.</p>
+<p>MCP hints: <code>readOnlyHint: false</code>, <code>destructiveHint: false</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tool</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#read_controller"><code>read_controller</code></a></td><td>Read a controller’s image</td></tr>
+<tr><td><a href="#connect_vehicle"><code>connect_vehicle</code></a></td><td>Connect to a vehicle</td></tr>
+<tr><td><a href="#disconnect_vehicle"><code>disconnect_vehicle</code></a></td><td>Disconnect from the vehicle</td></tr>
+<tr><td><a href="#open_enhanced_session"><code>open_enhanced_session</code></a></td><td>Open the enhanced diagnostic session</td></tr>
+<tr><td><a href="#close_enhanced_session"><code>close_enhanced_session</code></a></td><td>Close the enhanced diagnostic session</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="read_controller"><a class="header" href="#read_controller"><code>read_controller</code></a></h3>
+<p><strong>Read a controller’s image</strong></p>
+<p>Read the whole image (program and calibration) of the controller on the connected vehicle through its flash method, into a new file, and check it holds the controller’s software and every sum the controller checks. The controller is the one named, or found by asking each definition’s flash method for its software. Erases and writes nothing in the controller, but moves it into the sessions its reading needs; key on, engine stopped. Takes minutes; the connection is busy meanwhile.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>channel</code></td><td>string</td><td>yes</td><td>The connected channel, exactly as diagnostics_status shows it: the approval shows which vehicle is read.</td></tr>
+<tr><td><code>controller</code></td><td>string</td><td></td><td>The controller definition id; found by its software when omitted.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>A new image file to store it in.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="connect_vehicle"><a class="header" href="#connect_vehicle"><code>connect_vehicle</code></a></h3>
+<p><strong>Connect to a vehicle</strong></p>
+<p>Open a channel to a vehicle for OBD-II diagnostics, using the channel URI exactly as given: CAN (slcan:, tcp:, …), or J1850 VPW for an older GM vehicle (vpw:, e.g. a virtual car’s wire). Diagnostics transmit: every request is a frame on the vehicle’s bus, so the URI must say mode=normal (the adapter then also acknowledges other modules’ frames). There is one connection, shared with the person’s scan tab; connecting to another channel is refused until disconnect_vehicle. Reads and changes nothing in the controller by itself.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>channel</code></td><td>string</td><td>yes</td><td>Channel URI, used exactly as given. It must allow transmitting (mode=normal): every OBD request is a frame on the bus. E.g. slcan:COM5?bitrate=500k&amp;mode=normal. diagnostics_status lists the adapters.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="disconnect_vehicle"><a class="header" href="#disconnect_vehicle"><code>disconnect_vehicle</code></a></h3>
+<p><strong>Disconnect from the vehicle</strong></p>
+<p>Take the diagnostic adapter off the vehicle’s bus (also for the person’s scan tab, which shares the connection). An open enhanced session lapses on its own.</p>
+<p>No arguments.</p>
+<h3 id="open_enhanced_session"><a class="header" href="#open_enhanced_session"><code>open_enhanced_session</code></a></h3>
+<p><strong>Open the enhanced diagnostic session</strong></p>
+<p>Open the manufacturer’s enhanced diagnostic session on one module (by its id from list_modules), through the first registered vendor provider that recognizes it (diagnostics_status lists them). The requests are addressed to that module alone; other modules stay in their default session. This moves the module out of its default diagnostic session — a session switch, not security access — and on some ECUs its standard PIDs stop answering while it is held. One enhanced session at a time. Then read_enhanced reads the vendor’s parameters from that module; close_enhanced_session lets it lapse.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>module</code></td><td>string</td><td>yes</td><td>The one module to open it on, by its id from list_modules (e.g. “7E8”). The session switch is addressed to it alone; other modules stay in their default session.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="close_enhanced_session"><a class="header" href="#close_enhanced_session"><code>close_enhanced_session</code></a></h3>
+<p><strong>Close the enhanced diagnostic session</strong></p>
+<p>Stop holding the enhanced session; the module it was open on returns to its default session when it times out (a few seconds without enhanced requests), and its standard PIDs answer again.</p>
+<p>No arguments.</p>
+<h2 id="write-tier"><a class="header" href="#write-tier">Write tier</a></h2>
+<p>Changes or erases what a controller stores. Destructive.</p>
+<p>MCP hints: <code>readOnlyHint: false</code>, <code>destructiveHint: true</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tool</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#write_controller"><code>write_controller</code></a></td><td>Write to a controller</td></tr>
+<tr><td><a href="#clear_trouble_codes"><code>clear_trouble_codes</code></a></td><td>Clear trouble codes</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="write_controller"><a class="header" href="#write_controller"><code>write_controller</code></a></h3>
+<p><strong>Write to a controller</strong></p>
+<p>Reprogram a controller with an image, exactly as planned by prepare_write: the call must carry every field of the plan (controller, method, channel, image, image_sha256, backup, role, summary, prediction), the image file must still hash to image_sha256 and the connection must be that channel; otherwise nothing is sent. Destructive: it erases the controller’s program and calibration and writes the image through the controller’s own reprogramming code. First it reads the controller’s whole image as the backup, checks the controller holds the software the image is for, and stores the backup in the backup file; afterwards it reads the controller back and checks it holds the image. Takes minutes; key on, engine stopped, a steady supply. A plan runs once, whatever the outcome.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>backup</code></td><td>string</td><td>yes</td><td>Where the controller’s backup is stored before anything is erased.</td></tr>
+<tr><td><code>channel</code></td><td>string</td><td>yes</td><td>The connection the write goes over.</td></tr>
+<tr><td><code>controller</code></td><td>string</td><td>yes</td><td>The controller definition the write follows.</td></tr>
+<tr><td><code>image</code></td><td>string</td><td>yes</td><td>The image file written.</td></tr>
+<tr><td><code>image_sha256</code></td><td>string</td><td>yes</td><td>The image’s SHA-256; the file must still hash to it.</td></tr>
+<tr><td><code>method</code></td><td>string</td><td>yes</td><td>The flash method that writes it.</td></tr>
+<tr><td><code>plan</code></td><td>integer</td><td>yes</td><td>—</td></tr>
+<tr><td><code>prediction</code></td><td>string</td><td>yes</td><td>—</td></tr>
+<tr><td><code>role</code></td><td>string</td><td>yes</td><td>—</td></tr>
+<tr><td><code>summary</code></td><td>string</td><td>yes</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="clear_trouble_codes"><a class="header" href="#clear_trouble_codes"><code>clear_trouble_codes</code></a></h3>
+<p><strong>Clear trouble codes</strong></p>
+<p>Clear one module’s trouble codes (mode 04, addressed to that module alone). Destructive and not undoable: it erases the module’s stored and pending codes, its freeze frame (the record of the conditions when a code set), and resets its readiness monitors to not ready — the vehicle then fails an emissions inspection until the monitors run again over drive cycles. Permanent codes stay until the module erases them. The call must carry the connected channel, the module (from list_modules), exactly the stored and pending codes that module reports now (read_trouble_codes) and erases: [trouble_codes, freeze_frame, readiness_monitors]; otherwise nothing is cleared. Many modules refuse with the engine running.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>channel</code></td><td>string</td><td>yes</td><td>The connected channel URI (from diagnostics_status), so the approval shows which vehicle is cleared.</td></tr>
+<tr><td><code>codes</code></td><td>array of string</td><td>yes</td><td>Exactly the stored and pending codes that module reports now (read_trouble_codes with the same module), e.g. [“P0171”]; [] when there are none. Nothing is cleared if they differ. Permanent codes are not cleared by this; the ECU erases them itself.</td></tr>
+<tr><td><code>erases</code></td><td>array of <code>"trouble_codes"</code> | <code>"freeze_frame"</code> | <code>"readiness_monitors"</code></td><td>yes</td><td>Must name all three: trouble_codes, freeze_frame, readiness_monitors — what the clear erases.</td></tr>
+<tr><td><code>module</code></td><td>string</td><td>yes</td><td>The one module to clear, by its id from list_modules (e.g. “7E8”). The request is addressed to it alone; other modules keep their codes.</td></tr>
+</tbody>
+</table>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../reference/command-line.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../reference/channel-uris.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../reference/command-line.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../reference/channel-uris.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

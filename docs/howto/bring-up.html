@@ -1,0 +1,601 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Bring up a controller in the simulator - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/howto/bring-up.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="bring-up-a-controller-in-the-simulator"><a class="header" href="#bring-up-a-controller-in-the-simulator">Bring up a controller in the simulator</a></h1>
+<p><strong>Status:</strong> Works for SH7058 and MC68336 boards; written from the bring-ups done so far</p>
+<p>How to get a controller’s own software running on an emulated board, turning a simulated
+engine, well enough to test tuning and swaps against it. This is expert work, usually done by
+an AI with Patina’s analysis and simulation tools, and it takes many sessions. This guide gives
+the order that has worked, a test that ends each phase, and the causes found for the symptoms
+seen so far.</p>
+<p>Patina emulates two chips today: the Renesas SH7058 (SH-2E) and the Motorola MC68336
+(CPU32). A controller on another chip needs that chip emulated first. The analysis tools also
+read SH-2A code, which has no board yet.</p>
+<h2 id="what-you-build"><a class="header" href="#what-you-build">What you build</a></h2>
+<p>A controller’s simulation lives in its definition, in a <code>[sim]</code> section: the chip, the board
+around it (external chips, sensors, wiring to the engine), and the software versions it runs,
+each recognised by bytes in the image. The engine’s mechanics go in the engine definition’s
+<code>[sim]</code>. Every value carries an <a href="../concepts/evidence-grades.html">evidence grade</a>. What had to
+be invented is graded [I] and kept as small as possible. What was seen by running the image in
+the emulator is weaker evidence than what was seen on a vehicle, and is marked so.</p>
+<h2 id="ground-rules"><a class="header" href="#ground-rules">Ground rules</a></h2>
+<ul>
+<li><strong>Suspect the model before the controller.</strong> The controller’s software is a shipped product.
+The simulation is new. So far, every time the controller seemed to do something strange, the
+simulation was at fault.</li>
+<li><strong>Read the controller’s own figures.</strong> It computes air per cylinder, fuel, spark, gear and
+speed, and it learns corrections. A learned correction far from neutral says how wrong the
+model is, and in which direction.</li>
+<li><strong>Model the device; don’t hold memory.</strong> Holding a memory value gets past a device that isn’t
+modelled, but holds fight the software’s own memory self-test and plausibility checks.
+Replace each hold with the device it stands in for as soon as the device is known. If a hold
+must stay, list the stores of the software’s RAM self-test in its software’s <code>ram_test</code>.
+Those stores pass the hold, so the test sees memory behave as memory.</li>
+<li><strong>Absent hardware degrades; it does not crash.</strong> A chip that never answers or an actuator
+module that never replies makes the software quietly ignore inputs, cut fuel or hold a gear.
+When something does nothing, look first for what it asked the board and did not get.</li>
+<li><strong>Name a variable by two routes.</strong> A memory address named from one routine is a guess.
+Confirm it a second way: an OBD-II PID that reports it, a sweep that moves it, or a second
+reader.</li>
+<li><strong>Self-tests are passed by holding state, never by changing the image.</strong></li>
+<li><strong>Every finding becomes data and a test.</strong> Board wiring goes in the controller’s <code>[sim]</code>,
+engine figures in the engine definition, and each fix gets a test that fails without it.
+Nothing lives only in a probe script.</li>
+</ul>
+<h2 id="the-phases"><a class="header" href="#the-phases">The phases</a></h2>
+<p>Each phase has an exit test. Don’t start a phase until the previous one’s test holds: a fault
+two phases back looks like a new fault here.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Phase</th><th>Exit test</th><th>What to look at</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td><strong>Identify the image</strong></td><td>the reset path decodes cleanly, and the chip and its memory map are in the definition</td><td>the CPU and its exact variant, vector table, memory and chip-select map, software IDs (the <code>match</code> that recognises the image), checksums</td></tr>
+<tr><td>1</td><td><strong>Boot without an engine</strong></td><td>it reaches its task loop and stays up for a minute of emulated time, with no reset</td><td>every peripheral register it sets up (timer functions, A/D queues, serial links, interrupt priorities); what it waits on: a watchdog, a memory marker, the ignition voltage, the key input</td></tr>
+<tr><td>2</td><td><strong>Clock</strong></td><td>periodic messages go out at their period, and engine speed reads what the model turns</td><td>fit the clocks to something whose period is known: a 10 ms CAN message, a task tick, speed constants that only work out at one frequency</td></tr>
+<tr><td>3</td><td><strong>Crank and cam</strong></td><td>the sync flag sets, PID <code>0C</code> reads the model’s speed, and no cam or crank code is pending</td><td>wheel teeth, gaps and tooth widths; which cam edges, and where; a position chip on a serial bus; where cylinder 1 is</td></tr>
+<tr><td>4</td><td><strong>Sensors</strong></td><td>every sensor PID reads what the model gives, across its range</td><td>move one input at a time and see what follows; read back the curve the software uses; multiplexed inputs; reference voltages and pull-ups; the battery voltage</td></tr>
+<tr><td>5</td><td><strong>Outputs</strong></td><td>fuel and spark land on the right cylinder, in firing order, at sensible angles</td><td>each output pin against crank angle: injectors, coils, throttle motor or idle valve, cam phasers, relays, transmission solenoids</td></tr>
+<tr><td>6</td><td><strong>What stops it running</strong></td><td>it cranks, starts and idles on its own fuel and spark, with no hold a device could replace</td><td>immobilizer or theft deterrent state; fault checks that cut fuel; self-tests; a companion chip’s “ready” bit; an actuator module that never answers; the start phase’s conditions</td></tr>
+<tr><td>7</td><td><strong>Fit the engine model</strong></td><td>steady idle at the controller’s target, fuel trims near neutral, pedal steps from idle to full drive off without a stall</td><td>the controller’s own volumetric efficiency, injector constants, port fuel film, best spark; the idle air it commands against what the model needs</td></tr>
+<tr><td>8</td><td><strong>Pending codes</strong></td><td>no pending codes after a few minutes of warm idle</td><td>for each code: the test that sets it, the inputs the test reads, and what the board must answer</td></tr>
+<tr><td>9</td><td><strong>Communications</strong></td><td>every PID answers, no lost-communication codes, and the other modules’ messages arrive at their periods</td><td>diagnostic frame timing and the transmitter’s completion; flow control; the messages the controller expects from other modules</td></tr>
+<tr><td>10</td><td><strong>Transmission</strong></td><td>it shifts through every gear at its tables’ points and sets no transmission code in a drive</td><td>solenoids against gears, the range switch, speed sensors, the converter clutch; the torque messages between controllers</td></tr>
+<tr><td>11</td><td><strong>Drive cycle and kept state</strong></td><td>the readiness monitors complete, the after-run finishes, and the next key cycle starts from its result</td><td>each monitor’s enable conditions; power kept through the after-run; memory saved between drives</td></tr>
+<tr><td>12</td><td><strong>Lock it in</strong></td><td>every finding is data in the definitions, with its grade, and a test that fails without it</td><td>board and wiring in the controller’s <code>[sim]</code>; mechanics in the engine, transmission and vehicle definitions</td></tr>
+</tbody>
+</table>
+</div>
+<p>Once it runs, it can also be reflashed through its own boot loader, if a flash method exists
+for it: see <a href="#bringing-up-reflashing">Bringing up reflashing</a>.</p>
+<h2 id="phase-notes"><a class="header" href="#phase-notes">Phase notes</a></h2>
+<p>Details that cost time in earlier bring-ups, by phase.</p>
+<ul>
+<li><strong>Phase 1.</strong> The capture channel set for both edges with a high interrupt priority is usually the
+crank.</li>
+<li><strong>Phase 1.</strong> A controlled reset shortly after start is usually the controller finding the
+ignition off: an analog channel reading 0 V.</li>
+<li><strong>Phase 1.</strong> Mask-programmed coprocessors, such as a time processor unit, number their functions
+differently from mask to mask. Read what each channel does from its parameters, not from
+the generic manual’s table. In Patina, which number is which function is board data.</li>
+<li><strong>Phase 2.</strong> A PLL register value that gives no sensible frequency means the board’s crystal sets
+the clock, not the register. Fit the clock instead.</li>
+<li><strong>Phase 3.</strong> Some boards have a crank position chip on a serial bus. It answers the tooth, and
+status words on other transfer sizes. Answer only what each transfer size means.</li>
+<li><strong>Phase 4.</strong> Multiplexed inputs step through their positions on a schedule. A position is read on
+the step <em>after</em> the one that selected it.</li>
+<li><strong>Phase 4.</strong> The ignition or battery voltage feeds the injector opening time and several state
+machines. Wire it before you judge fuel.</li>
+<li><strong>Phase 5.</strong> The injection angle can count to the start or the end of injection. Read the pulse
+when the injector fires, not at the reference tooth.</li>
+<li><strong>Phase 5.</strong> An output that never moves may be held off by a fault (phase 6), not unwired.</li>
+<li><strong>Phase 8.</strong> Codes for hardware the vehicle truly lacks are written down in the knowledge base,
+not silenced.</li>
+<li><strong>Phase 10.</strong> A constant offset of a few percent in every shift point is usually the tire or
+final-drive calibration.</li>
+<li><strong>Phase 12.</strong> Tests that need an image which cannot be shared read its path from an environment
+variable and skip without it.</li>
+</ul>
+<h2 id="symptoms-and-their-causes"><a class="header" href="#symptoms-and-their-causes">Symptoms and their causes</a></h2>
+<p>These are the causes found so far. Check them before tracing.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Symptom</th><th>Causes seen</th></tr>
+</thead>
+<tbody>
+<tr><td>Resets a few seconds after start</td><td>the ignition voltage input reads 0 V; the watchdog is not fed</td></tr>
+<tr><td>Speed reads wrong by a constant factor</td><td>a clock not fitted</td></tr>
+<tr><td>Synced, but cam codes are pending</td><td>a cam edge that syncs but falls in the wrong tooth for the cam test</td></tr>
+<tr><td>Synced, but no fuel</td><td>immobilizer state; a fault flag the injection routine tests; the start phase ended early, on the battery voltage or a switch read at the wrong level</td></tr>
+<tr><td>The throttle never opens</td><td>a memory hold failing the memory self-test, which disables the throttle</td></tr>
+<tr><td>Every input behind one chip is ignored (the range stuck in Park)</td><td>the chip’s status or “valid” bit reads 0</td></tr>
+<tr><td>A lost-communication code for an actuator, and its function idle</td><td>a module on a serial link never answers</td></tr>
+<tr><td>The idle hunts</td><td>the model breathes better than the calibration expects</td></tr>
+<tr><td>Lean on tip-in, stall on a pedal step</td><td>injection read at the wrong time; port film vapour dropped; volumetric efficiency flat across load; an injector offset missing</td></tr>
+<tr><td>Dies when the pedal is released in gear</td><td>a port film larger than the controller’s own tip-out correction expects</td></tr>
+<tr><td>Fuel trims drift apart between banks</td><td>each bank’s sensor reading every cylinder instead of its own</td></tr>
+<tr><td>An air/fuel sensor reads as substituted</td><td>its reference input not driven</td></tr>
+<tr><td>Closed loop drives it rich until it misfires</td><td>oxygen sensors not wired</td></tr>
+<tr><td>Circuit codes at idle</td><td>reference voltages, pull-ups or output drivers’ status words not answered</td></tr>
+<tr><td>Diagnostic answers come late, get lost, or arrive seconds apart</td><td>the transmitter’s completion never reported; frames not given time on the bus</td></tr>
+<tr><td>A module stops answering after a broadcast</td><td>it is waiting for flow control on a multi-frame answer</td></tr>
+<tr><td>A monitor never completes</td><td>an input the model lacks: catalyst oxygen storage, sensor response, tank pressure. See <a href="monitors.html">Make the readiness monitors complete</a></td></tr>
+<tr><td>A value only appears after a key cycle</td><td>it is computed in the after-run</td></tr>
+<tr><td>A named variable behaves oddly</td><td>it was named from one route only, and wrongly</td></tr>
+<tr><td>A request is accepted (flow control sent) but never answered</td><td>an interrupt source not modelled: the task that answers runs on that tick</td></tr>
+<tr><td>Won’t fire</td><td>coil polarity (<code>coil_active_low</code>); the wheel pattern and its offset; immobilizer state</td></tr>
+<tr><td>Starts, then dies; no fuel while cranking</td><td>the start phase’s conditions: the supply sagging while cranking (the starter’s current, <code>starter_a</code>), the park / neutral switch’s level; cold fuel (<code>fuel_vapor</code>)</td></tr>
+<tr><td>Idle too high</td><td><code>friction</code>, <code>pumping</code>, <code>volumetric_efficiency</code>; the idle air path</td></tr>
+<tr><td>Cam timing (VVT) codes</td><td>the cam phaser (<code>[sim.cam_phaser]</code>) and its <code>direction</code>: which way the cam wheel’s teeth move as it advances</td></tr>
+<tr><td>Rear oxygen sensor or catalyst tests never run</td><td>catalyst oxygen storage (<code>[[sim.catalysts]]</code>); the rear sensors wired to <code>lambda_post</code>, the gas after the catalyst</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="let-the-software-tell-you-what-it-waits-for"><a class="header" href="#let-the-software-tell-you-what-it-waits-for">Let the software tell you what it waits for</a></h2>
+<p>A controller’s software shows what its board lacks by what it waits for. <code>check_board</code> boots
+the image for a stretch of emulated time and reports, in one call:</p>
+<ul>
+<li><strong>Polling loops.</strong> The first blocker on every board is a loop at one place in the code,
+reading one register that nothing answers. <code>check_board</code> lists each loop with the
+addresses it polls. Answer the register (a fixed value, a status bit, a counter) and move
+on. Record each answer as board data, with its grade.</li>
+<li><strong>Interrupts installed but never taken.</strong> A vector with a handler of its own that never
+runs is a timer, capture or serial channel not modelled.</li>
+<li><strong>Registers no model behaves for.</strong> The chip model keeps them as plain storage.</li>
+<li><strong>Gaps between watchdog feeds.</strong> The first feed after a reset can come much later than the
+running interval.</li>
+<li><strong>Frames sent per identifier, and the trouble codes</strong> the controller reports at the end.</li>
+</ul>
+<p>In a simulation session, <code>sim_probe</code> <code>writes</code> and <code>reads</code> show which code writes or reads a
+variable or a register at run time, with its value. Counting the reads and writes per address
+of an external chip shows which registers matter and how they are set up. Several output
+registers were found this way, by what the software wrote, not by disassembly.</p>
+<h2 id="use-the-controller-as-the-instrument"><a class="header" href="#use-the-controller-as-the-instrument">Use the controller as the instrument</a></h2>
+<ul>
+<li><strong>The OBD-II PID table names the key variables.</strong> Each PID’s handler reads one memory
+variable with a scale: engine speed, manifold pressure, coolant, airflow, spark.
+<code>map_obd_pids</code> finds each PID’s memory variable and scale for you: it runs the image on
+its rig, asks it every PID, and watches which memory the answer comes from.</li>
+<li><strong>Sensor curves by read-back.</strong> Set one input at a time to known voltages and read the PID.
+That is the sensor’s curve as the controller sees it.</li>
+<li><strong>Pending codes are a to-do list.</strong> Each one is a circuit or plausibility test the board
+fails.</li>
+<li><strong>Map the fault reporting first, as data.</strong> Put the fault record table in memory and the
+code table in the image into the software’s <code>[sim.software.faults]</code>. Then <code>sim_probe</code>
+<code>records</code> shows each record that changes, with its trouble code, as it happens. Every later
+“why” starts at a report site. The report routines (fail, pass, check) take a constant
+record number. On SH-2, a record number above 127 is loaded as <code>mov #-N</code> followed by
+<code>extu.b</code>: record 256 − N.</li>
+<li><strong>Learned corrections are the model’s error.</strong> Fuel trims and other adaptations sit at
+neutral only when the engine model behaves as the calibration expects. A correction learned
+far from neutral at one operating point, then applied at another, is the usual cause of a
+fault during a transient.</li>
+</ul>
+<h2 id="build-the-engine-model-from-the-calibration"><a class="header" href="#build-the-engine-model-from-the-calibration">Build the engine model from the calibration</a></h2>
+<p>The calibration is the maker’s model of the engine. Take from it what it holds, graded [D]:
+volumetric efficiency by speed and pressure, injector flow and dead time, the port fuel film,
+the end-of-injection angle, best spark by load. Check injector constants at two operating
+points: a pair fitted at idle alone can be 20 % off at full load. Where the controller corrects
+for a model term (transient fuel, a film, a delay), its correction is the measure of that term.
+Invent only what the calibration does not hold (inertia, friction, manifold volume), and grade
+it [I].</p>
+<p>Spark is the exception: the calibration has nothing to give the model. The model must turn
+the advance the controller commands into torque, and its efficiency against advance is the
+least-known part of it.</p>
+<p>Fit each field of the engine definition’s <code>[sim]</code> from the controller, at steady states (idle,
+part load, full load, several speeds):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Engine model field</th><th>Fit it from</th></tr>
+</thead>
+<tbody>
+<tr><td><code>volumetric_efficiency</code>, <code>volumetric_map</code></td><td>the controller’s speed-density air (its volumetric efficiency table) against the model’s air; its learned air-flow correction gives the ratio</td></tr>
+<tr><td><code>injector_gps</code>, <code>injector_dead</code> (and, on a CPU32 board, the crank outputs’ <code>injector_offset</code>)</td><td>the controller’s injector flow constant; its opening-time table by supply voltage; any offset its output chip adds to each pulse</td></tr>
+<tr><td><code>fuel_film</code>, <code>fuel_film_map</code>, <code>fuel_vapor</code></td><td>the controller’s transient-fuel (wall-film) model: the share that wets the port wall and its time constant, by temperature and load</td></tr>
+<tr><td><code>mbt_advance</code>, <code>mbt_by_air</code></td><td>the controller’s base or best spark tables at the same load</td></tr>
+<tr><td><code>idle_bypass</code>, <code>manifold_l</code>, <code>friction</code>, <code>pumping</code>, <code>inertia</code></td><td>the idle air the controller commands at a steady warm idle, against the air the model needs</td></tr>
+<tr><td><code>tdc</code>, <code>ivc_btdc</code></td><td>the controller’s angle constants; the cam’s published timing</td></tr>
+<tr><td><code>[torque]</code></td><td>published curves [W] or invented [I]: the controller does not know torque unless it has a torque model</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>decode_lookup</code> shows what one of the controller’s table lookups reads: the table, its axes
+and the memory inputs that move them. On CPU32 images, <code>evaluate_lookup</code> gives the value the
+controller’s own code computes from a table for inputs you state.</p>
+<p>Most model faults are found by printing, through one event such as a pedal step, the
+controller’s own estimates beside the model’s true values: air per cylinder, fuel, manifold
+pressure, each burn’s mixture and advance. Where they part, follow the controller’s chain
+upstream until one term disagrees.</p>
+<h2 id="board-device-kinds"><a class="header" href="#board-device-kinds">Board device kinds</a></h2>
+<p>What a controller definition’s <code>[sim.board]</code> can hold, and the symptom that says you need
+it. Which fields a board takes depends on its chip: <code>sh7058</code> or <code>mc68336</code> (the CPU32 family).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Device</th><th>Fields</th><th>Chip</th><th>Need it when</th></tr>
+</thead>
+<tbody>
+<tr><td>driven pins, the key input</td><td><code>pins</code>, <code>key</code></td><td>SH7058</td><td>the software reads a strap or the key</td></tr>
+<tr><td>fixed analog inputs</td><td><code>analog</code></td><td>both (a 10-bit reading on SH7058, a voltage on MC68336)</td><td>it reads a fixed voltage: the supply, a divider</td></tr>
+<tr><td>power hold, external watchdog</td><td><code>power_hold</code>, <code>watchdog</code></td><td>SH7058</td><td>it resets, or the after-run never ends or ends at once</td></tr>
+<tr><td>ignition input</td><td><code>ignition</code></td><td>MC68336</td><td>the key-off after-run: the channel the ignition voltage is read on reads 0 V with the key off</td></tr>
+<tr><td>kept RAM</td><td><code>kept_ram</code></td><td>MC68336</td><td>memory kept on the standby supply between drives</td></tr>
+<tr><td>clocks</td><td><code>ips</code>, <code>fsys</code>, <code>fref</code>, <code>clock_evidence</code></td><td>MC68336</td><td>always: instructions per second, the system clock, the periodic timer’s reference. The SH7058’s clock is fixed in the emulator</td></tr>
+<tr><td>analog multiplexer</td><td><code>mux</code>, <code>muxed</code></td><td>SH7058</td><td>one analog channel carries several sensors, switched by port pins</td></tr>
+<tr><td>loopback</td><td><code>looped</code></td><td>SH7058</td><td>it reads back its own output on an input</td></tr>
+<tr><td>PWM read-back</td><td><code>pwm_senses</code></td><td>SH7058</td><td>it checks a solenoid or driver output through a sense input</td></tr>
+<tr><td>square waves</td><td><code>pulses</code> (timer inputs), <code>waves</code> (port inputs)</td><td>SH7058</td><td>a heartbeat or a fixed-frequency input must be present</td></tr>
+<tr><td>output registers</td><td><code>outputs</code></td><td>SH7058</td><td>outputs driven by register bits, which you want logged as pins</td></tr>
+<tr><td>switches</td><td><code>switches</code></td><td>SH7058</td><td>a switch outside the board on a port input, set by name (a park / neutral switch)</td></tr>
+<tr><td>SPI shift registers, EEPROM</td><td><code>shift_registers</code>, <code>eeprom</code></td><td>SH7058</td><td>output-driver chips report status words; settings live in a serial EEPROM</td></tr>
+<tr><td>fixed SPI chips</td><td><code>spi</code></td><td>MC68336</td><td>a chip on the serial peripheral bus answers a fixed word</td></tr>
+<tr><td>serial repeaters</td><td><code>repeaters</code></td><td>SH7058</td><td>a companion chip echoes a serial channel</td></tr>
+<tr><td>frequency inputs</td><td><code>frequencies</code></td><td>MC68336</td><td>air flow, vehicle or turbine speed counted as a frequency</td></tr>
+<tr><td>serial actuator</td><td><code>serial_throttle</code></td><td>MC68336</td><td>an actuator module talks on a serial link</td></tr>
+<tr><td>I/O chips</td><td><code>chips</code> with <code>counters</code>, <code>fixed</code>, <code>read_masks</code>, <code>inputs</code></td><td>MC68336</td><td>an I/O chip counts edges, latches levels or holds status bits the software tests</td></tr>
+<tr><td>time processor functions</td><td><code>tpu</code> with its <code>kinds</code>, such as <code>holds</code> (a parameter word held at its nominal value)</td><td>MC68336</td><td>the software reads a channel’s parameter words</td></tr>
+<tr><td>crank decoder</td><td><code>crank</code>, with its <code>outputs</code></td><td>MC68336</td><td>the software must see the engine turn; fuel and spark are read from an output chip</td></tr>
+<tr><td>transmission</td><td><code>[sim.board.transmission]</code></td><td>MC68336</td><td>the controller drives solenoids and reads a range switch and speed sensors</td></tr>
+</tbody>
+</table>
+</div>
+<p>CAN frames fed to an SH7058 controller on a schedule are set by the tools for a run, not
+written in the definition.</p>
+<p>The controller’s <code>[sim.wiring]</code> joins the board to the engine. Besides the wheels, sensors and
+coils, it can wire <code>phasers</code> (each cam phaser’s solenoid duty and cycle registers, by the
+wheel it turns) and <code>evap</code> (the EVAP purge and vent valves’ drives: a PWM duty, a timer pin’s
+share of time high, or a port bit). The mechanics behind them are the engine’s
+(<code>[sim.cam_phaser]</code>, <code>[sim.evap]</code>).</p>
+<p>A new kind of device is a model in Patina’s code plus a field here. It never names a
+controller in code.</p>
+<h2 id="the-tools-by-phase"><a class="header" href="#the-tools-by-phase">The tools, by phase</a></h2>
+<p>All of these are MCP tools, most of them in the <a href="../reference/mcp-tools.html#analyze-tier">analyze tier</a>;
+the diagnostic ones are in the <a href="../reference/mcp-tools.html#observe-tier">observe tier</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Phase</th><th>Tools</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td><code>inspect_image</code>, <code>disassemble</code>, <code>find_references</code>, <code>find_checksums</code>, <code>find_tables</code>, <code>trace_variable</code> (SH-2, SH-2A and CPU32 code)</td></tr>
+<tr><td>1–2</td><td><code>check_board</code>; a simulation session (<code>sim_open</code>, with <code>controller</code> <code>"bare"</code> for a chip with no board yet; <code>sim_run</code>; <code>sim_probe</code> <code>writes</code> and <code>reads</code>; <code>sim_read</code>); <code>run_routine</code></td></tr>
+<tr><td>3</td><td>the session: <code>sim_run</code> with <code>start</code> set, <code>until</code> an engine speed</td></tr>
+<tr><td>4</td><td><code>map_obd_pids</code>; the session: <code>sim_run</code> setting <code>analog</code> (a reading or volts, multiplexer positions), <code>frequency</code> or <code>pins</code>; <code>sim_obd</code></td></tr>
+<tr><td>5</td><td>the session: <code>sim_read</code> <code>pins</code> and <code>cylinders</code>; <code>sim_probe</code> <code>pins</code></td></tr>
+<tr><td>6, 8</td><td><code>trace_variable</code>; <code>read_trouble_codes</code> on the virtual car; the session: <code>sim_run</code> setting <code>hold</code>, <code>sim_probe</code> <code>writes</code>, <code>stops</code> and <code>records</code></td></tr>
+<tr><td>7</td><td>the session: steady states (<code>pedal</code>, <code>load_nm</code>, <code>hold_rpm</code>), <code>sim_read</code> <code>values</code> and <code>cylinders</code>; a <code>schedule</code> for a timed script, <code>sim_probe</code> <code>engine</code> and <code>burns</code> for the engine’s truth beside the controller’s figures; <code>decode_lookup</code>, and on CPU32 images <code>evaluate_lookup</code>, for the controller’s own tables</td></tr>
+<tr><td>9</td><td><code>find_can_messages</code>, with <code>trace</code> (SH-2 images); the session in its vehicle (<code>sim_read</code> <code>can</code>, <code>sim_obd</code>; on the board runner, <code>sim_run</code> setting <code>connect</code> to unplug a module from its bus); the diagnostic tools on the <a href="virtual-car.html">virtual car</a></td></tr>
+<tr><td>10</td><td>the session: setting <code>selector</code> and <code>brake</code></td></tr>
+<tr><td>11</td><td><code>read_readiness</code> on the virtual car; the session: <code>sim_obd</code> <code>01 01</code>, <code>sim_save_state</code>, <code>sim_open</code> with <code>state</code> or <code>fresh</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>A simulation session</strong> keeps one emulated controller open across calls. Emulated time moves
+only in <code>sim_run</code>, so every run can be repeated exactly. <code>sim_checkpoint</code> and <code>sim_restore</code> try
+several inputs from one moment. An SH7058 image runs in its vehicle and a checkpoint copies the
+whole machine. A CPU32 image, a controller named by hand, or a bare chip runs on the board
+runner, where a restore replays the inputs. With <code>start</code> false the key is on and the engine
+stopped, for protocol work: <code>sim_send</code> puts a raw frame on the diagnostic wire, such as a
+session switch.</p>
+<p><strong><code>sim_probe</code></strong> chooses what each line of <code>sim_run</code> shows: the controller’s variables (memory
+and chip registers, scaled and named), the engine’s truth by name, each interval’s burns, and
+every instruction that writes or reads an address range, with the instruction that made it:
+it finds accesses a static search misses. A <code>schedule</code> on <code>sim_run</code> makes a timed script (key,
+starter, pedal, selector, brake, conditions).</p>
+<h2 id="pitfalls"><a class="header" href="#pitfalls">Pitfalls</a></h2>
+<ul>
+<li><strong>Unknown clocks.</strong> Check every clock rate against two independent quantities before
+trusting anything measured in its ticks.</li>
+<li><strong>Units from names.</strong> Community definitions are [W] leads, sometimes wrong: check against
+the code.</li>
+<li><strong>A switch’s level is not a pin’s.</strong> A service manual gives the voltage at the controller’s
+terminal; the input may invert it. A switch that only has to change looks right at either
+level. Test the logic that reads the level: a cold start, and a restart after a stall in
+park.</li>
+<li><strong>A fit for one case is invented for the others.</strong> A port film fitted for cold starts was
+four times what the controller’s own tip-out correction expects when warm, and the first
+tip-out stalled the engine.</li>
+<li><strong>A too-perfect engine.</strong> Ideal mechanics make a controller fuel wrongly. Matching what it
+expects matters more than textbook values.</li>
+<li><strong>The emulator’s own bugs look like firmware behaviour.</strong> Check the emulator against the
+chip’s documented rules before hunting in the software.</li>
+<li><strong>Fault reactions look like engine behaviour.</strong> A controller that lost a module on its bus
+drops into a limp mode. Fix the codes before tuning the engine model.</li>
+<li><strong>Runs that end badly leave codes.</strong> A run stopped without a key-off and its after-run leaves
+memory that the next start reads as a power loss. Start fresh when comparing.</li>
+<li><strong>Follow a variable to its consumer before you calibrate against it.</strong> A value computed
+before a correction once looked like the controller’s air estimate. It gave a wrong model
+constant that a later fix had to undo.</li>
+<li><strong>Check conservation in the model by hand.</strong> Fuel injected must equal fuel burned plus fuel
+left on the port walls. Air through the throttle must equal air into the cylinders plus the
+manifold’s filling. Nothing checks this for you. A dropped share of fuel once hid behind
+another fault until the injection timing changed.</li>
+<li><strong>Output meanings stay [I] until a real board is captured.</strong> What an output chip’s register
+means (counted from which reference, in which unit) cannot be observed in emulation.</li>
+<li><strong>A RAM self-test can have several variants.</strong> A hold must pass the stores of all of them.
+With one variant missing, a hold ran for 9 minutes of driving, then raised a memory fault
+that stopped the electronic throttle. It looked like an engine that would not rev.</li>
+<li><strong>One input, two quantities.</strong> An input that reads like a constant can be a sensor that
+only reads the constant most of the time. On the
+<a href="../kb/nissan-vk56de-ecm.html">Nissan VK56DE ECM</a>, the “barometric” input is the EVAP system’s
+pressure, atmospheric only while the vent is open. Read every check on an input before you
+call it a constant.</li>
+</ul>
+<h2 id="bringing-up-reflashing"><a class="header" href="#bringing-up-reflashing">Bringing up reflashing</a></h2>
+<p>Once the controller runs, the last rung is reflashing it through its own boot loader. It is
+reached when Patina’s flash engine backs the controller up, writes an image through the
+loader, reads it back equal (apart from what the loader rewrites itself), and the reset
+controller runs the new software. How to run a reflash is in
+<a href="reflash.html">Reflash a controller</a>. This section is about making it work on a new
+controller.</p>
+<p>The sequence is nearly the same everywhere: a programming session, security access, erase,
+transfer the blocks, verify, a record of the new software, reset. What differs per vendor is
+the coding of the blocks, the checksums and the key. Those are the vendor’s flash method.
+Patina’s core enforces the checks around it.</p>
+<ol>
+<li><strong>Find the hand-off into the loader.</strong> The programming-session handler sets a flag and
+jumps or traps into the boot code at low flash. The loader sets up its own bus mailboxes,
+its own tick and its own interrupt table, and each needs the board to answer.</li>
+<li><strong>Model the chip’s flash controller, not the loader.</strong> On the SH7058 the chip copies its
+own program and erase routines into RAM, and the loader calls them. Patina runs those
+routines natively at their entries, while the CPU keeps taking interrupts: the loader
+keeps answering polls during an erase.</li>
+<li><strong>Prove the block coding on the controller’s own routines.</strong> Before any write, run the
+loader’s coding and CRC routines in the emulator on random inputs and compare them with
+the flash method’s code. Patina’s Nissan method is checked this way against the 9GC4B’s
+own loader.</li>
+<li><strong>Debug the protocol in lockstep.</strong> The <code>lockstep:IMAGE?mode=normal</code> channel runs the
+emulated controller only while Patina waits on it, so every run is the same and a failure
+can be inspected where it happened. The flash method must wait by listening on the
+channel, never by sleeping on the wall clock, or the controller’s time does not pass.</li>
+</ol>
+<h2 id="related"><a class="header" href="#related">Related</a></h2>
+<ul>
+<li><a href="monitors.html">Make the readiness monitors complete in the simulator</a></li>
+<li><a href="reflash.html">Reflash a controller (simulator only)</a></li>
+<li><a href="virtual-car.html">Run the virtual car</a></li>
+<li><a href="decipher-image.html">Decipher an image with no definition</a></li>
+<li><a href="../concepts/simulator.html">The simulator and the virtual car</a></li>
+<li><a href="../reference/mcp-tools.html#analyze-tier">MCP tools: analyze tier</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../howto/write-definition.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../howto/monitors.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../howto/write-definition.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../howto/monitors.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

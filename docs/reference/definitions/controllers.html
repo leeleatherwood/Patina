@@ -1,0 +1,761 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Controllers - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/reference/definitions/controllers.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="controller-definitions"><a class="header" href="#controller-definitions">Controller definitions</a></h1>
+<p>A controller definition describes one engine, powertrain or transmission controller: what it
+is, the message set it speaks, how it reads gears and other messages, how to recognise its
+images, where its tables sit in an image, and how to read and reprogram it over its bus. The
+files live in <code>defs/controllers/</code>, and the file name without <code>.toml</code> is the controller’s id.
+<a href="../known-hardware.html">Known hardware</a> lists every controller definition there is. For why
+facts go in a definition and behaviour goes in a vendor crate, see
+<a href="../../concepts/definitions.html">Definitions and vendor crates</a>.</p>
+<h2 id="example"><a class="header" href="#example">Example</a></h2>
+<p>The invented demo controller: identity, a checksum and one table (from <code>demo-ecm.toml</code>).</p>
+<pre><code class="language-toml">name = "Demo controller (invented)"
+kind = "ecm"
+note = "Invented for demonstrations and tests; not a real controller."
+
+[calibration]
+size = 4096
+endian = "big"
+id = { at = 0x0010, len = 16, known = ["PATINA-DEMO-0001"] }
+evidence = "I"
+
+# A 16-bit sum: the image's big-endian words add up to zero, this one included.
+[[calibration.checksum]]
+algorithm = "sum16"
+range = [0x0000, 0x0FFE]
+at = 0x0FFE
+store = "negate"
+
+[[calibration.table]]
+table = "spark.base"
+name = "Spark advance, main"
+at = 0x0200
+storage = "i16"
+scale = 0.1
+x = { quantity = "engine_speed", at = 0x0100, storage = "u16", count = 9 }
+y = { quantity = "manifold_pressure", at = 0x0120, storage = "u8", count = 9 }
+min = -10
+max = 50
+evidence = "I"
+# …
+</code></pre>
+<p>A controller recognised by a number and fixed bytes rather than a text ID (from
+<code>gm-pcm-p59.toml</code>):</p>
+<pre><code class="language-toml">[calibration]
+size = 0x100000
+endian = "big"
+id = { at = 0x504, len = 4, format = "number" }
+signature = [{ at = 0x1fffe, bytes = "4afc" }, { at = 0xffffe, bytes = "4afc" }]
+evidence = "O"
+
+[[calibration.checksum]]
+algorithm = "sum16"
+range = [0x0, 0xffffe]
+at = 0x500
+skip = [[0x4000, 0x20000]]
+store = "negate"
+</code></pre>
+<p>A controller with a simulated behaviour, a capability profile and a flash method (from
+<code>nissan-ecm-vk56de-armada-2011.toml</code>, notes and some parameters left out):</p>
+<pre><code class="language-toml">name = "Nissan ECM, VK56DE (2011 Armada)"
+kind = "ecm"
+family = "nissan-sh705x"
+behavior = "nissan-legacy-ecm"
+message_set = "nissan-legacy-pt"
+
+[profile]
+gear_codes = { park_neutral = [0, 10], reverse = [9], forward_max = 7, unknown_as = 1, evidence = "O" }
+torque_cut = { gate = "upshift-only", evidence = "O" }
+ratio_table = { ratios = [3.842, 2.353, 1.529, 1.000, 0.839], evidence = "O" }
+
+[[profile.monitor]]
+messages = ["TCU_STATUS"]
+timeout_ms = 1000
+dtc = "U0101"
+evidence = "I"
+
+[flash]
+method = "nissan-ncs-can"
+size = 0x100000
+match = [{ at = 0x7000, text = "9GC4B" }]
+writes = [0x8200, 0x100000]
+kept = [[0x7000, 0x8000], [0x8000, 0x8200]]
+evidence = "O"
+
+[[flash.checksum]]
+algorithm = "sum16"
+range = [0x8200, 0x20000]
+at = 0x8200
+# …
+
+[flash.params]
+request = 0x7e0
+response = 0x7e8
+block = 128
+# …
+</code></pre>
+<h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
+<h3 id="top-level"><a class="header" href="#top-level">Top level</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The name shown for the controller.</td></tr>
+<tr><td><code>kind</code></td><td>string</td><td>yes</td><td>What it controls: <code>ecm</code>, <code>pcm</code> (engine and transmission) or <code>tcu</code> are the kinds in use.</td></tr>
+<tr><td><code>family</code></td><td>string</td><td>no</td><td>The code family it belongs to, such as <code>nissan-sh705x</code> or <code>gm</code>. Informational; the TunerPro interface uses it to name the definitions it converts.</td></tr>
+<tr><td><code>behavior</code></td><td>string</td><td>no</td><td>The simulated behaviour that stands in for the controller, by the name a vendor crate registers: <code>nissan-legacy-ecm</code> or <code>nissan-legacy-tcu</code>.</td></tr>
+<tr><td><code>message_set</code></td><td>string</td><td>yes with <code>behavior</code>, otherwise no</td><td>The id of the message set it speaks, a file in <code>defs/messages/</code> (see <a href="messages.html">Message sets</a>).</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text: where the facts come from, what is still unknown.</td></tr>
+<tr><td><code>identity</code></td><td>table</td><td>no</td><td>How the controller identifies itself. See <a href="#identity"><code>[identity]</code></a>.</td></tr>
+<tr><td><code>profile</code></td><td>table</td><td>no</td><td>What the controller accepts and does on the bus. See <a href="#profile"><code>[profile]</code></a>.</td></tr>
+<tr><td><code>params</code></td><td>table</td><td>no</td><td>Settings for the simulated behaviour. See <a href="#params"><code>[params]</code></a>.</td></tr>
+<tr><td><code>calibration</code></td><td>table</td><td>no</td><td>Where its tables are in its image. See <a href="#calibration"><code>[calibration]</code></a>.</td></tr>
+<tr><td><code>flash</code></td><td>table</td><td>no</td><td>How it is read and reprogrammed over its bus. See <a href="#flash"><code>[flash]</code></a>.</td></tr>
+<tr><td><code>sim</code></td><td>table</td><td>no</td><td>How the simulator runs its own firmware. See <a href="#sim"><code>[sim]</code></a>.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="identity"><a class="header" href="#identity"><code>[identity]</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>part_number</code></td><td>string</td><td>no</td><td>The controller’s part number.</td></tr>
+<tr><td><code>calibration_id</code></td><td>string</td><td>no</td><td>Its software or calibration ID. The <code>nissan-legacy-tcu</code> behaviour sends it on the bus and needs exactly 6 ASCII characters.</td></tr>
+<tr><td><code>cvn</code></td><td>integer</td><td>no</td><td>Its calibration verification number. The <code>nissan-legacy-tcu</code> behaviour sends it and needs it to fit in 16 bits.</td></tr>
+<tr><td><code>cpu</code></td><td>string</td><td>no</td><td>The processor, such as <code>SH7058</code>. Shown in <a href="../known-hardware.html">Known hardware</a>; the code tools use it to pick the CPU when <code>[sim]</code> names none.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>The <a href="../../concepts/evidence-grades.html">evidence grade</a> of these facts.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where they come from.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="profile"><a class="header" href="#profile"><code>[profile]</code></a></h3>
+<p>The capability profile: what the controller accepts and does. The simulated behaviours act
+on it, and the simulator uses it to choose how a transmission reports gears (see
+<a href="../../concepts/virtual-gears.html">Virtual gears</a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gear_codes</code></td><td>inline table</td><td>no</td><td>How the controller reads gear codes on the bus. Both Nissan behaviours require it.</td></tr>
+<tr><td><code>torque_cut</code></td><td>inline table</td><td>no</td><td>When the controller applies a torque-reduction request.</td></tr>
+<tr><td><code>ratio_table</code></td><td>inline table</td><td>no</td><td>The controller’s internal gear-ratio table.</td></tr>
+<tr><td><code>ratio_plausibility</code></td><td>inline table</td><td>no</td><td>A check of engine speed against output speed × table ratio.</td></tr>
+<tr><td><code>monitor</code></td><td>array of tables</td><td>no (default none)</td><td>Communication monitors, written <code>[[profile.monitor]]</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>gear_codes</code>: forward gear <em>n</em> is code <em>n</em>, from 1 to <code>forward_max</code>. Park / neutral and
+reverse codes win over forward numbers, and the first code in each list is the one a sender
+puts on the bus.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>park_neutral</code></td><td>array of integers</td><td>yes</td><td>Codes read as park or neutral; at least one.</td></tr>
+<tr><td><code>reverse</code></td><td>array of integers</td><td>yes</td><td>Codes read as reverse; at least one.</td></tr>
+<tr><td><code>forward_max</code></td><td>integer</td><td>yes</td><td>The highest forward gear the controller understands, 1 or more.</td></tr>
+<tr><td><code>unknown_as</code></td><td>string or integer</td><td>yes</td><td>What any other code is read as: <code>"P/N"</code>, <code>"R"</code> or a forward gear from 1 to 15.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>torque_cut</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gate</code></td><td>string</td><td>yes</td><td><code>upshift-only</code> (applied only while the target gear is above the engaged gear), <code>always</code>, or <code>never</code>. Without <code>torque_cut</code> the Nissan ECM behaviour ignores requests.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>ratio_table</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ratios</code></td><td>array of floats</td><td>yes</td><td>The ratios, 1st gear first; all positive, at least one. Its length caps virtual gears.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>ratio_plausibility</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>enabled</code></td><td>boolean</td><td>no (default <code>false</code>)</td><td>Whether the check runs. The simulator can switch it on for a run.</td></tr>
+<tr><td><code>tolerance</code></td><td>float</td><td>yes</td><td>The relative error allowed, such as <code>0.25</code>.</td></tr>
+<tr><td><code>min_gear</code></td><td>integer</td><td>yes</td><td>The lowest gear checked.</td></tr>
+<tr><td><code>min_output_rpm</code></td><td>float</td><td>yes</td><td>The lowest output speed checked, in rpm.</td></tr>
+<tr><td><code>sustain_ms</code></td><td>integer</td><td>yes</td><td>How long the error must last before the code sets, in ms.</td></tr>
+<tr><td><code>dtc</code></td><td>string</td><td>yes</td><td>The trouble code it sets.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>[[profile.monitor]]</code>: if any of the messages is not received for <code>timeout_ms</code>, the
+controller sets <code>dtc</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>messages</code></td><td>array of strings</td><td>yes</td><td>Message names from the controller’s message set; at least one.</td></tr>
+<tr><td><code>timeout_ms</code></td><td>integer</td><td>yes</td><td>How long a message may be missing, in ms.</td></tr>
+<tr><td><code>dtc</code></td><td>string</td><td>yes</td><td>The trouble code it sets.</td></tr>
+<tr><td><code>action</code></td><td>string</td><td>no (default <code>dtc</code>)</td><td><code>dtc</code> (set the code only) or <code>limp</code> (set the code and fall back to a limp mode).</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="params"><a class="header" href="#params"><code>[params]</code></a></h3>
+<p>Settings for the simulated behaviour, passed to it untouched. <code>nissan-legacy-ecm</code> reads none.
+<code>nissan-legacy-tcu</code> reads:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pedal_integrity_fault</code></td><td>string</td><td>no</td><td>The trouble code it sets when the ECM’s pedal position and its complement disagree.</td></tr>
+<tr><td><code>atf_temp_c</code></td><td>float</td><td>no (default <code>70</code>)</td><td>The fluid temperature it reports, in °C.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="calibration"><a class="header" href="#calibration"><code>[calibration]</code></a></h3>
+<p>The calibration map: where the controller keeps each <a href="../standard-tables.html">standard table</a>
+in its image, how the numbers are stored, and the checksums a build must fix. A controller
+with <code>[flash]</code> and no <code>[calibration]</code> gets a map with no tables from <code>[flash]</code> (see
+<a href="#flash"><code>[flash]</code></a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>size</code></td><td>integer</td><td>yes</td><td>The image’s size in bytes.</td></tr>
+<tr><td><code>endian</code></td><td>string</td><td>yes</td><td>The byte order of numbers in the image: <code>big</code> or <code>little</code>.</td></tr>
+<tr><td><code>id</code></td><td>inline table</td><td>no</td><td>Where the image’s calibration ID is. See <a href="#calibrationid"><code>id</code></a>.</td></tr>
+<tr><td><code>signature</code></td><td>array of inline tables</td><td>no (default none)</td><td>Bytes every image of this controller has at fixed places. See <a href="#calibrationsignature"><code>signature</code></a>.</td></tr>
+<tr><td><code>codec</code></td><td>string</td><td>no (default the generic codec)</td><td>A codec Patina knows by this name, for images the generic codec cannot read. Patina has only the generic one so far.</td></tr>
+<tr><td><code>table</code></td><td>array of tables</td><td>no (default none)</td><td>The tables, written <code>[[calibration.table]]</code>.</td></tr>
+<tr><td><code>checksum</code></td><td>array of tables</td><td>no (default none)</td><td>The checksums, written <code>[[calibration.checksum]]</code>.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade of the map as a whole.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="calibrationid"><a class="header" href="#calibrationid"><code>calibration.id</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>at</code></td><td>integer</td><td>yes</td><td>Where the ID starts.</td></tr>
+<tr><td><code>len</code></td><td>integer</td><td>yes</td><td>Its length in bytes, 1 or more.</td></tr>
+<tr><td><code>format</code></td><td>string</td><td>no (default <code>ascii</code>)</td><td><code>ascii</code>: text, with trailing NUL, <code>0xFF</code> and spaces dropped. <code>number</code>: an unsigned integer of at most 8 bytes in the image’s byte order, written in decimal (GM operating system numbers).</td></tr>
+<tr><td><code>known</code></td><td>array of strings</td><td>no (default none)</td><td>The IDs this map describes: ASCII text that fits in <code>len</code>, or decimal numbers that fit in <code>len</code> bytes. Empty means any.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="calibrationsignature"><a class="header" href="#calibrationsignature"><code>calibration.signature</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>at</code></td><td>integer</td><td>yes</td><td>Where the bytes are.</td></tr>
+<tr><td><code>bytes</code></td><td>string</td><td>yes</td><td>Hex digits, two per byte, spaces allowed: <code>"4afc"</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>When Patina reads an image file (<strong>Flash › Read Vehicle…</strong> from a file, the TunerPro
+interface, the code tools), the controllers it may be for are those whose map has the image’s
+size, finds every signature, and, when <code>known</code> lists IDs, finds one of them at <code>id</code>.</p>
+<h4 id="calibrationtable"><a class="header" href="#calibrationtable"><code>[[calibration.table]]</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>table</code></td><td>string</td><td>yes</td><td>The standard table’s id, such as <code>spark.base</code>.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>no</td><td>This controller’s name for it, when the standard name does not fit.</td></tr>
+<tr><td><code>quantity</code></td><td>string</td><td>no (default the standard table’s first value quantity)</td><td>What the values measure; one of the standard table’s value quantities.</td></tr>
+<tr><td><code>at</code></td><td>integer</td><td>yes</td><td>Where the first value is.</td></tr>
+<tr><td><code>storage</code></td><td>string</td><td>yes</td><td>How each value is stored: <code>u8</code>, <code>i8</code>, <code>u16</code>, <code>i16</code>, <code>u32</code>, <code>i32</code> or <code>f32</code>.</td></tr>
+<tr><td><code>scale</code></td><td>float</td><td>no (default <code>1</code>)</td><td>Value = raw × <code>scale</code> + <code>offset</code>, in <code>unit</code>. Not zero.</td></tr>
+<tr><td><code>offset</code></td><td>float</td><td>no (default <code>0</code>)</td><td>See <code>scale</code>.</td></tr>
+<tr><td><code>reciprocal</code></td><td>boolean</td><td>no (default <code>false</code>)</td><td>Value = <code>scale</code> ÷ raw + <code>offset</code> instead. Needs <code>u8</code>, <code>u16</code> or <code>u32</code>.</td></tr>
+<tr><td><code>unit</code></td><td>string</td><td>no (default the quantity’s canonical unit)</td><td>The unit <code>scale</code> and <code>offset</code> give; see <a href="#units">Units</a>.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>no</td><td>The bits of each stored number that hold the value; the other bits belong to something else and are kept. Needs <code>u8</code>, <code>u16</code> or <code>u32</code>, non-zero, within the storage.</td></tr>
+<tr><td><code>order</code></td><td>string</td><td>no (default <code>rows</code>)</td><td>How a two-dimensional table’s cells follow each other: <code>rows</code> (row after row) or <code>columns</code>.</td></tr>
+<tr><td><code>x</code></td><td>inline table</td><td>yes</td><td>The column axis. See <a href="#axes-x-and-y">Axes</a>.</td></tr>
+<tr><td><code>y</code></td><td>inline table</td><td>yes if the standard table has rows, otherwise not allowed</td><td>The row axis.</td></tr>
+<tr><td><code>min</code></td><td>float</td><td>no</td><td>The lowest value an edit may set, in the canonical unit. The storage’s own range always applies too.</td></tr>
+<tr><td><code>max</code></td><td>float</td><td>no</td><td>The highest value an edit may set, in the canonical unit.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade of this table’s placement.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="axes-x-and-y"><a class="header" href="#axes-x-and-y">Axes (<code>x</code> and <code>y</code>)</a></h4>
+<p>An axis is either <strong>stored</strong> in the image (<code>at</code>, <code>storage</code> and <code>count</code>) or <strong>fixed</strong> in the
+controller’s code (<code>breakpoints</code>), never both.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>quantity</code></td><td>string</td><td>yes</td><td>What the axis measures; one of the quantities the standard table allows for this axis.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>no</td><td>Shown instead of the quantity’s title, when that says too little (“Cylinder filling efficiency” rather than “Engine load”).</td></tr>
+<tr><td><code>at</code></td><td>integer</td><td>stored axes</td><td>Where the first breakpoint is.</td></tr>
+<tr><td><code>storage</code></td><td>string</td><td>stored axes</td><td>How each breakpoint is stored, as for values.</td></tr>
+<tr><td><code>count</code></td><td>integer</td><td>stored axes</td><td>How many breakpoints, 1 or more.</td></tr>
+<tr><td><code>breakpoints</code></td><td>array of floats</td><td>fixed axes</td><td>The breakpoints, in <code>unit</code> after <code>scale</code> and <code>offset</code>; at least one.</td></tr>
+<tr><td><code>scale</code></td><td>float</td><td>no (default <code>1</code>)</td><td>Breakpoint = raw × <code>scale</code> + <code>offset</code>, in <code>unit</code>. Not zero.</td></tr>
+<tr><td><code>offset</code></td><td>float</td><td>no (default <code>0</code>)</td><td>See <code>scale</code>.</td></tr>
+<tr><td><code>unit</code></td><td>string</td><td>no (default the quantity’s canonical unit)</td><td>See <a href="#units">Units</a>.</td></tr>
+<tr><td><code>reciprocal</code></td><td>boolean</td><td>no (default <code>false</code>)</td><td>Breakpoint = <code>scale</code> ÷ raw + <code>offset</code>. Stored axes with unsigned storage only.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two tables may share an axis: the same place and the same count.</p>
+<h4 id="units"><a class="header" href="#units">Units</a></h4>
+<p><code>unit</code> takes a unit id of the value’s or axis’s quantity, case-sensitive. The first id in each
+row is the canonical unit, which Patina stores. Quantities not listed have only their
+canonical unit.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Quantity</th><th>Unit ids</th></tr>
+</thead>
+<tbody>
+<tr><td><code>vehicle_speed</code></td><td><code>km/h</code>, <code>mph</code></td></tr>
+<tr><td><code>manifold_pressure</code></td><td><code>kPa</code> (absolute), <code>bar</code>, <code>psi</code></td></tr>
+<tr><td><code>pressure</code></td><td><code>kPa</code> (gauge), <code>bar</code>, <code>psi</code></td></tr>
+<tr><td><code>air_mass</code></td><td><code>mg</code> (per cylinder), <code>g</code></td></tr>
+<tr><td><code>air_flow</code></td><td><code>g/s</code>, <code>kg/h</code>, <code>lb/min</code></td></tr>
+<tr><td><code>lambda</code></td><td><code>lambda</code>, <code>AFR</code> (gasoline, stoichiometric 14.7)</td></tr>
+<tr><td><code>time</code></td><td><code>ms</code>, <code>us</code>, <code>s</code></td></tr>
+<tr><td><code>voltage</code></td><td><code>V</code>, <code>mV</code></td></tr>
+<tr><td><code>temperature</code></td><td><code>degC</code>, <code>degF</code></td></tr>
+<tr><td><code>torque</code></td><td><code>Nm</code>, <code>lbft</code></td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="calibrationchecksum"><a class="header" href="#calibrationchecksum"><code>[[calibration.checksum]]</code></a></h4>
+<p>A checksum over a range of the image, recomputed on every build in the order listed, so a
+checksum that covers another comes after it. <code>[[flash.checksum]]</code> and a patch’s
+<code>[[checksum]]</code> take the same keys.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>algorithm</code></td><td>string</td><td>yes</td><td>The algorithm, by name. Its trailing number is its width in bits (<code>sum16</code>: 2 bytes; no number: 4 bytes).</td></tr>
+<tr><td><code>range</code></td><td>array of 2 integers</td><td>yes</td><td>The bytes covered, <code>[start, end)</code>.</td></tr>
+<tr><td><code>at</code></td><td>integer</td><td>yes</td><td>Where the checksum is stored. Inside the range, its own bytes are left out of the computation; it may not straddle the range’s edge.</td></tr>
+<tr><td><code>skip</code></td><td>array of <code>[start, end)</code> pairs</td><td>no (default none)</td><td>More spans inside the range left out, as if they were not there (other checksums stored inside it).</td></tr>
+<tr><td>any other key</td><td>any</td><td>no</td><td>The algorithm’s own settings, passed to it.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The algorithms Patina has:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Algorithm</th><th>Computes</th><th>Settings</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sum8</code>, <code>sum16</code>, <code>sum32</code></td><td>The sum of the range’s 8-, 16- or 32-bit words, in the image’s byte order.</td><td><code>store</code></td></tr>
+<tr><td><code>xor8</code>, <code>xor16</code>, <code>xor32</code></td><td>The exclusive-or of the range’s words.</td><td><code>store</code></td></tr>
+<tr><td><code>crc32</code></td><td>CRC-32 (IEEE 802.3, as in zip and PNG).</td><td><code>store</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>store</code> says how the result is stored: <code>value</code> (the default), <code>complement</code> (bits inverted)
+or <code>negate</code> (so the words, checksum included, add up to zero). An algorithm a family needs
+that is not here is added to Patina’s calibration code (<code>patina-cal</code>), not to a vendor crate.</p>
+<h3 id="flash"><a class="header" href="#flash"><code>[flash]</code></a></h3>
+<p>How Patina reads a controller’s image and writes one back over its bus: the method that does
+it, by name, and the facts Patina’s flash engine enforces whatever the method. See
+<a href="../../howto/reflash.html">Reflash a controller</a> for what every read and write checks.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>method</code></td><td>string</td><td>yes</td><td>The flash method, by the name a vendor crate registers. This build has <code>nissan-ncs-can</code>; <a href="../command-line.html#flash-methods">Command line</a> lists the methods and the controllers that use them.</td></tr>
+<tr><td><code>size</code></td><td>integer</td><td>yes</td><td>The image’s size in bytes.</td></tr>
+<tr><td><code>endian</code></td><td>string</td><td>no (default <code>big</code>)</td><td>The byte order the checksums are computed in: <code>big</code> or <code>little</code>.</td></tr>
+<tr><td><code>match</code></td><td>array of inline tables</td><td>yes</td><td>The software the method was worked out on: bytes an image must hold, at least one entry. Each is <code>{ at, text }</code> (ASCII) or <code>{ at, bytes }</code> (hex digits).</td></tr>
+<tr><td><code>writes</code></td><td>array of 2 integers</td><td>yes</td><td>The span the method erases and writes, <code>[start, end)</code>. Everything outside it must already be what the controller holds.</td></tr>
+<tr><td><code>kept</code></td><td>array of <code>[start, end)</code> pairs</td><td>no (default none)</td><td>Spans the controller’s own reprogramming code rewrites by itself (a log of reprogrammings, a start marker): afterwards they may differ from the image.</td></tr>
+<tr><td><code>checksum</code></td><td>array of tables</td><td>no (default none)</td><td>The sums the controller checks, written <code>[[flash.checksum]]</code>, with the keys of <a href="#calibrationchecksum"><code>[[calibration.checksum]]</code></a>. Each must hold on an image before it is written.</td></tr>
+<tr><td><code>params</code></td><td>table</td><td>no (default empty)</td><td>The method’s own settings, written <code>[flash.params]</code>, passed to it untouched.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade. Patina does not refuse a lower grade, but a wrong <code>[flash]</code> writes wrong bytes: grade it <code>O</code> before you write a real controller with it.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no (default empty)</td><td>Where it comes from.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A controller with <code>[flash]</code> and no <code>[calibration]</code> gets a calibration map with no tables:
+the image’s size and byte order, the first <code>text</code> match as its calibration ID, every match as
+its signature, and the flash checksums as its checksums. Its images are then identified, a
+tune project starts from one, and a version builds with its sums fixed, before any table is
+mapped.</p>
+<h4 id="flashparams-for-nissan-ncs-can"><a class="header" href="#flashparams-for-nissan-ncs-can"><code>[flash.params]</code> for <code>nissan-ncs-can</code></a></h4>
+<p>The Nissan boot-loader method needs every one of these.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>request</code></td><td>integer</td><td>The CAN identifier the tester sends on.</td></tr>
+<tr><td><code>response</code></td><td>integer</td><td>The CAN identifier the controller answers on.</td></tr>
+<tr><td><code>scode_at</code></td><td>integer</td><td>Where the image’s boot block keeps the word the loader decodes the transferred data with.</td></tr>
+<tr><td><code>key_slots</code></td><td>array of integers</td><td>Where the boot loader keeps its security-access key words.</td></tr>
+<tr><td><code>erase</code></td><td>string</td><td>Hex bytes sent after the erase request to erase the application’s blocks.</td></tr>
+<tr><td><code>record_at</code></td><td>integer</td><td>Where the reprogramming record the method logs when it finishes is copied from.</td></tr>
+<tr><td><code>record_len</code></td><td>integer</td><td>That record’s length in bytes.</td></tr>
+<tr><td><code>read_max</code></td><td>integer</td><td>The most bytes the application answers in one read.</td></tr>
+<tr><td><code>block</code></td><td>integer</td><td>Bytes per write frame: a multiple of 4, up to 252, dividing the <code>writes</code> span.</td></tr>
+<tr><td><code>start</code></td><td>array of inline tables</td><td><code>{ at, bytes }</code>: what the image must hold for the boot code to start it afterwards.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sim"><a class="header" href="#sim"><code>[sim]</code></a></h3>
+<p>How the simulator boots the controller’s own firmware: its chip, the board around it, its
+wiring to the engine, and the software versions it recognises. Patina’s definition loader
+passes it through; the simulator reads it. See
+<a href="controller-sim.html">Controller simulation</a>.</p>
+<h2 id="what-is-checked"><a class="header" href="#what-is-checked">What is checked</a></h2>
+<p>When the definitions load (and with <code>patina defs</code>):</p>
+<ul>
+<li>A key no structure reads is an error, everywhere except in <code>[params]</code>, <code>[flash.params]</code>,
+<code>[sim]</code> and checksum entries, which other parts of Patina read (below).</li>
+<li>Two files with the same id, in <code>defs/</code> and a project’s <code>defs/</code>, are an error.</li>
+<li>A controller with <code>behavior</code> needs <code>message_set</code>, and the message set must exist.</li>
+<li>Every <code>[[profile.monitor]]</code> message must be a message of that set.</li>
+<li><code>gear_codes</code> needs at least one park / neutral and one reverse code and <code>forward_max</code> of 1
+or more; <code>unknown_as</code> is <code>"P/N"</code>, <code>"R"</code> or 1 to 15.</li>
+<li><code>torque_cut.gate</code> and <code>monitor.action</code> take only the values listed; <code>ratio_table.ratios</code>
+are positive and not empty.</li>
+<li><code>evidence</code> is one of <code>M</code>, <code>O</code>, <code>I</code>, <code>D</code>, <code>W</code> (or <code>manual</code>, <code>observed</code>, <code>inferred</code>,
+<code>derived</code>, <code>web</code>; any case, brackets allowed).</li>
+<li>In <code>[calibration]</code>: every <code>table</code> is a standard table, mapped once; <code>quantity</code> and each
+axis’s quantity are ones the standard table allows; <code>y</code> is present exactly when the
+standard table has rows; <code>unit</code> belongs to the quantity; <code>scale</code> is not zero; <code>mask</code> and
+<code>reciprocal</code> have unsigned integer storage; <code>min</code> is not above <code>max</code>.</li>
+<li>Every table, axis, checksum slot, ID and signature lies inside the image, and none overlaps
+another, except a shared axis (same place and count) and masked values in the same bytes
+whose masks do not overlap.</li>
+<li>A checksum’s range is not empty and ends inside the image; its <code>skip</code> spans lie inside the
+range.</li>
+<li>In <code>[flash]</code>: <code>writes</code> and every <code>kept</code> span start before they end and lie inside the
+image; there is at least one <code>match</code>, each with <code>text</code> or <code>bytes</code>, inside the image.</li>
+<li>A transmission’s <code>controller</code> must be a <code>tcu</code>; a vehicle’s <code>ecm</code> must be an <code>ecm</code> or a
+<code>pcm</code>; a patch’s size must match its controller’s image size.</li>
+</ul>
+<p>Then <code>patina defs</code> checks what the definition asks of this build of Patina:</p>
+<ul>
+<li>A <code>behavior</code>, <code>codec</code>, checksum <code>algorithm</code> or flash <code>method</code> this build does not have is an
+error naming it and the ones it has.</li>
+<li>A checksum entry’s settings beyond <code>algorithm</code>, <code>range</code>, <code>at</code> and <code>skip</code> must be ones its
+algorithm takes (<code>store</code> for every algorithm today), with a value it accepts.</li>
+<li><code>[flash.params]</code> must be exactly what the flash method reads: for <code>nissan-ncs-can</code>, every
+key listed above, nothing else, and a <code>block</code> that is a multiple of 4 up to 252.</li>
+<li><code>[sim]</code> must load: see <a href="controller-sim.html#what-is-checked">Controllers: simulation</a>.</li>
+<li><code>[params]</code> keys a behaviour does not read are still ignored.</li>
+</ul>
+<p>When the definition is used:</p>
+<ul>
+<li>A stock image is refused unless it has the map’s size and one of its <code>known</code> IDs, every
+checksum holds, and decoding then encoding it changes no byte.</li>
+<li>A checksum’s range, without the parts left out, must be a whole number of its words.</li>
+<li>A build refuses a value the storage cannot hold and any changed byte outside the tables,
+axes and checksums the map owns (for masked values, outside their bits).</li>
+<li>A read or write is refused unless the image fits <code>[flash]</code>: its size, every <code>match</code>, every
+checksum, and, before writing, the same bytes as the controller outside <code>writes</code>. Each
+method checks its own <code>[flash.params]</code>.</li>
+</ul>
+<h2 id="related"><a class="header" href="#related">Related</a></h2>
+<ul>
+<li><a href="../../concepts/definitions.html">Definitions and vendor crates</a></li>
+<li><a href="../../howto/write-definition.html">Write a definition</a></li>
+<li><a href="../../howto/reflash.html">Reflash a controller (simulator only)</a></li>
+<li><a href="controller-sim.html">Controller simulation</a></li>
+<li><a href="messages.html">Message sets</a></li>
+<li><a href="../standard-tables.html">Standard tables</a> and <a href="../../concepts/standard-tables.html">Standard tables and units</a></li>
+<li><a href="../../concepts/evidence-grades.html">Evidence grades</a></li>
+<li><a href="../../concepts/virtual-gears.html">Virtual gears</a></li>
+<li><a href="../known-hardware.html">Known hardware</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../reference/definitions/messages.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../reference/definitions/controller-sim.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../reference/definitions/messages.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../reference/definitions/controller-sim.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

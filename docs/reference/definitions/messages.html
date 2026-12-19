@@ -1,0 +1,467 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Message sets - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/reference/definitions/messages.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="message-sets"><a class="header" href="#message-sets">Message sets</a></h1>
+<p>A message set file describes the CAN messages a group of controllers exchange on one bus:
+each message’s identifier, length and period, and where each signal sits in its bytes. The
+files live in <code>defs/messages/</code>, and the file name without <code>.toml</code> is the set’s id, which a
+controller names in its <code>message_set</code> key. <a href="../known-hardware.html#message-sets">Known hardware</a>
+lists every message set.</p>
+<p>Patina uses a message set to decode frames (<code>patina monitor</code>, the discovery tools’ CAN
+analysis), and to encode frames in the simulator: a simulated controller sends its messages
+from the set, and a vehicle’s replay node sends a whole set for the modules it stands in for.</p>
+<h2 id="example"><a class="header" href="#example">Example</a></h2>
+<p>From <code>defs/messages/fca-8hp-pt.toml</code>, a message protected by a counter and a CRC, with two
+signals:</p>
+<pre><code class="language-toml">name = "FCA CAN-C as the ZF 8HP Gen 1 TCU (1034420267) sees it"
+bitrate = 500_000
+note = "Received and sent messages of the 8HP70 Gen 1 TCU on an FCA vehicle's CAN-C … All [W] for Patina."
+sources = [
+  "8hp-tcu-open 1034420267_can_messages.csv, _can_rx_messages.csv, _can_rx_signals.csv, _can_tx_signals.csv",
+  # …
+]
+
+# …
+
+[[message]]
+name = "ECM_ENGINE"
+id = 0x108
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "W"
+note = "timeout 50 ms in the TCU (raw 5); …"
+counter = { byte = 6, msb = 7, len = 4 }
+crc8 = 7
+
+[[message.signal]]
+name = "engine_speed"
+sig = "engine_speed"
+byte = 0
+msb = 7
+len = 16
+evidence = "W"
+note = "B0:B1; 1 rpm/bit …"
+
+[[message.signal]]
+name = "torque_actual"
+sig = "engine_torque_actual"
+byte = 2
+msb = 4
+len = 13
+scale = 0.25
+offset = -500.0
+invalid = 0x1FFF
+evidence = "W"
+note = "B2[4:0]:B3, T1: actual engine torque …, N*m = raw x 0.25 - 500 …"
+</code></pre>
+<p>From <code>defs/messages/nissan-legacy-body.toml</code>, a message the simulator sends with fixed bytes:</p>
+<pre><code class="language-toml">[[message]]
+name = "RX_280"
+id = 0x280
+dlc = 8
+period_ms = 20
+evidence = "O"
+data = "00 00 80 00 00 00 00 00"
+note = """…"""
+</code></pre>
+<h2 id="bit-fields"><a class="header" href="#bit-fields">Bit fields</a></h2>
+<p>Every field in a message (a signal, the counter) is a run of bits given by three numbers:</p>
+<ul>
+<li><code>byte</code>: the byte holding the field’s most significant bit, counting from 0.</li>
+<li><code>msb</code>: that bit’s position in the byte, 7 (most significant) to 0.</li>
+<li><code>len</code>: the field’s length in bits, 1 to 32.</li>
+</ul>
+<p>The field runs from <code>msb</code> down toward bit 0, then continues at bit 7 of the next byte
+(big-endian, “Motorola forward” order). So <code>byte = 3, msb = 3, len = 4</code> is the low nibble of
+byte 3, and <code>byte = 2, msb = 4, len = 13</code> is the low five bits of byte 2 followed by all of
+byte 3.</p>
+<h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
+<h3 id="top-level"><a class="header" href="#top-level">Top level</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The set’s name, shown to people.</td></tr>
+<tr><td><code>bitrate</code></td><td>integer</td><td>yes</td><td>The bus speed in bit/s, for example <code>500_000</code>.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Where the set comes from and what is still open.</td></tr>
+<tr><td><code>sources</code></td><td>array of strings</td><td>no (default none)</td><td>The sources the set was taken from. Patina appends them to the note as “Sources: …”.</td></tr>
+<tr><td><code>message</code></td><td>array of tables</td><td>no (default none)</td><td>The messages, one <code>[[message]]</code> table each.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The set has no <code>evidence</code> of its own: every message and every signal carries one.</p>
+<h3 id="message"><a class="header" href="#message"><code>[[message]]</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The message’s name, unique in the set. Vendor code and a controller’s <code>[[profile.monitor]]</code> find messages by this name.</td></tr>
+<tr><td><code>id</code></td><td>integer</td><td>yes</td><td>The CAN identifier, usually written in hex (<code>0x174</code>).</td></tr>
+<tr><td><code>extended</code></td><td>boolean</td><td>no (default <code>false</code>)</td><td><code>true</code> for a 29-bit identifier.</td></tr>
+<tr><td><code>sender</code></td><td>string</td><td>no</td><td>The kind of controller that sends it (<code>ecm</code>, <code>tcu</code>, <code>abs</code>, <code>bcm</code> …). Free text; the discovery tools show it.</td></tr>
+<tr><td><code>dlc</code></td><td>integer</td><td>yes</td><td>The number of data bytes, 0 to 8.</td></tr>
+<tr><td><code>period_ms</code></td><td>integer</td><td>yes</td><td>How often it is sent, in ms. A simulated controller does not send a message whose period is <code>0</code>.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>The evidence grade of the message’s layout: <code>M</code>, <code>O</code>, <code>I</code>, <code>D</code> or <code>W</code>.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Where the layout comes from; what the bytes not described as signals hold.</td></tr>
+<tr><td><code>counter</code></td><td>inline table</td><td>no</td><td>A rolling counter field: <code>{ byte, msb, len }</code> as in <a href="#bit-fields">Bit fields</a>.</td></tr>
+<tr><td><code>crc8</code></td><td>integer</td><td>no</td><td>The byte that holds a CRC-8 over every byte before it.</td></tr>
+<tr><td><code>data</code></td><td>string</td><td>no</td><td>The bytes outside the signals, as hex text (<code>"00 80 00"</code>, spaces allowed), for a simulated sender.</td></tr>
+<tr><td><code>signal</code></td><td>array of tables</td><td>no (default none)</td><td>The signals, one <code>[[message.signal]]</code> table each.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>counter</code> takes exactly these keys:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>byte</code></td><td>integer</td><td>yes</td><td>The byte holding the counter’s most significant bit.</td></tr>
+<tr><td><code>msb</code></td><td>integer</td><td>yes</td><td>That bit’s position, 7 to 0.</td></tr>
+<tr><td><code>len</code></td><td>integer</td><td>yes</td><td>The counter’s length in bits.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The CRC in <code>crc8</code> is CRC-8 SAE J1850: polynomial <code>0x1D</code>, initial value <code>0xFF</code>, no
+reflection, final XOR <code>0xFF</code>. A decoded message reports whether its CRC holds; an encoded
+one gets the CRC computed after every other byte is in place.</p>
+<p><code>data</code> gives the bytes a simulated sender puts in a frame before it writes the signals,
+counter and CRC over them. Bytes it does not give are zero. A message that is only decoded
+never needs it.</p>
+<h3 id="messagesignal"><a class="header" href="#messagesignal"><code>[[message.signal]]</code></a></h3>
+<p>A signal maps a field of the message to a canonical signal, Patina’s common name for a value
+any controller may send.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The signal’s name in this message.</td></tr>
+<tr><td><code>sig</code></td><td>string</td><td>yes</td><td>The canonical signal it carries; one of the names below.</td></tr>
+<tr><td><code>byte</code></td><td>integer</td><td>yes</td><td>The byte holding the field’s most significant bit.</td></tr>
+<tr><td><code>msb</code></td><td>integer</td><td>yes</td><td>That bit’s position, 7 to 0.</td></tr>
+<tr><td><code>len</code></td><td>integer</td><td>yes</td><td>The field’s length in bits, 1 to 32.</td></tr>
+<tr><td><code>scale</code></td><td>float</td><td>no (default <code>1.0</code>)</td><td>Physical value = raw × <code>scale</code> + <code>offset</code>. Must not be 0.</td></tr>
+<tr><td><code>offset</code></td><td>float</td><td>no (default <code>0.0</code>)</td><td>Added after scaling.</td></tr>
+<tr><td><code>invalid</code></td><td>integer</td><td>no</td><td>The raw value that means “not available”. It decodes to no value; an encoded signal with no value is sent as it (as 0 when none is given).</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>The evidence grade of this signal’s position and scaling.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>How the signal was found; what its codes mean.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The physical value is in the canonical signal’s unit:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>sig</code></th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>engine_speed</code></td><td>engine speed, rpm</td></tr>
+<tr><td><code>engine_torque_actual</code></td><td>actual engine torque, after interventions, N·m</td></tr>
+<tr><td><code>engine_torque_demand</code></td><td>driver-demanded engine torque, before interventions, N·m</td></tr>
+<tr><td><code>pedal_position</code></td><td>accelerator pedal position, %</td></tr>
+<tr><td><code>pedal_position_complement</code></td><td>the protocol’s integrity copy of the pedal position, %</td></tr>
+<tr><td><code>gear_engaged_code</code></td><td>engaged gear, as the protocol’s gear code</td></tr>
+<tr><td><code>gear_target_code</code></td><td>target gear, as the protocol’s gear code</td></tr>
+<tr><td><code>shift_type_code</code></td><td>shift type, as the protocol’s code</td></tr>
+<tr><td><code>output_shaft_speed</code></td><td>transmission output shaft speed, rpm</td></tr>
+<tr><td><code>vehicle_speed</code></td><td>road speed, km/h</td></tr>
+<tr><td><code>turbine_speed</code></td><td>torque converter turbine (input shaft) speed, rpm</td></tr>
+<tr><td><code>torque_reduction_request</code></td><td>requested torque reduction, as a fraction of net torque, 0 to 1</td></tr>
+<tr><td><code>atf_temperature</code></td><td>transmission fluid temperature, °C</td></tr>
+<tr><td><code>ident_page</code></td><td>identification page number (calibration ID and CVN paging)</td></tr>
+<tr><td><code>ident_data</code></td><td>identification data byte for the current page</td></tr>
+<tr><td><code>brake_switch</code></td><td>brake pedal switch, as the message codes it</td></tr>
+<tr><td><code>ignition_state</code></td><td>ignition (key) state, as the message codes it</td></tr>
+<tr><td><code>selector_lever</code></td><td>selector lever position, as the message codes it</td></tr>
+<tr><td><code>coolant_temperature</code></td><td>engine coolant temperature, °C</td></tr>
+<tr><td><code>engine_state</code></td><td>engine operating state (stopped, cranking, running …), as the message codes it</td></tr>
+</tbody>
+</table>
+</div>
+<p>A gear code is turned into a gear by the receiving controller’s gear coding, in its
+definition’s <code>[profile]</code> (see <a href="controllers.html">Controllers</a>).</p>
+<h2 id="in-the-simulator"><a class="header" href="#in-the-simulator">In the simulator</a></h2>
+<p>A message set’s messages are sent in the simulator in two ways:</p>
+<ul>
+<li><strong>By a simulated controller</strong> (a controller definition with a <code>behavior</code>). The vendor code
+finds the messages it sends and receives by <code>name</code>, so a set used by a behaviour must have
+the names that behaviour expects. It sends each one every <code>period_ms</code> with its signals,
+its counter (the Nissan behaviours count 0 to 15) and its CRC.</li>
+<li><strong>By a replay node</strong> in a vehicle’s <code>[sim]</code> (<code>kind = "replay"</code>, <code>message_set = "…"</code>,
+optionally <code>omit = [0x358]</code>). It stands in for modules that are not simulated: it sends
+every message of the set but those omitted and those with 29-bit identifiers, each every
+<code>period_ms</code> (every 1 ms when it is 0). Each frame is the message’s <code>data</code>, with the signals
+the simulated vehicle has a value for (such as <code>vehicle_speed</code>), the others at their
+<code>invalid</code> value, the counter at 0 and the CRC computed. That is often enough for a
+controller that only checks it still hears its neighbours. See <a href="vehicles.html">Vehicles</a>.</li>
+</ul>
+<h2 id="what-is-checked"><a class="header" href="#what-is-checked">What is checked</a></h2>
+<p>When the file loads (<code>patina defs</code>):</p>
+<ul>
+<li>Unknown keys anywhere in the file, <code>counter</code> included, are errors.</li>
+<li><code>evidence</code> is a known grade on every message and every signal.</li>
+<li><code>sig</code> is one of the canonical signal names.</li>
+<li><code>scale</code> is not 0.</li>
+<li><code>dlc</code> is at most 8, and <code>id</code> fits in 11 bits (29 with <code>extended = true</code>).</li>
+<li><code>data</code> is hex, two digits per byte, and no longer than <code>dlc</code>.</li>
+<li>Every field (signals, counter, the <code>crc8</code> byte) has a length of 1 to 32 bits and an
+<code>msb</code> of 7 or less, ends inside <code>dlc</code>, and overlaps no other field.</li>
+<li>No two messages share a name, or an identifier of the same length.</li>
+</ul>
+<p>When the definitions are cross-checked: a controller’s <code>message_set</code> names a set that
+exists, and every message its <code>[[profile.monitor]]</code> entries watch is in it.</p>
+<p>When the simulator builds a vehicle: a replay node’s <code>message_set</code> exists, and at least one
+message is left to send after <code>omit</code>.</p>
+<h2 id="related"><a class="header" href="#related">Related</a></h2>
+<ul>
+<li><a href="index.html">Definition files</a>: ids, a project’s <code>defs/</code>, evidence and <code>patina defs</code>.</li>
+<li><a href="controllers.html">Controllers</a>: <code>message_set</code>, gear coding and communication monitors.</li>
+<li><a href="vehicles.html">Vehicles</a>: the buses in the simulator and their replay nodes.</li>
+<li><a href="../../howto/monitor-can.html">Monitor a CAN bus with a CANable</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../reference/definitions/index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../reference/definitions/controllers.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../reference/definitions/index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../reference/definitions/controllers.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

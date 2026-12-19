@@ -1,0 +1,1085 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Controllers: simulation - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/reference/definitions/controller-sim.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="controllers-simulation-sim"><a class="header" href="#controllers-simulation-sim">Controllers: simulation (<code>[sim]</code>)</a></h1>
+<p>The <code>[sim]</code> section of a controller definition says how to run that controller’s own software
+on an emulated board, turning a simulated engine. It sits in the controller’s file in
+<code>defs/controllers/</code>, whose name without <code>.toml</code> is the controller’s id. The rest of the file is
+described in <a href="controllers.html">Controllers</a>. The <strong>In the simulator</strong> column of
+<a href="../known-hardware.html">Known hardware</a> shows which controllers have one (“runs its
+firmware”).</p>
+<h2 id="overview"><a class="header" href="#overview">Overview</a></h2>
+<p>Patina’s definition loader passes <code>[sim]</code> through untouched. The simulator reads it when it
+loads a controller’s rig: the virtual car (<code>patina-bench</code>), the simulation sessions
+(<code>sim_open</code> and the other <code>sim_</code> MCP tools), and the analysis tools that run an image on its
+board. An image finds its controller’s <code>[sim]</code> by its software’s signature
+(<code>[[sim.software]] match</code>). For how the virtual car works and what in it is invented, see
+<a href="../../concepts/simulator.html">The simulator and the virtual car</a>. For the method of writing a
+<code>[sim]</code> section, see <a href="../../howto/bring-up.html">Bring up a controller in the simulator</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>What it is for</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#sim-top-level"><code>[sim]</code> top level</a></td><td>the chip, the engine it is wired to, the vehicle behind it, the diagnostic CAN controller</td></tr>
+<tr><td><a href="#simboard-on-an-sh7058"><code>[sim.board]</code>, SH7058</a></td><td>what is wired around an SH7058: held inputs, companion chips, the key, the power relay, the watchdog, switches</td></tr>
+<tr><td><a href="#simboard-on-an-mc68336"><code>[sim.board]</code>, MC68336</a></td><td>the same for an MC68336-family board, plus its clocks, external chips, time processor functions, crank decoder, throttle module and the transmission it shifts</td></tr>
+<tr><td><a href="#simwiring"><code>[sim.wiring]</code></a></td><td>the controller’s wiring to the engine: which input each wheel drives, injector and coil outputs, sensors and their curves, throttle motor, cam phasers, EVAP valves</td></tr>
+<tr><td><a href="#simsoftware"><code>[[sim.software]]</code></a></td><td>each software version: the bytes that identify its images, RAM held for a run, its fault records, named RAM values</td></tr>
+<tr><td><a href="#simchecks"><code>[sim.checks]</code></a></td><td>what a healthy car on this controller does, for the technician checks</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two chips are emulated, named in <code>[sim] cpu</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>cpu</code></th><th>Chip</th><th>Controllers today</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sh7058</code></td><td>Renesas SH7058 (SH-2E)</td><td>the Nissan VK56DE engine controller</td></tr>
+<tr><td><code>mc68336</code></td><td>Motorola MC68336 family (CPU32)</td><td>the GM P59</td></tr>
+</tbody>
+</table>
+</div>
+<p>Any other value is refused when the rig loads, with a message that there is no emulator for
+that chip yet. The keys <code>[sim.board]</code> takes depend on <code>cpu</code>.</p>
+<p>Evidence: the SH7058 board and the wiring have no <code>evidence</code> keys, so their grades go in
+comments beside each value. <code>[[sim.software.hold]]</code>, <code>[sim.software.faults]</code>,
+<code>[[sim.software.ram]]</code> and every <code>[sim.checks]</code> limit require an <code>evidence</code> field. Most
+MC68336 board entries take an optional <code>evidence</code> and <code>note</code>. See
+<a href="index.html">Definition files</a> for what the grades mean.</p>
+<h2 id="example"><a class="header" href="#example">Example</a></h2>
+<p>An SH7058 controller, trimmed from <code>defs/controllers/nissan-ecm-vk56de-armada-2011.toml</code>:</p>
+<pre><code class="language-toml">[sim]
+cpu = "sh7058"
+engine = "vk56de"
+diagnostic_can = 1
+note = "Board and wiring from the 9GC4B (2011 Armada) image run in the simulator."
+
+[sim.board]
+pins = [[0xffff_f72c, 0x0001, 0x0001]]
+analog = [[12, 818], [11, 450], [23, 450]]
+pulses = [["TI3D", 20.0]]
+repeaters = [[0, [0xaa, 0x55]]]
+switches = [{ name = "park_neutral", pin = [0xffff_f72c, 0x04], on_high = false }]
+key = [0xffff_f75e, 0x10]
+power_hold = [0xffff_f75e, 0x40]
+
+[sim.board.watchdog]
+register = 0xffff_f75e
+mask = 0x20
+timeout_ms = 50.0
+start_ms = 300.0
+# …
+
+[sim.wiring]
+wheels = { crank = "TIA0", cam = "TI1E", intake_cam_bank1 = "TI4D", intake_cam_bank2 = "TI4C" }
+injectors = ["TO8A", "TO8B", "TO8C", "TO8D", "TO8E", "TO8F", "TO8G", "TO8H"]
+spark = ["PULS0", "PULS1", "PULS2", "PULS3", "PULS4", "PULS5", "PULS6", "PULS7"]
+coil_active_low = true
+throttle_motor = { open = [0xffff_f510, 0xffff_f508], close = [0xffff_f512, 0xffff_f50a] }
+
+[[sim.wiring.sensors]]
+channel = 3
+position = 0
+quantity = "coolant_c"
+curve = [[-20.0, 4.5], [6.0, 4.0], [19.0, 3.5], [34.0, 3.0], [43.0, 2.5], [56.0, 2.0], [70.0, 1.5], [89.0, 1.0], [123.0, 0.5]]
+# …
+
+[[sim.software]]
+name = "9GC4B"
+match = [{ at = 0x7000, text = "9GC4B" }]
+ram_test = [0x9b3f2, 0x9b3fa, 0x9b43c, 0x9b5be, 0x9b5c6, 0x9b5fa, 0x9b814, 0x9b84a]
+# … [[sim.software.hold]] entries
+
+[sim.software.faults]
+records = 0xffff_6098
+record_size = 3
+count = 270
+codes = 0x122e4
+code_size = 12
+code_at = 2
+evidence = "O"
+
+[[sim.software.ram]]
+name = "engine speed"
+address = 0xffff_121a
+size = 2
+scale = 3.125
+unit = "rpm"
+evidence = "O"
+
+[sim.checks]
+idle_rpm = { min = 500, max = 800, evidence = "O", source = "idles 587-639 rpm warm in park in the simulator" }
+</code></pre>
+<p>An MC68336 controller, trimmed from <code>defs/controllers/gm-pcm-p59.toml</code>:</p>
+<pre><code class="language-toml">[sim]
+cpu = "mc68336"
+engine = "lq4"
+vehicle = "gm-2500-2004-lq4"
+
+[sim.board]
+ips = 4000000.0
+fsys = 24000000.0
+fref = 32768.0
+clock_evidence = "I"
+ignition = 6
+kept_ram = [[0xff8000, 0x1000]]
+
+[[sim.board.chips]]
+name = "asic"
+start = 0xffe000
+len = 0x800
+
+[[sim.board.chips.fixed]]
+address = 0xffe0e0
+value = 0xa3
+evidence = "O"
+# …
+
+[[sim.board.transmission.solenoids]]
+name = "A"
+address = 0xfffa11
+bit = 2
+evidence = "O"
+# …
+
+[sim.board.crank.reference]
+every = 6
+tooth = 0
+level = 3
+ack_address = 0xffe2f4
+ack_mask = 0x1000
+tpu_channel = 0
+evidence = "I"
+# …
+
+[sim.wiring]
+wheels = { crank = "crank", cam = "cam" }
+
+[[sim.wiring.sensors]]
+frequency = "mass air flow"
+quantity = "maf_gps"
+curve = [[0.0, 1450.0], [6.36, 2800.0], [121.03, 8000.0], [417.19, 12000.0]]
+</code></pre>
+<h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
+<p>Addresses are the chip’s: register and RAM addresses as the processor sees them, image
+addresses as offsets in the image. A key whose type is float also takes an integer.</p>
+<h3 id="sim-top-level"><a class="header" href="#sim-top-level"><code>[sim]</code> top level</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cpu</code></td><td>string</td><td>yes</td><td>The chip the simulator emulates for this controller: <code>sh7058</code> or <code>mc68336</code>.</td></tr>
+<tr><td><code>engine</code></td><td>string</td><td>no</td><td>The engine definition (id) the controller is wired to; it must have a <code>[sim]</code> section. Without it the board runs with no engine.</td></tr>
+<tr><td><code>vehicle</code></td><td>string</td><td>no</td><td><code>mc68336</code> only: the vehicle definition whose transmission and chassis the board drives through <code>[sim.board.transmission]</code>. That vehicle’s engine controller and engine must be this controller and its <code>engine</code>. An SH7058 board ignores it: its vehicle comes from the <a href="vehicles.html">vehicle definitions</a>.</td></tr>
+<tr><td><code>diagnostic_can</code></td><td>integer</td><td>no (default 0)</td><td><code>sh7058</code> only: the CAN controller wired to the diagnostic connector (0 or 1). An MC68336 board talks on J1850 instead.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text, shown with the rig.</td></tr>
+<tr><td><code>board</code></td><td>table</td><td>no (default a bare chip)</td><td><code>[sim.board]</code>: what is wired around the chip. Its keys depend on <code>cpu</code>.</td></tr>
+<tr><td><code>wiring</code></td><td>table</td><td>no</td><td><code>[sim.wiring]</code>: the wiring to <code>engine</code>.</td></tr>
+<tr><td><code>software</code></td><td>array of tables</td><td>no</td><td><code>[[sim.software]]</code>: the software versions the controller runs.</td></tr>
+<tr><td><code>checks</code></td><td>table</td><td>no</td><td><code>[sim.checks]</code>: limits for the technician checks.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="simboard-on-an-sh7058"><a class="header" href="#simboard-on-an-sh7058"><code>[sim.board]</code> on an SH7058</a></h3>
+<p>Every key is optional; an empty board is the chip alone. No key in this table takes
+<code>evidence</code> or <code>note</code>: put grades in comments.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pins</code></td><td>array of [integer, integer, integer]</td><td>Port pins driven from outside: [port data register, pin mask, levels].</td></tr>
+<tr><td><code>analog</code></td><td>array of [integer, integer]</td><td>A/D inputs held at a reading: [channel, 10-bit reading 0–1023].</td></tr>
+<tr><td><code>mux</code></td><td>table</td><td>An analog multiplexer in front of some A/D channels, switched by port pins. See <a href="#mux"><code>mux</code></a>.</td></tr>
+<tr><td><code>muxed</code></td><td>array of [integer, integer, integer]</td><td>Readings behind the multiplexer: [channel, position, 10-bit reading]. A channel with no reading at the position selected reads its <code>analog</code> value.</td></tr>
+<tr><td><code>looped</code></td><td>array of tables</td><td>A/D inputs that read one of the controller’s own port outputs back. See <a href="#looped"><code>looped</code></a>.</td></tr>
+<tr><td><code>shift_registers</code></td><td>array of [integer, integer, integer]</td><td>Shift-register chips on a clock-synchronous serial channel: [serial channel, select port data register, select mask], selected while low. While selected, one clocks out what it was sent the previous time.</td></tr>
+<tr><td><code>pulses</code></td><td>array of [string, float]</td><td>Square waves on timer inputs: [input name such as <code>"TI3D"</code>, period in ms].</td></tr>
+<tr><td><code>repeaters</code></td><td>array of [integer, array of integers]</td><td>Chips on a clock-synchronous serial channel with no select pin that answer each byte with the next of a repeating pattern: [serial channel, pattern bytes].</td></tr>
+<tr><td><code>eeprom</code></td><td>table</td><td>The board’s 25-series serial EEPROM. See <a href="#eeprom"><code>eeprom</code></a>.</td></tr>
+<tr><td><code>pwm_senses</code></td><td>array of tables</td><td>Port inputs reading back loads driven by PWM outputs. See <a href="#pwm_senses"><code>pwm_senses</code></a>.</td></tr>
+<tr><td><code>key</code></td><td>[integer, integer]</td><td>The key (ignition switch) input: [port data register, pin mask], high with the key on, held high from reset.</td></tr>
+<tr><td><code>power_hold</code></td><td>[integer, integer]</td><td>The output that holds the controller’s power relay on: [port data register, pin mask]. After key-off the board stays powered while it is high.</td></tr>
+<tr><td><code>watchdog</code></td><td>table</td><td>A watchdog outside the processor, fed by toggling a port output. See <a href="#watchdog"><code>watchdog</code></a>.</td></tr>
+<tr><td><code>waves</code></td><td>array of tables</td><td>Port inputs driven by square waves, such as another chip’s heartbeat. See <a href="#waves"><code>waves</code></a>.</td></tr>
+<tr><td><code>outputs</code></td><td>array of [integer, integer]</td><td>Registers whose bits drive outputs, logged as pins: [register, bit mask].</td></tr>
+<tr><td><code>switches</code></td><td>array of tables</td><td>Switches outside the board on port inputs, set by name, off at reset. See <a href="#switches"><code>switches</code></a>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>CAN frames for the controller to receive are set by the tools for a run, never in the
+definition.</p>
+<h4 id="mux"><a class="header" href="#mux"><code>mux</code></a></h4>
+<p>The multiplexer’s position is <code>(register &gt;&gt; shift) &amp; mask</code>, the port data register as the
+controller last wrote it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>register</code></td><td>integer</td><td>yes</td><td>The port data register whose bits select the position.</td></tr>
+<tr><td><code>shift</code></td><td>integer</td><td>yes</td><td>How far right to shift the register.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>yes</td><td>The bits left after the shift.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="looped"><a class="header" href="#looped"><code>looped</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>channel</code></td><td>integer</td><td>yes</td><td>The A/D channel.</td></tr>
+<tr><td><code>register</code></td><td>integer</td><td>yes</td><td>The port data register of the output it reads.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>yes</td><td>The output’s bit.</td></tr>
+<tr><td><code>high</code></td><td>integer</td><td>yes</td><td>The 10-bit reading while the output is set.</td></tr>
+<tr><td><code>low</code></td><td>integer</td><td>yes</td><td>The 10-bit reading while it is clear.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="eeprom"><a class="header" href="#eeprom"><code>eeprom</code></a></h4>
+<p>The EEPROM starts blank (every byte 0xFF) unless a saved controller state supplies its
+contents.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>channel</code></td><td>integer</td><td>yes</td><td>The serial channel it is on.</td></tr>
+<tr><td><code>select</code></td><td>[integer, integer]</td><td>yes</td><td>Its select pin: [port data register, bit mask], selected while low.</td></tr>
+<tr><td><code>size</code></td><td>integer</td><td>yes</td><td>Its size in bytes.</td></tr>
+<tr><td><code>address_bytes</code></td><td>integer</td><td>yes</td><td>Address bytes after each command.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="pwm_senses"><a class="header" href="#pwm_senses"><code>pwm_senses</code></a></h4>
+<p>The pin reads low while the driver is on more than half the time (the duty register at least
+half the cycle register), else high.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>register</code></td><td>integer</td><td>yes</td><td>The port data register of the sense input.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>yes</td><td>Its bit.</td></tr>
+<tr><td><code>duty</code></td><td>integer</td><td>yes</td><td>The PWM output’s duty register.</td></tr>
+<tr><td><code>cycle</code></td><td>integer</td><td>yes</td><td>The PWM output’s cycle register.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="watchdog"><a class="header" href="#watchdog"><code>watchdog</code></a></h4>
+<p>Left unfed past its time, the watchdog resets the processor. With the key off that powers the
+board down; with the key on the processor starts again from reset.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>register</code></td><td>integer</td><td>yes</td><td>The port data register of the output that feeds it.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>yes</td><td>That output’s bit: each change of level feeds it.</td></tr>
+<tr><td><code>timeout_ms</code></td><td>float</td><td>yes</td><td>How long it waits between feeds, ms.</td></tr>
+<tr><td><code>start_ms</code></td><td>float</td><td>no</td><td>How long it waits for the first feed after a reset, ms, when longer than <code>timeout_ms</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="waves"><a class="header" href="#waves"><code>waves</code></a></h4>
+<p>High for the first half of each period from reset, low for the second.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>register</code></td><td>integer</td><td>yes</td><td>The port data register of the input.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>yes</td><td>The input’s bit.</td></tr>
+<tr><td><code>period_ms</code></td><td>float</td><td>yes</td><td>The period, ms.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="switches"><a class="header" href="#switches"><code>switches</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>What the switch reports. The vehicle simulator sets <code>park_neutral</code> from the selector (on in P and N).</td></tr>
+<tr><td><code>pin</code></td><td>[integer, integer]</td><td>yes</td><td>[port data register, pin mask].</td></tr>
+<tr><td><code>on_high</code></td><td>boolean</td><td>yes</td><td><code>true</code>: the pin is high while the switch is on; <code>false</code>: low while it is on.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="simboard-on-an-mc68336"><a class="header" href="#simboard-on-an-mc68336"><code>[sim.board]</code> on an MC68336</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ips</code></td><td>float</td><td>yes</td><td>Emulated instructions per second: turns instructions into time.</td></tr>
+<tr><td><code>fsys</code></td><td>float</td><td>yes</td><td>The system clock, Hz: the time processor’s timebases and the serial bus’s bit rate.</td></tr>
+<tr><td><code>fref</code></td><td>float</td><td>yes</td><td>The periodic timer’s reference clock, Hz.</td></tr>
+<tr><td><code>clock_evidence</code></td><td>string</td><td>no</td><td>The evidence grade of the three clocks.</td></tr>
+<tr><td><code>chips</code></td><td>array of tables</td><td>no</td><td>External chips on chip selects, as registers. See <a href="#chips"><code>chips</code></a>.</td></tr>
+<tr><td><code>tpu</code></td><td>array of tables</td><td>no</td><td>What each time processor (TPU) function number does, as far as the controller can see. See <a href="#tpu"><code>tpu</code></a>.</td></tr>
+<tr><td><code>analog</code></td><td>array of tables</td><td>no</td><td>Analog inputs held at a voltage. See <a href="#analog"><code>analog</code></a>.</td></tr>
+<tr><td><code>crank</code></td><td>table</td><td>no</td><td>The crank decoder: how the controller sees the engine turn and where it puts fuel and spark. See <a href="#crank"><code>crank</code></a>.</td></tr>
+<tr><td><code>frequencies</code></td><td>array of tables</td><td>no</td><td>Frequency inputs counted by an external chip, such as a mass air flow meter. See <a href="#frequencies"><code>frequencies</code></a>.</td></tr>
+<tr><td><code>serial_throttle</code></td><td>table</td><td>no</td><td>A throttle module the controller commands over a serial link. See <a href="#serial_throttle"><code>serial_throttle</code></a>.</td></tr>
+<tr><td><code>spi</code></td><td>array of tables</td><td>no</td><td>Other chips on the serial peripheral bus (QSPI) that answer every transfer with one word. See <a href="#spi"><code>spi</code></a>.</td></tr>
+<tr><td><code>ignition</code></td><td>integer</td><td>no</td><td>The analog channel the ignition switch’s voltage is read on. With the key off it reads 0 V while the board stays powered for its after-run.</td></tr>
+<tr><td><code>kept_ram</code></td><td>array of [integer, integer]</td><td>no</td><td>RAM kept while the board is unpowered, on its standby supply: [start, bytes].</td></tr>
+<tr><td><code>transmission</code></td><td>table</td><td>no</td><td>The transmission the controller shifts itself. See <a href="#transmission"><code>transmission</code></a>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Do not write <code>cpu</code> here: the simulator takes it from <code>[sim] cpu</code>.</p>
+<h4 id="chips"><a class="header" href="#chips"><code>chips</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The chip’s name, used by <code>crank.outputs.chip</code>.</td></tr>
+<tr><td><code>start</code></td><td>integer</td><td>yes</td><td>Its first register address.</td></tr>
+<tr><td><code>len</code></td><td>integer</td><td>yes</td><td>The bytes of address space it takes.</td></tr>
+<tr><td><code>counters</code></td><td>array of tables</td><td>no</td><td>Free-running 16-bit counters in it.</td></tr>
+<tr><td><code>fixed</code></td><td>array of tables</td><td>no</td><td>Word registers that always read one value.</td></tr>
+<tr><td><code>read_masks</code></td><td>array of tables</td><td>no</td><td>Register ranges whose reads keep only some bits of what was written.</td></tr>
+<tr><td><code>inputs</code></td><td>array of tables</td><td>no</td><td>Input pins on its byte registers, driven from outside the board.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each entry of the four lists also takes <code>evidence</code> and <code>note</code> (strings, optional):</p>
+<ul>
+<li><code>counters</code>: <code>address</code> (integer, required), <code>hz</code> (float, required: the counting rate).</li>
+<li><code>fixed</code>: <code>address</code> (integer, required), <code>value</code> (integer 0–65535, required: what it reads).</li>
+<li><code>read_masks</code>: <code>start</code> and <code>end</code> (integers, required: the word registers from <code>start</code> up to,
+not including, <code>end</code>), <code>mask</code> (integer, required: the bits a read keeps).</li>
+<li><code>inputs</code>: <code>address</code> (integer, required: the byte register), <code>mask</code> (integer 0–255, required:
+the input pins), <code>levels</code> (integer, default 0: their levels until something drives them).</li>
+</ul>
+<h4 id="tpu"><a class="header" href="#tpu"><code>tpu</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>function</code></td><td>integer</td><td>yes</td><td>The TPU function number. Which number does what is data, never code.</td></tr>
+<tr><td><code>kinds</code></td><td>array of inline tables</td><td>yes</td><td>What the function does, one or more behaviours below.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each behaviour names its <code>kind</code>; every other field of it is required. A word is one of the
+channel’s eight 16-bit parameter words (0–7).</p>
+<ul>
+<li><code>kind = "stamp_on_request"</code>: on host service request <code>hsr</code>, the time (TCR1) is written to
+word <code>word</code>.</li>
+<li><code>kind = "done_flag"</code>: when a host service request is done, <code>mask</code> is set in word <code>word</code>.</li>
+<li><code>kind = "holds"</code>: word <code>word</code> holds <code>value</code>, as the function leaves it when its input is at
+its nominal value.</li>
+<li><code>kind = "counts"</code>: word <code>word</code> is a free-running count at <code>hz</code>.</li>
+<li><code>kind = "serial_out"</code>: a serial output. On host service <code>hsr</code> the bytes in words from
+<code>data_word</code> (high byte first) go out, as many as bits 8–11 of word <code>count_word</code> say.
+<code>done_mask</code> in word <code>done_word</code> is the channel’s ready flag, set when the last bit is out:
+<code>bits</code> bit times a byte, a bit time being word <code>bit_word</code> in TCR1 ticks.</li>
+<li><code>kind = "serial_in"</code>: a serial input. A frame arriving is put in the words from <code>data_word</code>
+and the channel’s interrupt is raised.</li>
+</ul>
+<h4 id="analog"><a class="header" href="#analog"><code>analog</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>What the input is.</td></tr>
+<tr><td><code>channel</code></td><td>integer</td><td>yes</td><td>The analog (QADC) channel.</td></tr>
+<tr><td><code>volts</code></td><td>float</td><td>yes</td><td>Its voltage, 0 to the 5 V reference.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="crank"><a class="header" href="#crank"><code>crank</code></a></h4>
+<p>The decoder times the engine definition’s crank wheel (wired as <code>crank</code> in
+<a href="#simwiring"><code>[sim.wiring]</code></a>): its tooth count comes from that wheel, which must have evenly
+spaced teeth, none missing, turning with the crank.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>period</code></td><td>table</td><td>yes</td><td>The register the decoder keeps the last tooth’s period in.</td></tr>
+<tr><td><code>reference</code></td><td>table</td><td>yes</td><td>The reference interrupt raised every few teeth.</td></tr>
+<tr><td><code>tpu</code></td><td>table</td><td>no</td><td>A TPU channel the teeth are also timed on.</td></tr>
+<tr><td><code>cam</code></td><td>table</td><td>no</td><td>How the controller sees the cam. Needs a cam wheel wired as <code>cam</code>.</td></tr>
+<tr><td><code>position</code></td><td>table</td><td>no</td><td>A chip on the serial bus that answers which tooth of the turn the crank is at.</td></tr>
+<tr><td><code>outputs</code></td><td>table</td><td>no</td><td>Where fuel and spark are read at each reference.</td></tr>
+<tr><td><code>teeth</code></td><td>integer</td><td>no</td><td>Teeth on the wheel; set from the engine’s crank wheel, so leave it out.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every table below also takes <code>evidence</code> and <code>note</code> (strings, optional), except
+<code>injection_end</code> and <code>port_c</code>.</p>
+<ul>
+<li><code>period</code>: <code>address</code> (integer, required), <code>hz</code> (float, required: the rate it counts at).</li>
+<li><code>reference</code>:
+<ul>
+<li><code>every</code> (integer, required): teeth between references.</li>
+<li><code>tooth</code> (integer, default 0): the tooth the first reference comes on.</li>
+<li><code>level</code> (integer, required): the interrupt level.</li>
+<li><code>vector</code> (integer, default 0): the interrupt vector; 0 means an autovector.</li>
+<li><code>ack_address</code>, <code>ack_mask</code> (integers, required): writing any of the mask’s bits to the
+address acknowledges the interrupt.</li>
+<li><code>tpu_channel</code> (integer, optional): a TPU channel whose interrupt flag is raised at each
+reference too.</li>
+</ul>
+</li>
+<li><code>tpu</code>: <code>channel</code>, <code>time_word</code> (the last tooth’s time), <code>period_word</code> (its period in TCR1
+ticks); integers, all required.</li>
+<li><code>cam</code>:
+<ul>
+<li><code>levels</code> (array of tables): register bits that read the cam’s level, each <code>address</code> and
+<code>mask</code> (integers, required) and <code>lag</code> (integer, default 0: the level as it was this many
+teeth ago, a latch).</li>
+<li><code>counters</code> (array of tables): 16-bit registers counting the cam’s edges, each <code>address</code>
+(integer, required) and <code>rising</code> (boolean, required: rising edges, else falling).</li>
+<li><code>tpu</code> (table): a TPU channel the cam is wired to, <code>channel</code>, <code>level_word</code> and
+<code>level_mask</code> (integers, required): its level shows in that word, and it interrupts on the
+cam’s first rising edge.</li>
+<li><code>rise</code>, <code>high</code> (integers): where the cam is high, in crank teeth; set from the engine’s
+cam wheel, so leave them out.</li>
+</ul>
+</li>
+<li><code>position</code>:
+<ul>
+<li><code>pcs</code> (integer, required): the chip select pattern it answers to.</li>
+<li><code>port_c</code> (inline table, optional): its chip select pin on port C, <code>bit</code> (integer,
+required) and <code>level</code> (integer, default 0: selected at this level).</li>
+<li><code>command</code> (integer, required): the question it answers; anything else it answers 0.</li>
+<li><code>shift</code> (integer, required): the tooth is answered shifted left this far.</li>
+<li><code>bits</code> (integer, optional): the question’s length in bits.</li>
+</ul>
+</li>
+<li><code>outputs</code>:
+<ul>
+<li><code>chip</code> (string, required): the external chip (from <code>chips</code>) holding the registers.</li>
+<li><code>injectors</code> (integer, required): the first injector pulse word, one word per cylinder
+in firing order.</li>
+<li><code>injector_hz</code> (float, required): the rate the pulse words count in.</li>
+<li><code>injector_offset</code> (integer, optional): a register the chip adds to every pulse.</li>
+<li><code>spark</code> (integer, required): the spark word, the angle after the reference in 1/256 of
+a tooth.</li>
+<li><code>spark_offset</code> (integer, default 0): added to the spark word.</li>
+<li><code>injection_btdc</code> (float, optional): the end of injection, crank degrees before the
+cylinder’s top dead centre (0–720). Without it a pulse goes into the port at once.</li>
+<li><code>injection_end</code> (inline table, optional): where the controller writes its own end of
+injection, used in place of <code>injection_btdc</code> once written: <code>whole</code> and <code>fraction</code>
+(integers, required: the registers holding whole units and 1/256 parts) and <code>degrees</code>
+(float, required: crank degrees in a unit).</li>
+</ul>
+</li>
+</ul>
+<h4 id="frequencies"><a class="header" href="#frequencies"><code>frequencies</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The input’s name, used by sensors and speed sensors.</td></tr>
+<tr><td><code>count_address</code></td><td>integer</td><td>yes</td><td>The 16-bit register counting its edges.</td></tr>
+<tr><td><code>time_address</code></td><td>integer</td><td>yes</td><td>The 16-bit register holding the last edge’s time.</td></tr>
+<tr><td><code>clock_hz</code></td><td>float</td><td>yes</td><td>The clock that time counts in, Hz.</td></tr>
+<tr><td><code>hz</code></td><td>float</td><td>no (default 0)</td><td>The signal’s frequency at start, Hz.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="serial_throttle"><a class="header" href="#serial_throttle"><code>serial_throttle</code></a></h4>
+<p>The module moves the engine’s throttle plate to the rotation the controller commands, with a
+lag, and answers each command with where the plate is and where the pedal is. A field is the
+low <code>bits</code> of the big-endian 16-bit word at <code>byte</code> of a frame: an inline table
+<code>{ byte = …, bits = … }</code>, both required.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>What the module is.</td></tr>
+<tr><td><code>command_channel</code></td><td>integer</td><td>yes</td><td>The TPU channel the controller sends its commands on (a <code>serial_out</code> function).</td></tr>
+<tr><td><code>reply_channel</code></td><td>integer</td><td>yes</td><td>The TPU channel it hears the answers on (a <code>serial_in</code> function).</td></tr>
+<tr><td><code>reply_ms</code></td><td>float</td><td>yes</td><td>How long after the command the answer arrives, ms.</td></tr>
+<tr><td><code>command</code></td><td>field</td><td>yes</td><td>Where the command frame carries the rotation.</td></tr>
+<tr><td><code>rotation_raw</code></td><td>[float, float]</td><td>yes</td><td>Raw values at rotation 0 and 1, for the command and the position alike.</td></tr>
+<tr><td><code>opening</code></td><td>array of [float, float]</td><td>yes</td><td>The plate opening (0–1) against rotation (0–1), points in rising rotation.</td></tr>
+<tr><td><code>lag_ms</code></td><td>float</td><td>yes</td><td>The plate’s time constant, ms.</td></tr>
+<tr><td><code>reply_len</code></td><td>integer</td><td>yes</td><td>The answer’s length, bytes.</td></tr>
+<tr><td><code>position</code></td><td>field</td><td>yes</td><td>Where the answer reports the plate’s rotation.</td></tr>
+<tr><td><code>set</code></td><td>array of [integer, integer]</td><td>no</td><td>Bits always set in the answer: [byte, bits].</td></tr>
+<tr><td><code>echo</code></td><td>array of [integer, integer]</td><td>no</td><td>Bits copied from the command into the answer: [byte, mask].</td></tr>
+<tr><td><code>pedal</code></td><td>inline table</td><td>no</td><td>Where the answer reports the pedal: <code>field</code> (a field) and <code>raw</code> ([float, float]: raw values at rest and fully down).</td></tr>
+<tr><td><code>checksum</code></td><td>inline table</td><td>no</td><td>The answer’s check byte: <code>kind = "negated_sum"</code> and <code>byte</code>, the byte that makes all bytes before it and itself sum to zero.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="spi"><a class="header" href="#spi"><code>spi</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>What the chip is.</td></tr>
+<tr><td><code>answer</code></td><td>integer</td><td>yes</td><td>The word it answers every transfer with.</td></tr>
+<tr><td><code>pcs</code></td><td>integer</td><td>no</td><td>The chip select pattern it answers to (any, if left out).</td></tr>
+<tr><td><code>port_c</code></td><td>inline table</td><td>no</td><td>Its chip select pin on port C: <code>bit</code> (required) and <code>level</code> (default 0).</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>no</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="transmission"><a class="header" href="#transmission"><code>transmission</code></a></h4>
+<p><code>[sim.board.transmission]</code> wires a transmission the controller shifts itself to the board.
+It is used with <code>[sim] vehicle</code>, whose transmission definition supplies the gearbox and the
+solenoid table (see <a href="transmissions.html">Transmissions</a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>solenoids</code></td><td>array of tables</td><td>yes</td><td>The shift solenoid outputs, one per solenoid the transmission definition names.</td></tr>
+<tr><td><code>range</code></td><td>array of tables</td><td>yes</td><td>The switches the selector moves. The first one’s positions are the selector’s positions.</td></tr>
+<tr><td><code>output_speed</code></td><td>table</td><td>no</td><td>The output shaft speed sensor.</td></tr>
+<tr><td><code>input_speed</code></td><td>table</td><td>no</td><td>The input (turbine) shaft speed sensor.</td></tr>
+<tr><td><code>converter_clutch</code></td><td>table</td><td>no</td><td>The converter clutch’s PWM output: its duty is the clutch’s apply.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The entries below also take <code>evidence</code> and <code>note</code> (strings, optional), except <code>positions</code>.</p>
+<ul>
+<li><code>solenoids</code>: <code>name</code> (string, required: the transmission definition’s name for it),
+<code>address</code> (integer, required: a byte register), <code>bit</code> (integer, required), <code>on</code>
+(integer, default 1: the level that means on).</li>
+<li><code>range</code>: <code>name</code> (string, required), <code>address</code> (integer, required: a byte register on one
+of the board’s <code>chips</code>), <code>mask</code> (integer, required: its input pins), <code>positions</code> (array of
+inline tables, required):
+<ul>
+<li><code>lever</code> (string, required): the selector position: <code>P</code>, <code>R</code>, <code>N</code>, or any forward
+position such as <code>D</code>, <code>3</code>, <code>2</code>, <code>1</code>.</li>
+<li><code>levels</code> (integer, required): the levels the switch puts on its pins there.</li>
+</ul>
+</li>
+<li><code>output_speed</code>, <code>input_speed</code>:
+<ul>
+<li><code>pulses_per_rev</code> (float, required): pulses per shaft turn.</li>
+<li>Counted by a TPU channel: <code>tpu_channel</code> (integer), <code>count_word</code> (integer, default 0) and
+<code>count_mask</code> (integer, default 0xFF): where its edge count is; <code>time_word</code> (integer,
+default 1): the word holding the last edge’s time; <code>time_hz</code> (float, default the TCR1
+rate): the clock that time counts.</li>
+<li>Or counted by a frequency input: <code>frequency</code> (string): a <code>frequencies</code> name.</li>
+</ul>
+</li>
+<li><code>converter_clutch</code>: <code>period_address</code> and <code>on_address</code> (integers, required): the word
+registers holding the PWM’s period and its on time.</li>
+</ul>
+<h3 id="simwiring"><a class="header" href="#simwiring"><code>[sim.wiring]</code></a></h3>
+<p>The controller’s wiring to its engine. The simulator merges it into the engine definition’s
+<code>[sim]</code> (see <a href="engines.html">Engines</a>), so the engine’s mechanics stay in one file and each
+controller wires them its own way. A key not listed here that the engine’s <code>[sim]</code> takes
+replaces the engine’s value for this controller.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>wheels</code></td><td>table of strings</td><td>no</td><td>Each engine wheel, by its name in the engine definition, to the input that reads it. A wheel left out is not read. SH7058: a timer input such as <code>"TIA0"</code> or <code>"TI1E"</code>. MC68336: <code>"crank"</code> or <code>"cam"</code>, the crank decoder’s roles.</td></tr>
+<tr><td><code>injectors</code></td><td>array of strings</td><td>no</td><td>SH7058: the injector output pins, by cylinder (the first is cylinder 1), such as <code>"TO8A"</code>.</td></tr>
+<tr><td><code>spark</code></td><td>array of strings</td><td>no</td><td>SH7058: the coil output pins, such as <code>"PULS0"</code>. With one pin per cylinder each fires its own cylinder; otherwise a spark fires the cylinder whose top dead centre is next.</td></tr>
+<tr><td><code>coil_active_low</code></td><td>boolean</td><td>no (default false)</td><td>SH7058: the coils charge while their pins are low and fire as they rise.</td></tr>
+<tr><td><code>throttle_motor</code></td><td>inline table</td><td>no</td><td>SH7058: an electronic throttle’s H-bridge, <code>open</code> and <code>close</code>, each [duty register, cycle register]. The springs and response come from the engine’s <code>[sim.throttle_body]</code>, which must exist.</td></tr>
+<tr><td><code>phasers</code></td><td>table</td><td>no</td><td>SH7058: each cam phaser’s solenoid, by the name of the wheel it turns: [duty register, cycle register]. The wheel must be wired, and the engine must have <code>[sim.cam_phaser]</code>.</td></tr>
+<tr><td><code>evap</code></td><td>inline table</td><td>no</td><td>SH7058: the EVAP valves’ drives, <code>purge</code> and <code>vent</code> (forms below). The system itself is the engine’s <code>[sim.evap]</code>, which must exist.</td></tr>
+<tr><td><code>sensors</code></td><td>array of tables</td><td>no</td><td><code>[[sim.wiring.sensors]]</code>: sensors the engine drives.</td></tr>
+</tbody>
+</table>
+</div>
+<p>An MC68336 board reads fuel and spark from <code>[sim.board.crank.outputs]</code> and moves its throttle
+through <code>[sim.board.serial_throttle]</code>, so it takes no <code>injectors</code>, <code>spark</code>,
+<code>throttle_motor</code>, <code>phasers</code> or <code>evap</code>.</p>
+<p>An EVAP drive (<code>purge</code>, <code>vent</code>) is an inline table in one of three forms:</p>
+<ul>
+<li><code>{ duty = …, cycle = … }</code>: a PWM output’s duty and cycle registers.</li>
+<li><code>{ pin = "…", active_low = … }</code>: a timer output pin, driven for its share of the time high
+(low with <code>active_low = true</code>).</li>
+<li><code>{ register = …, mask = …, active_low = … }</code>: a port output bit, driven while high (low with
+<code>active_low = true</code>).</li>
+</ul>
+<p><code>active_low</code> defaults to false. The vent valve closes when driven.</p>
+<h4 id="simwiringsensors"><a class="header" href="#simwiringsensors"><code>[[sim.wiring.sensors]]</code></a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>quantity</code></td><td>string</td><td>yes</td><td>What the sensor reads (list below).</td></tr>
+<tr><td><code>curve</code></td><td>array of [float, float]</td><td>yes</td><td>[quantity, volts] points in rising quantity; straight lines between them, held flat beyond the ends. For a <code>frequency</code> sensor the second value is hertz.</td></tr>
+<tr><td><code>channel</code></td><td>integer</td><td>no (default 0)</td><td>The A/D channel.</td></tr>
+<tr><td><code>position</code></td><td>integer</td><td>no</td><td>SH7058: the multiplexer position the sensor sits behind on <code>channel</code>.</td></tr>
+<tr><td><code>frequency</code></td><td>string</td><td>no</td><td>MC68336: a <code>[[sim.board.frequencies]]</code> name the sensor drives instead of an analog channel.</td></tr>
+<tr><td><code>cylinders</code></td><td>array of integers</td><td>no</td><td><code>lambda</code>: the cylinders whose exhaust it reads (a bank’s sensor); none means every cylinder’s last firing. <code>lambda_post</code>: the catalyst it sits after, the one in the engine’s <code>[[sim.catalysts]]</code> with these cylinders.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Quantities: <code>rpm</code>; <code>maf_gps</code> (air mass flow, g/s); <code>throttle</code> (plate opening 0–1); <code>pedal</code>
+(accelerator 0–1); <code>map_kpa</code> (manifold pressure, kPa absolute); <code>baro_kpa</code>; <code>coolant_c</code>;
+<code>intake_c</code>; <code>fuel_c</code>; <code>steering_mpa</code> (power steering pressure); <code>battery_v</code>; <code>battery_a</code>
+(battery current); <code>lambda</code>; <code>lambda_post</code> (after the catalyst); <code>evap_kpa</code> (the EVAP vapour
+space’s pressure, kPa absolute).</p>
+<h3 id="simsoftware"><a class="header" href="#simsoftware"><code>[[sim.software]]</code></a></h3>
+<p>One entry per software version the controller runs. An image is matched to the one entry
+whose every signature it holds; the entry’s holds, faults and named values then apply to
+that image’s runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>The software’s name, such as its software id or OS number.</td></tr>
+<tr><td><code>match</code></td><td>array of inline tables</td><td>yes</td><td>The bytes that identify its images; all must hold. An empty list identifies nothing.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text, added to the controller’s note for its runs.</td></tr>
+<tr><td><code>ram_test</code></td><td>array of integers</td><td>no</td><td>The addresses of the store instructions in the software’s RAM self-test. Their stores pass every hold, so the self-test sees RAM behave as RAM.</td></tr>
+<tr><td><code>hold</code></td><td>array of tables</td><td>no</td><td><code>[[sim.software.hold]]</code>: RAM held for a run.</td></tr>
+<tr><td><code>faults</code></td><td>table</td><td>no</td><td><code>[sim.software.faults]</code>: where the software keeps its fault records.</td></tr>
+<tr><td><code>ram</code></td><td>array of tables</td><td>no</td><td><code>[[sim.software.ram]]</code>: named RAM values to show.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each <code>match</code> entry: <code>at</code> (integer, required: the image offset) and exactly one of <code>bytes</code>
+(string of hex digits, two per byte; spaces allowed) or <code>text</code> (string).</p>
+<h4 id="simsoftwarehold"><a class="header" href="#simsoftwarehold"><code>[[sim.software.hold]]</code></a></h4>
+<p>A hold keeps RAM bits at a value for a whole run, so the simulated engine runs where the
+software would wait for a device or partner the simulator does not model. It changes nothing
+in the image. The bring-up guide’s rule is to replace each hold with the device it stands in
+for once that device is known.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>address</code></td><td>integer</td><td>yes</td><td>The RAM byte.</td></tr>
+<tr><td><code>mask</code></td><td>integer</td><td>no (default 0xFF)</td><td>The bits held.</td></tr>
+<tr><td><code>value</code></td><td>integer</td><td>yes</td><td>The value those bits are held at.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>What the held state is and why it is needed.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="simsoftwarefaults"><a class="header" href="#simsoftwarefaults"><code>[sim.software.faults]</code></a></h4>
+<p>Record <code>n</code> is <code>record_size</code> bytes at <code>records + n × record_size</code> in RAM; 0 means no fault
+stored or pending. Its trouble code is the 16-bit word at <code>code_at</code> in entry <code>n</code> of the code
+table, which has <code>code_size</code>-byte entries from <code>codes</code> in the image. The word is in SAE form:
+the top two bits choose P, C, B or U.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>records</code></td><td>integer</td><td>yes</td><td>RAM address of record 0.</td></tr>
+<tr><td><code>record_size</code></td><td>integer</td><td>yes</td><td>Bytes per record.</td></tr>
+<tr><td><code>count</code></td><td>integer</td><td>yes</td><td>How many records there are.</td></tr>
+<tr><td><code>codes</code></td><td>integer</td><td>yes</td><td>Image offset of the code table.</td></tr>
+<tr><td><code>code_size</code></td><td>integer</td><td>yes</td><td>Bytes per code table entry.</td></tr>
+<tr><td><code>code_at</code></td><td>integer</td><td>yes</td><td>Offset of the code word in an entry.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>Free text.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="simsoftwareram"><a class="header" href="#simsoftwareram"><code>[[sim.software.ram]]</code></a></h4>
+<p>A RAM value worth watching, shown as <code>raw × scale + offset</code> in <code>unit</code>, or one bit of it.
+The virtual car’s inside view and the simulation sessions show these by name.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>string</td><td>yes</td><td>What the value is.</td></tr>
+<tr><td><code>address</code></td><td>integer</td><td>yes</td><td>Its first byte.</td></tr>
+<tr><td><code>size</code></td><td>integer</td><td>no (default 1)</td><td>Bytes, big-endian: 1, 2 or 4.</td></tr>
+<tr><td><code>signed</code></td><td>boolean</td><td>no (default false)</td><td>Read as a signed number.</td></tr>
+<tr><td><code>bit</code></td><td>integer</td><td>no</td><td>Show this bit (0–31) alone, as 0 or 1; <code>scale</code> and <code>offset</code> are then not used.</td></tr>
+<tr><td><code>scale</code></td><td>float</td><td>no (default 1)</td><td>Multiplies the raw value.</td></tr>
+<tr><td><code>offset</code></td><td>float</td><td>no (default 0)</td><td>Added after scaling.</td></tr>
+<tr><td><code>unit</code></td><td>string</td><td>no</td><td>The unit shown.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td>Evidence grade.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>no</td><td>How the value was found and how it is scaled.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="simchecks"><a class="header" href="#simchecks"><code>[sim.checks]</code></a></h3>
+<p>Limits for the technician checks the virtual car runs (<code>patina-bench --check</code>, and the
+bench’s <code>run_checks</code> MCP tool): what a healthy car on this controller does. Without a limit, a
+check reports what it measured and fails only on what is wrong for any car, such as a stall
+or a pending trouble code.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>idle_rpm</code></td><td>inline table</td><td>no</td><td>Mean engine speed in park, rpm: <code>min</code> and <code>max</code>.</td></tr>
+<tr><td><code>free_rev_min_rpm</code></td><td>inline table</td><td>no</td><td>The highest engine speed in neutral at full pedal, rpm: <code>value</code> is the least it must reach.</td></tr>
+<tr><td><code>stall_rpm</code></td><td>inline table</td><td>no</td><td>The highest engine speed in drive at full pedal against the brake, rpm: <code>min</code> and <code>max</code>.</td></tr>
+<tr><td><code>pull_min_kmh</code></td><td>inline table</td><td>no</td><td>The road speed reached in 30 s at full throttle from rest, km/h: <code>value</code> is the least.</td></tr>
+<tr><td><code>pull_min_gear</code></td><td>inline table</td><td>no</td><td>The highest gear reached in that pull: <code>value</code> is the least.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each limit is an inline table:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Required</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>value</code></td><td>float</td><td>no</td><td>The least the measurement may be (used when <code>min</code> is not given).</td></tr>
+<tr><td><code>min</code></td><td>float</td><td>no</td><td>The least the measurement may be.</td></tr>
+<tr><td><code>max</code></td><td>float</td><td>no</td><td>The most the measurement may be.</td></tr>
+<tr><td><code>evidence</code></td><td>string</td><td>yes</td><td><code>M</code>, <code>O</code>, <code>I</code>, <code>D</code> or <code>W</code>.</td></tr>
+<tr><td><code>source</code></td><td>string</td><td>no</td><td>Where the limit comes from; shown with the check’s result.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="what-is-checked"><a class="header" href="#what-is-checked">What is checked</a></h2>
+<p>The simulator checks <code>[sim]</code> each time it loads the controller’s rig (the virtual car,
+<code>sim_open</code>, the analysis tools that run an image). <code>patina defs</code> loads every rig the same way,
+once for each <code>[[sim.software]]</code> entry and once without, so it finds all of the following
+before anything runs. Loading refuses:</p>
+<ul>
+<li>An unknown key anywhere in <code>[sim]</code>, <code>[sim.board]</code>, <code>[sim.wiring]</code> (after it is merged into
+the engine’s <code>[sim]</code>) and <code>[[sim.software]]</code>, with the table’s name. The exceptions are the
+<code>kinds</code> of a <code>tpu</code> function, whose unknown fields are ignored, and <code>[sim.checks]</code>, checked
+as described below.</li>
+<li>A <code>cpu</code> other than <code>sh7058</code> or <code>mc68336</code>.</li>
+<li>An <code>engine</code> that is not an engine definition, or one with no <code>[sim]</code> section.</li>
+<li>A <code>match</code> entry with both or neither of <code>bytes</code> and <code>text</code>, or <code>bytes</code> that are not hex
+digits two per byte, in any software entry.</li>
+<li>An <code>evidence</code> on a hold, a fault table or a RAM value other than <code>M</code>, <code>O</code>, <code>I</code>, <code>D</code> or <code>W</code>,
+in any software entry.</li>
+<li>A sensor <code>quantity</code> the engine does not have, and a <code>lambda_post</code> sensor whose <code>cylinders</code>
+match no catalyst’s.</li>
+<li>SH7058: a <code>pulses</code> input that is not one of the chip’s timer inputs, or a wheel wired to an
+input the chip does not have; an <code>injectors</code> or <code>spark</code> pin that is not one of the chip’s
+outputs (<code>TO1A</code>…, <code>TO8A</code>–<code>TO8P</code>, <code>PULS0</code>–<code>PULS7</code>) or a bit of the board’s <code>outputs</code>
+registers (<code>F754.2</code>).</li>
+<li>A <code>wheels</code> entry naming a wheel the engine does not have; <code>throttle_motor</code>, <code>phasers</code> or
+<code>evap</code> when the engine has no <code>[sim.throttle_body]</code>, <code>[sim.cam_phaser]</code> or <code>[sim.evap]</code>; a
+phaser on a wheel that is not wired.</li>
+<li>MC68336: <code>[sim.wiring]</code> without an <code>engine</code>; an engine without a crank decoder on the board;
+no wheel wired <code>crank</code>, or a crank wheel with missing or uneven teeth or not turning with the
+crank; a decoder <code>cam</code> with no wheel wired <code>cam</code>; an engine with no firing order.</li>
+<li>MC68336 with a <code>vehicle</code>: a vehicle that does not exist, or whose engine controller and
+engine are not this controller and its <code>engine</code>; a transmission with no solenoid table; a
+solenoid the transmission names that <code>transmission.solenoids</code> does not wire; no <code>range</code>
+switch, a first switch with no <code>P</code>, another switch missing a position the first has; a speed
+sensor on a <code>frequency</code> the board does not have; no <code>transmission</code> on the board.</li>
+</ul>
+<p>When the board is built for a run, the simulator also refuses an MC68336 <code>analog</code> channel the
+chip does not have and a <code>crank.outputs.chip</code> that is not one of <code>chips</code>. Moving the selector
+fails if a <code>range</code> switch’s register is on none of the board’s <code>chips</code>.</p>
+<p><code>patina defs</code> and the technician checks refuse a <code>[sim.checks]</code> key other than the five limits
+above, an unknown key in a limit, and an <code>evidence</code> other than <code>M</code>, <code>O</code>, <code>I</code>, <code>D</code> or <code>W</code>.</p>
+<p><code>patina defs</code> warns, and still succeeds, when:</p>
+<ul>
+<li>The engine has <code>[sim.throttle_body]</code>, <code>[sim.cam_phaser]</code> or <code>[sim.evap]</code> and the wiring has
+no <code>throttle_motor</code>, <code>phasers</code> or <code>evap</code>: the simulator runs without that part (no
+electronic throttle, cams fixed, EVAP valves at rest).</li>
+<li>An SH7058 controller names a <code>vehicle</code>, which only an MC68336 board reads.</li>
+</ul>
+<p>Some mistakes are still not caught, so check a new rig by running it: <code>frequency</code> sensors are
+ignored on an SH7058 board, and <code>diagnostic_can</code>, <code>position</code> and the SH7058-only wiring keys
+on an MC68336 board.</p>
+<h2 id="related"><a class="header" href="#related">Related</a></h2>
+<ul>
+<li><a href="../../howto/bring-up.html">Bring up a controller in the simulator</a>: the method, and which
+board devices a symptom calls for</li>
+<li><a href="../../concepts/simulator.html">The simulator and the virtual car</a></li>
+<li><a href="../../howto/virtual-car.html">Run the virtual car</a></li>
+<li><a href="controllers.html">Controllers</a>: the rest of a controller definition</li>
+<li><a href="engines.html">Engines</a>: the engine’s <code>[sim]</code> that <code>[sim.wiring]</code> is merged into</li>
+<li><a href="vehicles.html">Vehicles</a>: the buses and other controllers around a controller in the virtual car</li>
+<li><a href="transmissions.html">Transmissions</a>: the solenoid table a <code>[sim.board.transmission]</code> wires</li>
+<li><a href="../../concepts/evidence-grades.html">Evidence grades</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../reference/definitions/controllers.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../reference/definitions/tables.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../reference/definitions/controllers.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../reference/definitions/tables.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

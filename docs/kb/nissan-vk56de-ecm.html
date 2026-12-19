@@ -1,0 +1,552 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Nissan VK56DE ECM (9GC4B) - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/kb/nissan-vk56de-ecm.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="nissan-vk56de-ecm-software-9gc4b"><a class="header" href="#nissan-vk56de-ecm-software-9gc4b">Nissan VK56DE ECM (software 9GC4B)</a></h1>
+<p>The engine control module of the 2011 Nissan Armada’s VK56DE 5.6 L V8, running software 9GC4B,
+which no other tool’s definition describes. Its processor is a Renesas SH7058 [I: not yet read
+from a unit]; the 9GC4B image (1 MB) boots and runs on Patina’s emulated SH7058 board [O].
+Almost everything here was learned by running that image in the emulator, turning a simulated
+engine for it and asking it for its own readings over OBD-II, and by reading its code with
+Patina’s discovery tools. The CAN protocol it shares with the VQ40DE’s 9CJ3A ECM comes from
+AllDogs’ decode of that ECM, partly checked again in the 9GC4B. Register meanings come from a
+community SH7058 header, not the Renesas manual. The software id <code>9GC4B</code> sits at <code>0x7000</code>
+(also <code>0x8205</code>, <code>0xD15C</code>) [O].</p>
+<p><strong>In Patina:</strong> controller <code>nissan-ecm-vk56de-armada-2011</code> (its <code>[flash]</code> method and its <code>[sim]</code>
+board, wiring and software), engine <code>vk56de</code>, message sets <code>nissan-legacy-pt</code> and
+<code>nissan-legacy-body</code>, vehicle <code>nissan-armada-2011</code>, patch <code>nissan-9gc4b-8gear</code>. The image runs
+in the virtual car (<code>patina-bench</code>), in simulation sessions (<code>sim_open</code> / <code>sim_run</code>) and in the technician
+checks (<code>patina-bench --check</code>). Patina’s flash engine reads and writes it through its own boot
+loader, so far only on the emulated ECM.</p>
+<p><strong>Full notes:</strong> <code>notes/KNOWLEDGE.md</code> §2a and §2c in the repository, with every routine address
+and the corrections made along the way.</p>
+<p>Grades are explained in <a href="../concepts/evidence-grades.html">Evidence grades</a>. “O, simulator” is
+the real firmware’s behaviour against Patina’s simulated engine or vehicle.</p>
+<h2 id="engine-position"><a class="header" href="#engine-position">Engine position</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Crank: ATU0 input capture A (TIA0), falling edges, vector 84; teeth 10° apart; a gap is an interval at least 1.5 × the previous one, looked for after 14 teeth</td><td>O</td></tr>
+<tr><td>A 36-position wheel missing positions 17 and 35 (“36-1-1”) gives sync and the right speed</td><td>O (a forum note also names it, W); the real tooth widths and gap layout not confirmed, I</td></tr>
+<tr><td>Cylinder-ID cam: ATU1 capture E (TI1E), both edges, vector 100. The ECM expects groups of 1, 3, 4 and 2 edges, 90° of cam apart; a wrong sequence counts towards P0340 (above about 1000 rpm)</td><td>O</td></tr>
+<tr><td>Corrected: first modelled as groups of 1, 2, 3 and 4, which synchronised but set P0340 from 1000 rpm. The real cam wheel is not confirmed</td><td>O, simulator; the real wheel I</td></tr>
+<tr><td>Intake valve timing sensors: ATU4 captures TI4D (bank 1, vector 131) and TI4C (bank 2, vector 130); exactly one edge per alternate cylinder window, else P1140 / P1145</td><td>O (I for the real wheel)</td></tr>
+<tr><td>Firing order 1-8-7-3-6-5-4-2</td><td>O</td></tr>
+<tr><td>Cylinder 1’s compression TDC is 245° after the tooth-0 edge: there the advance at each spark equals PID <code>0x0E</code> within 0.5°, 650–4500 rpm</td><td>O</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="fuel-and-spark"><a class="header" href="#fuel-and-spark">Fuel and spark</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Injectors: ATU8 one-shot channels A–H = cylinders 1–8; width in 10 µs units × 3.125</td><td>O</td></tr>
+<tr><td>ATU8 channels O and P give 6 ms pulses every 102.5 ms; purpose unknown</td><td>O</td></tr>
+<tr><td>Injector opening time: 0.47 ms at 14 V, 0.09 ms more per volt below (0.81 ms cranking at 10 V)</td><td>O, simulator</td></tr>
+<tr><td>On a tip-in: a transient term (about +10 % for ~100 ms) and extra injections on single cylinders between the timed ones</td><td>O, simulator</td></tr>
+<tr><td>Coils: the advanced pulse controller’s pins PULS0–7 = cylinders 1–8. A coil charges while its pin is low (from ATU11’s compare B) and fires as it rises (compare A)</td><td>O</td></tr>
+<tr><td>Corrected: first read with the pins’ arming as charge and spark, giving a “dwell” of 4.3 ms falling to 0.5 ms; the spark times were right</td><td>O</td></tr>
+<tr><td>Scheduled dwell 4.3 ms at 650 rpm, 4.2 ms at 2000, 3.6 ms at 3500</td><td>O</td></tr>
+<tr><td>Advance with the engine held: −7° at 650 rpm, 31° at 1000, 40–41° above; 32° cold, 24° warm at 650 rpm</td><td>O</td></tr>
+<tr><td>At a full charge and low speed the base calibration alone: 23° at 1720 rpm / 370 mg, −7° (its floor) at 1530 rpm / 713 mg</td><td>O</td></tr>
+<tr><td>With no immobilizer partner on the bus no coil charges</td><td>O</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Starting.</strong> All eight injectors fire at once (the priming shot) once a coolant-dependent
+count is reached in the start phase, which ends when the battery voltage taken at the start of
+cranking reads above 13.5 V (a charging alternator) and about 110 ms have passed [O]. Cranking
+fuel is about λ 0.2 at 20 °C [O, simulator]. Corrected 2026-12-16: first seen as a fuel cut; the
+simulator’s 14 V cranking supply ended the start phase before the priming shot.</p>
+<h2 id="airfuel-control"><a class="header" href="#airfuel-control">Air/fuel control</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Bank 1 air/fuel sensor: signal AN8, reference AN11; bank 2: AN20 and AN23. The ECM reads signal − reference, the reference clamped to 2.15–2.25 V (the sensor’s floating ground)</td><td>O</td></tr>
+<tr><td>Corrected 2026-12-16: AN11 / AN23 were first read as unknown inputs below which the ECM used a substitute lambda</td><td>O</td></tr>
+<tr><td>Closed loop on these sensors (fuel system status 2); bank 1 is the odd cylinders</td><td>O, simulator (numbering also W)</td></tr>
+<tr><td>Long-term trims (PIDs <code>0x07</code> / <code>0x09</code>): an 8 × 8 learned map per bank, limited to 90–110 %</td><td>O</td></tr>
+<tr><td>Learning starts after about a minute off idle in a drive; or at once with a long-term trim outside 80–125 %</td><td>O; the second route D</td></tr>
+<tr><td>P0101: measured over expected air must stay within about 0.6–1.4 at idle, 0.8–1.2 above, debounced 5 s</td><td>O</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="analog-inputs"><a class="header" href="#analog-inputs">Analog inputs</a></h2>
+<p>Found by setting each input from 0.2 to 4.8 V and reading the ECM’s own OBD-II values, and by
+the codes each raises when shorted. AN3 and AN15 sit behind an external 8-position multiplexer
+the firmware steps through. All [O] unless marked.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Input</th><th>What it is</th><th>PID / codes</th></tr>
+</thead>
+<tbody>
+<tr><td>AN3 pos. 0</td><td>coolant: 0.5 V → 123 °C, 1.0 V → 89, 2.0 V → 56, 3.5 V → 19, 4.5 V → −20 (Nissan’s published curve, W)</td><td><code>0x05</code>; P0117 / P0118</td></tr>
+<tr><td>AN3 pos. 1</td><td>intake air temperature, same conversion</td><td><code>0x0F</code>; P0112 / P0113</td></tr>
+<tr><td>AN3 pos. 2</td><td>fuel tank temperature</td><td>P0182 / P0183</td></tr>
+<tr><td>AN3 pos. 3</td><td>battery current: 2.5 V at 0 A, 0.245 A per count</td><td>P1550–P1554</td></tr>
+<tr><td>AN3 pos. 5</td><td>power steering pressure; above about 2.2 V the ECM raises idle for steering load</td><td>P0550</td></tr>
+<tr><td>AN3 pos. 6</td><td>read as barometric pressure (about 11.6 kPa per volt, 100 kPa at 4.0 V; 100 kPa substituted below 1.2 V) and as EVAP system pressure; so it is the EVAP sensor, reading absolute pressure [I]. Corrected 2026-12-17: first reported as on no input</td><td><code>0x33</code>; P0452 / P0453</td></tr>
+<tr><td>AN4</td><td>air flow: 0.5 V → 1.2 g/s, 1.0 → 3.9, 2.0 → 25, 3.0 → 83, 4.0 → 201, 4.8 → 355</td><td><code>0x10</code>; P0102 / P0103</td></tr>
+<tr><td>AN5 / AN17</td><td>accelerator pedal D / E: 25 % per volt from 1.0 V / 50 % per volt from 0.5 V</td><td><code>0x49</code> / <code>0x4A</code>; P2122 / P2123, P2127 / P2128, P2138</td></tr>
+<tr><td>AN6 / AN19</td><td>throttle position A / B: opposite slopes, 25 % per volt, zero at 0.6 V / 4.4 V</td><td><code>0x11</code> / <code>0x47</code>; P0222 / P0223, P0122 / P0123</td></tr>
+<tr><td>AN7</td><td>throttle sensor A amplified, 4 × V(AN6) − 1.22 V</td><td></td></tr>
+<tr><td>AN18</td><td>throttle sensor A again, compared with AN6</td><td>P0605</td></tr>
+<tr><td>AN2</td><td>throttle motor current, about 2.5 V at no current</td><td>P2118</td></tr>
+<tr><td>AN13</td><td>throttle motor relay output (a fraction of it)</td><td>P2100 / P2103</td></tr>
+<tr><td>AN8 / AN20, AN11 / AN23</td><td>air/fuel sensors bank 1 / bank 2, and their references</td><td><code>0x24</code> / <code>0x28</code></td></tr>
+<tr><td>AN15 pos. 3 / AN10</td><td>rear oxygen sensors bank 1 / bank 2</td><td><code>0x15</code> / <code>0x19</code></td></tr>
+<tr><td>AN14</td><td>battery voltage, 8.16 V per input volt (a byte of 80 mV steps, wrapping above 20.4 V)</td><td><code>0x42</code></td></tr>
+<tr><td>AN16</td><td>EVAP purge solenoid output read back</td><td>P0445 / P0444</td></tr>
+<tr><td>AN26 / AN27</td><td>knock sensors</td><td>P0327 / P0328, P0332 / P0333</td></tr>
+<tr><td>AN0, AN1</td><td>monitoring inputs (AN0 reads back a port bit the firmware toggles)</td><td>P0605</td></tr>
+<tr><td>AN12</td><td>a five-band switch ladder, like Nissan’s cruise-control switch [I]</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="companion-chips-on-the-board"><a class="header" href="#companion-chips-on-the-board">Companion chips on the board</a></h2>
+<p>Each found from the check that fails without it (<code>[sim.board]</code> in the controller definition).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Device</th><th>What the firmware checks</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>25-series serial EEPROM on SCI2, 4 KB</td><td>keeps the P0603 counter; the after-run writes it</td><td>O</td></tr>
+<tr><td>Three SPI chips on SCI3</td><td>each transfer returns the previous command</td><td>O; output-driver control registers, it reads like, I</td></tr>
+<tr><td>A chip on SCI0</td><td>while the throttle runs, bytes <code>0xAA</code> and <code>0x55</code> by turns, else P0605</td><td>O; what it is, I</td></tr>
+<tr><td>A 50 Hz pulse on timer input TI3D</td><td>its period; without it P0605</td><td>O; its source, I</td></tr>
+<tr><td>A heartbeat on port H bit 8</td><td>20 checks without a change raise P0605</td><td>O; modelled at 20 Hz, I</td></tr>
+<tr><td>Port H bit 0</td><td>held high, it lets the electronic throttle start</td><td>O; its source, I</td></tr>
+<tr><td>External watchdog on port L bit 5</td><td>toggled at least every 4 ms</td><td>O; timeout 50 ms taken, I</td></tr>
+<tr><td>Valve timing solenoid read-backs, port J bits 9 / 8</td><td>follow the commanded duty, else P0075 / P0081</td><td>O</td></tr>
+<tr><td>Key input port L bit 4; power relay hold port L bit 6</td><td></td><td>O</td></tr>
+<tr><td>Park / neutral switch, port H bit 2, low in P or N</td><td>unchanged through starting and driving: P0850 after about 70 s at 90 km/h; read high in P, the start phase ends at once (no start fuel cold or after a stall)</td><td>O; Nissan’s published logic agrees, W; the terminal’s battery voltage in P / N (Nissan, W) is read inverted. Corrected 2026-12-17: first not found, then wired high</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>After key-off</strong> the ECM holds its power relay, tests the throttle, the valve timing solenoids
+and its EEPROM writes, seals its back-up RAM, then stops feeding the external watchdog,
+expecting to be reset, about 5.5 s after key-off; a failed reset is P0605 at the next start [O].</p>
+<h2 id="electronic-throttle-and-idle"><a class="header" href="#electronic-throttle-and-idle">Electronic throttle and idle</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Idle air = warm-up terms + feedback + a learned value in back-up RAM (idle air volume learning)</td><td>O</td></tr>
+<tr><td>The throttle’s closed position is learned in the first after-run</td><td>O</td></tr>
+<tr><td>Closed-loop idle engages after 25 × 100 ms with engine speed, the plate’s air estimate and idle air steady</td><td>O</td></tr>
+<tr><td>Warm idle: 641 rpm in Neutral, 653 rpm in Drive with the transmission and body modules on the bus; about 795 rpm with no transmission (U0101)</td><td>O, simulator</td></tr>
+<tr><td>H-bridge motor on ATU6 PWM channels A (opens) and B (closes), cycle 320 counts</td><td>O</td></tr>
+<tr><td>Spring rest (“limp home”) calibrated at 56 counts, about 6 % open (6.2 % by the ECM’s reading)</td><td>O</td></tr>
+<tr><td>Key-on self-test: switches the motor relay and checks AN13 against AN14 (P2103, P2100)</td><td>O</td></tr>
+<tr><td>P2101 while the plate stays off its target; P2118 follows it</td><td>O</td></tr>
+<tr><td>After key-off: closed for about 1.4 s, swept to about half open and held, then released</td><td>O</td></tr>
+<tr><td>Out of gear the target is capped: 0.245 at half pedal, 0.314 at full</td><td>O</td></tr>
+<tr><td>All-zero torque bytes in the TCU’s <code>0x174</code> (B0–B2) hold the throttle near idle whatever the pedal; zeros read as −400 N·m</td><td>O, simulator</td></tr>
+<tr><td>Which of those torque values is a limit</td><td>not decoded, I</td></tr>
+</tbody>
+</table>
+</div>
+<p>Corrected 2026-12-16: first thought to need a chain of adaptive learning before it would open.
+It opens; the simulator’s held RAM had failed the ECM’s RAM self-test (P0605), which stops the
+throttle [O]. Corrected 2026-12-17: the self-test has three variants; one missed brought P0605
+back after 9 minutes of driving (the bench’s “won’t rev above 1200 rpm”), as did a model spring
+too weak to reach the full-pedal target (P2101, P2118); its gain is now 1.2 [I].</p>
+<h2 id="cam-phasers-intake-valve-timing"><a class="header" href="#cam-phasers-intake-valve-timing">Cam phasers (intake valve timing)</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Bank 1 / bank 2 timing solenoids: ATU7 PWM channels B / A</td><td>O</td></tr>
+<tr><td>With the target at rest the timing must be within ±26 units (2 a crank degree) of rest, else P0011 / P0021</td><td>O</td></tr>
+<tr><td>In gear the ECM asks for up to about 30° of crank advance at moderate load</td><td>O</td></tr>
+<tr><td>Its controller: feed-forward table, proportional and integral terms, scaled by battery voltage</td><td>O</td></tr>
+<tr><td>The simulator’s phaser: an integrating spool valve holding at 40 % duty</td><td>I</td></tr>
+<tr><td>With it the cams follow within a few degrees at 36–43 % duty; EGR/VVT completes; no P0011 / P0021</td><td>O, simulator</td></tr>
+<tr><td>Corrected 2026-12-17: with fixed cams P0011 / P0021 came within about 12 s; a proportional phaser model wound the controller up to 73 %</td><td>O, simulator</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="can"><a class="header" href="#can">CAN</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>OBD-II on HCAN1, the powertrain bus on the diagnostic connector: <code>0x7DF</code> / <code>0x7E0</code>, answers on <code>0x7E8</code></td><td>O</td></tr>
+<tr><td>Received-message table at <code>0x976C</code>: 36 entries, each with an age counter (+1 per receive pass, about 10 ms)</td><td>O</td></tr>
+<tr><td>Missing for 200 passes (about 2 s): <code>0x560</code> → U0101, <code>0x245</code> → P1212 and U1001, any other → U1001</td><td>O</td></tr>
+<tr><td>Codes it has but does not use under this calibration: <code>0x560</code> U1000, <code>0x358</code> U0140, <code>0x54C</code> U0164</td><td>O</td></tr>
+<tr><td>Reads the TCU’s <code>0x174</code>, <code>0x176</code>, <code>0x177</code>, <code>0x560</code> and the body’s <code>0x245</code>, <code>0x284</code>, <code>0x280</code>, <code>0x1A5</code>, <code>0x354</code>, <code>0x358</code>, <code>0x35D</code>, <code>0x625</code>, <code>0x342</code> (the gear report: <a href="nissan-ecm-tcu.html">Nissan ECM ↔ TCU interface</a>)</td><td>O</td></tr>
+<tr><td><code>0x180</code> B0:B1 and <code>0x1F9</code> B2:B3 = engine speed × 8; air flow feeds <code>0x160</code> / <code>0x180</code>; the pedal moves <code>0x180</code> B5:B6</td><td>O</td></tr>
+<tr><td>Road speed only from the meter’s <code>0x280</code> B4:B5 (0.01 km/h), reported as PID <code>0x0D</code>; the TCU’s <code>0x176</code> does not move it (corrected 2026-12-16: the message set had B3–B5 unused)</td><td>O, simulator</td></tr>
+<tr><td>Fuel level from <code>0x280</code> (10 bits, B2:B1); below raw 55 P0462</td><td>O</td></tr>
+<tr><td>P0607 is the CAN controller’s self-test, at start and about 0.64 s in</td><td>O</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="trouble-codes-and-readiness"><a class="header" href="#trouble-codes-and-readiness">Trouble codes and readiness</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Fact</th><th>Grade</th></tr>
+</thead>
+<tbody>
+<tr><td>Code table at <code>0x122E4</code>: 270 records, each a code and its monitor’s flag bit</td><td>O</td></tr>
+<tr><td>P0603 (back-up supply): an EEPROM counter, +3 on a start with RAM lost, −1 otherwise, reports at 10; a blank EEPROM reports it for four key cycles</td><td>O</td></tr>
+<tr><td>P0461: the first run after a battery disconnect reports it (pending), the next does not</td><td>O</td></tr>
+<tr><td>On a blank unit: P0603, P0461, and P1610 / P1612 (immobilizer, not investigated)</td><td>O</td></tr>
+<tr><td>Rear O2 voltage checks P0137 / P0157, P0138 / P0158 under load</td><td>O, simulator (meanings M, SAE J2012)</td></tr>
+<tr><td>Records with bit 2 of byte 4 set look like the readiness tests</td><td>I</td></tr>
+</tbody>
+</table>
+</div>
+<p>Readiness from cleared codes, driven in the VK56DE swap build [O, simulator]: misfire and components
+complete from the start; fuel system and EGR/VVT after about 35 s at 90 km/h; catalyst after
+about 8 minutes with coast-downs; O2 sensor and evap not in 25 minutes. Evap needs the tank,
+purge and vent, not modelled (corrected below: they are modelled now). The air/fuel
+delayed-response tests (P014C–P015D) are switched off by a calibration byte in 9GC4B [O]. The rear sensors’ slow-response test (P0139 / P0159)
+waits for the front mixture to stay on one side of the loop’s target for about 25 s [O], which
+the simulator’s loop never gives [O, simulator].</p>
+<p><strong>EVAP.</strong> The valves’ outputs [O]: the purge valve is ATU3 compare B, pin TO3B, pulsed once a
+period with a width of period × duty (<code>0xFFFF254A</code>) / 4000; the vent valve is port E bit 2
+(<code>0xFFFFF754</code>, mask <code>0x4</code>), high (closed) only while a leak test holds the system sealed.
+AN16 reads the purge valve’s circuit back.</p>
+<p>Corrected 2026-12-17: the tank, purge and vent are now modelled (the engine definition’s
+<code>[sim.evap]</code>, every value [I]), and the leak test runs [O, simulator unless marked]:</p>
+<ul>
+<li>In a steady 100 km/h cruise the ECM closes the vent and draws the system down through the
+purge valve to a vacuum of about 2.2 kPa [O, code]. A vacuum at or past about 2.8 kPa ends
+the test without a judgement [O, code].</li>
+<li>When the vacuum holds, the ECM shuts the purge, keeps the system sealed about 28 s, opens
+the vent, and reports P0455, P0456 / P1456 and P0442 / P1442 passed.</li>
+<li>A leak is not judged in the drive that has it: with 0.8 mm² (about a 1 mm hole) or 10 mm²,
+neither raised a pending code.</li>
+<li>The EVAP readiness is still incomplete. Two of the monitor’s tests have not run: record
+195 (P0456, a second very-small-leak test) and record 248 (P0451, the pressure sensor’s
+performance).</li>
+<li>Asking for the readiness over OBD every 0.5 s delayed the test by 27 s and stopped it 1.3 s
+in.</li>
+</ul>
+<h2 id="reflash-path"><a class="header" href="#reflash-path">Reflash path</a></h2>
+<p>Run end to end on the emulated ECM on 2026-12-17: backup read, the 8-gear image written through
+the ECM’s own boot loader and read back. Never on a real ECM. AllDogs’ <code>8hp-d40-ecm-flash</code>
+describes the protocol on the 9CJ3A [W]; every step was found again in the 9GC4B [O].</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>Service</th></tr>
+</thead>
+<tbody>
+<tr><td>Read (engine running or not)</td><td><code>10 C0</code>, <code>10 FB</code>, then <code>23 a3 a2 a1 a0 00 n</code> → <code>63</code> + n bytes (n ≤ <code>0x3F</code>)</td></tr>
+<tr><td>Hand-off (engine stopped)</td><td><code>10 85</code> → <code>50 85</code>, then <code>27 81</code> starts the boot loader; engine running: <code>7F 27 22</code></td></tr>
+<tr><td>Security access</td><td><code>27 81</code> / <code>27 82</code>. Patina refuses an ECM whose loader expects a key it cannot compute</td></tr>
+<tr><td>Erase</td><td><code>31 81 82 F0 5A</code>, poll <code>31 81 01</code> (01 busy, 02 done); from <code>0x8000</code> on (about 8.5 s on a 9CJ3A, W)</td></tr>
+<tr><td>Write</td><td><code>34 82 a2 a1 a0 80</code> + 128 bytes coded as the loader expects + a CRC-16; answer ends <code>02</code></td></tr>
+<tr><td>Verify</td><td><code>31 82 00</code>, <code>31 82 01</code> → <code>02</code> (the loader’s sums over what it wrote)</td></tr>
+<tr><td>Record</td><td><code>34 83 00 00 00 30</code> + a 48-byte record + CRC (factory at <code>0x6F00</code>, dealer at <code>0x7000</code>, next <code>0x7100</code>)</td></tr>
+<tr><td>Finish</td><td><code>10 81</code>: the loader stops feeding the watchdog, which resets into the new software</td></tr>
+</tbody>
+</table>
+</div>
+<p>The loader talks on <code>0x7E0</code> / <code>0x7E8</code> and writes <code>0x8200</code> to the end of flash; it rewrites
+<code>0x7000</code>–<code>0x8200</code> itself, so that span never reads back as the image. The application starts
+only with <code>4E 48 55 F9</code> at <code>0xFFF84</code>. The software checks ALT and ALT2 (32-bit sum and xor
+pairs) and two 16-bit sums [O]. Flash blocks: 0–7 4 KB, 8 <code>0x8000</code>–<code>0x1FFFF</code>, 9–15 128 KB [W:
+npkern, the SH7058 manual]. See <a href="../howto/reflash.html">Reflash a controller</a> and
+<a href="../howto/apply-patch.html">Apply a patch to an image</a>.</p>
+<h2 id="in-the-simulator"><a class="header" href="#in-the-simulator">In the simulator</a></h2>
+<p>The board, its wiring and the wheels come from the firmware’s behaviour (above). The engine’s
+mechanics are invented or fitted [I unless marked]: torque curve around the published 522 N·m
+peak [W]; friction (Barnes-Moss); pumping loss [D]; an 8 L intake manifold; injector flow
+4.6 g/s fitted to λ 1.0 at warm idle; opening time from the ECM’s own compensation [O for the
+times]; cold fuel as a vaporized share and an X–τ wall film [I, fitted; warm, the film the ECM’s
+own tip-out correction is made for]; best advance 28° at
+300 mg to 16° at 800 mg; throttle spring gain 1.2 and plate inertia; cam phasers; catalysts
+as 400 mg oxygen stores; a 200 A starter through 12 mΩ; battery current ripple; steering
+pressure 0.3 MPa; the converter (K = 140). The immobilizer logic was not investigated; to run
+the engine, the simulator holds the immobilizer’s state satisfied in RAM for the run, never
+changing the image.</p>
+<p>Against this model [O, simulator] the firmware cranks at 221 rpm and runs from −30 to 88 °C
+(warm within 1 s; 20 °C within about 1 s since the park / neutral switch’s level was corrected, about 2.5 s before), idles near 650 rpm in closed loop, takes tip-ins
+cleanly (λ peaks about 1.4), reaches 117 km/h in 25 s and stalls the converter at 2560 rpm
+(not checkable: the converter is invented); released from there in Drive against the brake it
+dips to about 400 rpm and idles again, and it restarts in Park after a stall. The technician checks’ limits come from these
+runs [O].</p>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>The real crank and cam wheels’ tooth widths and gap layout [I].</li>
+<li>What the SPI and SCI0 chips are; what drives the 50 Hz pulse, the heartbeat and port H bit 0.</li>
+<li>Port H bit 1: with bit 2 high it closes the throttle whatever the pedal (a brake switch? [I]).</li>
+<li>Inputs that feed RAM but raise no code: AN9, AN21, AN22, AN3 positions 4 and 7, AN15
+positions 2 and 6.</li>
+<li>Corrected 2026-12-17: the EVAP vent valve’s output, listed here as unknown and inferred to
+sit behind the SPI output drivers [I], is port E bit 2, not behind those drivers [O] (see
+<a href="#trouble-codes-and-readiness">Trouble codes and readiness</a>).</li>
+<li>What the EVAP monitor’s two remaining tests (P0456’s second test, P0451) wait for.</li>
+<li>How a real car meets the O2 sensor monitor’s slow-response tests; the third long-term trim
+learning route, whose source has no known writer.</li>
+<li>Idle air flow: 9.8 g/s in a held run at 650 rpm, more than a warm VK56DE logs (4–6 g/s) [I].</li>
+<li>One run found the ECM still powered 60 s after key-off in Park, where the after-run
+otherwise ends in about 5.5 s.</li>
+</ul>
+<h2 id="related"><a class="header" href="#related">Related</a></h2>
+<ul>
+<li><a href="nissan-ecm-tcu.html">Nissan ECM ↔ TCU interface</a></li>
+<li><a href="nissan-enhanced-data.html">Nissan enhanced (Consult) data</a></li>
+<li><a href="../concepts/evidence-grades.html">Evidence grades</a></li>
+<li><a href="../howto/virtual-car.html">Run the virtual car</a></li>
+<li><a href="../concepts/simulator.html">The simulator and the virtual car</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../kb/index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../kb/nissan-ecm-tcu.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../kb/index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../kb/nissan-ecm-tcu.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
