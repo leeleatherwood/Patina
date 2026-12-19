@@ -129,7 +129,8 @@ cargo run -p patina-bench -- IMAGE --mcp 7879  # the bench's own MCP endpoint (d
 cargo run --release -p patina-bench -- IMAGE --check   # technician checks, unpaced, printed
 cargo run -p patina-cli -- monitor tcp:127.0.0.1:35000              # Patina on the bench's wire
 cargo run -p patina-obd --example wire -- "tcp:127.0.0.1:35000?mode=normal"   # live PIDs over it
-cargo run -p patina-cli -- monitor slcan:COM5 --log drive.mf4   # CANable, listen-only
+cargo run -p patina-cli -- monitor slcan:COM5 --log drive.mf4   # SLCAN adapter, listen-only
+                                              # (a stock-firmware CANable needs ?mode=normal)
 ```
 
 New interface = implement the channel trait(s) + register an `AdapterKind`. New controller

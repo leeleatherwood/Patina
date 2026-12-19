@@ -13,7 +13,9 @@ checks for you, what it leaves to you, and the law you need to know.
 
 **Buses are listen-only unless you say otherwise.** Every CAN and J1850 channel opens
 receiving only. Patina sends nothing on a bus until the
-[channel URI](../reference/channel-uris.md) says `mode=normal`.
+[channel URI](../reference/channel-uris.md) says `mode=normal`. An adapter that cannot listen only, such as
+a CANable with its stock firmware, is refused until you say so: it acknowledges other modules'
+frames whenever it is open.
 
 **Your original image is kept.** A [tune project](../concepts/tune-projects.md) stores the
 image it started from and never rewrites it. Every version you save is kept, so you can
