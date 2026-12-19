@@ -1,0 +1,9 @@
+Module 7E9: one-shot unlock probe. Read-only; sends at most one key, then stops.
+  10 85 (enter session) -> 85 (positive)
+  27 81 (request seed)  -> 81 5B A6 B8 37 (positive)
+
+Sending ONE key: 27 82 00 00 00 00
+  27 82 00 00 00 00     -> 7F .. 35
+
+Key slot is PROGRAMMED (35 invalidKey). Stopping: no second key is sent.
+Cycle the ignition to clear the security lockout. The CAN unlock needs the real key, which cannot be computed without the ROM. The module is unharmed.

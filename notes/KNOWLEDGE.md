@@ -1951,6 +1951,15 @@ The TCM (RE7R01B; Jatco JR711E [W]):
   services (`23` / `BD` / `34 80` / `BF`), if programmed it reports `35` and stops, never a second
   key, never a write. Verified end-to-end against the emulated 9GC4B over the bench wire. At-truck
   runbook: `projects/vk56vd-re7r01b/TCM-UNLOCK-PROBE-RUNBOOK.md`.
+- [O] **The real TCM's key slots are PROGRAMMED.** One-shot run on the truck 2026-12-19
+  (`flash unlock-probe --module 7E9 --confirm one-key`, COM3, key on / engine off / parked): `10 85`
+  entered, `27 81` gave a 4-byte seed, and the single `27 82 00 00 00 00` key returned `7F 27 35`
+  (invalidKey). The probe stopped after the one key. So the CAN unlock is not an erased-slot
+  freebie: unlocking this loader needs the controller's real key, which cannot be computed without
+  the ROM (the thing we are after) — the CAN-over-security-access read path is **closed** for this
+  unit. The module is unharmed (per the emulator, `27` latches to `7F 27 22` until an ignition
+  cycle). Transcript `captures/tcm-unlock-1.txt`. Remaining read avenues: a reference/commercial
+  trace, an off-car read, or K-line if this TCM has it (likely not, being CAN-era).
 
 ## 3. Transmissions
 

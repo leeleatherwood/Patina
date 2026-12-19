@@ -114,16 +114,26 @@ had to match before the piece was kept, so a late or shifted answer could not go
   expects, so the TCM most likely speaks that loader. That loader accepts **any** key in `27 82`
   while its key slots are factory-erased (`W = 0xFFFF`) and punishes a wrong key with a lockout
   only when a slot is programmed — and whether *this* TCM's slots are erased cannot be known
-  without reading it (its image is the thing we are after), so a blind `27 82` is unsafe. The
-  next step is therefore off-vehicle: prove an erased-slot unlock plus the SH705x read kernel
-  (`patina_re::sh::read_kernel`) in the emulator, or capture a commercial-tool trace — not more
-  live probing.
+  without reading it (its image is the thing we are after), so a blind `27 82` is unsafe. Patina's
+  emulator settled the risk first (running the VK56DE ECM's real loader firmware): a wrong key is a
+  volatile security lockout a key cycle clears, not a brick, and one key cannot trip any attempt
+  counter — so a single, self-stopping attempt was built as `patina flash unlock-probe ... --confirm
+  one-key` and tested on the truck.
+- [O] **One-shot key on the truck, 2026-12-19: the slots are PROGRAMMED.** `flash unlock-probe
+  --module 7E9 --confirm one-key` entered session 85, took a 4-byte seed, and the single
+  `27 82 00 00 00 00` returned `7F 27 35` (invalidKey); the probe stopped, no second key. So this
+  unit is not an erased-slot freebie — the CAN unlock needs its real key, which cannot be computed
+  without the ROM, and the **CAN-over-security-access read path is closed** for this TCM. Module
+  unharmed; `27` stays locked until an ignition cycle. Transcript `captures/tcm-unlock-1.txt`.
+  What is left to read it: a reference image or commercial-tool trace, an off-car read, or K-line
+  if this CAN-era TCM has it (probably not).
 
 ## Published
 
 `images/ecm-11LS2E.bin` (the ECM ROM) and the files in `captures/` (the candump log `key-on-1.*`,
 the power-on log `power-on-1.mf4`, and the request/response transcripts, including the TCM
-security probe `tcm-security-1.txt`) are in the repository, and so on GitHub.
+security probe `tcm-security-1.txt` and the one-shot unlock attempt `tcm-unlock-1.txt`) are in the
+repository, and so on GitHub.
 
 ## Patina capabilities built for this work
 
