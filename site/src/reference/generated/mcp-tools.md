@@ -525,7 +525,7 @@ Choose what each sim_run line shows: the controller's variables to watch (RAM, o
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `burns` | `"none"` \| `"summary"` \| `"each"` |  | The burns of each line's interval: summary (count, misfires, mean lambda and advance), each (also every burn: cylinder, fuel and air mg, lambda, advance, misfire) or none (default). |
+| `burns` | `"none"` \| `"summary"` \| `"each"` |  | The burns of each line's interval: summary (count, misfires, mean lambda and advance), each (also every burn: cylinder, fuel and air mg, the injector pulses that made its fuel in ms, lambda, advance, misfire) or none (default). |
 | `clear` | boolean |  | Drop the watches, written addresses and stops set so far first. |
 | `engine` | array of `"rpm"` \| `"maf_gps"` \| `"throttle"` \| `"pedal"` \| `"map_kpa"` \| `"lambda"` \| `"air_mg"` \| `"film_mg"` \| `"load_nm"` \| `"coolant_c"` \| `"intake_c"` \| `"port_c"` \| `"battery_v"` \| `"battery_a"` \| `"injector_dead_ms"` \| `"baro_kpa"` \| `"fuel_c"` \| `"steering_mpa"` \| `"rail_mpa"` |  | The simulated engine's true state shown on every line, by name (replaces the list): beside the controller's own estimates in watch. |
 | `pins` | boolean |  | Show the output pins that changed on each line (not injectors and coils): busy ones as a count and share of time high, quiet ones as each change. |

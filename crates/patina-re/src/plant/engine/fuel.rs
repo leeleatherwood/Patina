@@ -43,6 +43,7 @@ impl Engine {
         self.film_vapor[k] += off;
         self.film[k].0 += mg * x;
         self.fuel[k] += mg * (1.0 - x);
+        self.pulses[k].push(ms);
         self.log.injections[k] += 1;
         self.log.injected_mg += mg;
     }

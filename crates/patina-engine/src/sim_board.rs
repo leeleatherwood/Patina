@@ -555,7 +555,7 @@ pub(crate) fn engine_extras(e: Option<&Motor>, p: &mut LineProbes) -> (Option<Va
         "advance_mean": mean(new.iter().map(|f| f.advance).collect()),
     });
     if p.burns == "each" {
-        b["each"] = json!(new.iter().take(500).map(|f| json!({ "cylinder": f.cylinder, "fuel_mg": round(f.fuel_mg, 3), "air_mg": round(f.air_mg, 3), "lambda": round(f.lambda, 3), "advance": round(f.advance, 2), "misfire": misfire(f) })).collect::<Vec<_>>());
+        b["each"] = json!(new.iter().take(500).map(|f| json!({ "cylinder": f.cylinder, "fuel_mg": round(f.fuel_mg, 3), "pulses_ms": f.pulses_ms.iter().map(|&m| round(m, 3)).collect::<Vec<_>>(), "air_mg": round(f.air_mg, 3), "lambda": round(f.lambda, 3), "advance": round(f.advance, 2), "misfire": misfire(f) })).collect::<Vec<_>>());
     }
     (engine, Some(b))
 }

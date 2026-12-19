@@ -128,6 +128,8 @@ pub struct Firing {
     /// How long the coil charged, ms.
     pub dwell_ms: f64,
     pub fuel_mg: f64,
+    /// The injector pulses that made its fuel, ms each (opening time included).
+    pub pulses_ms: Vec<f64>,
     pub air_mg: f64,
     /// Air/fuel ratio over stoichiometric (14.7).
     pub lambda: f64,
@@ -192,6 +194,8 @@ pub struct Engine {
     pins_read: u64,
     /// Per cylinder: fuel waiting (mg), injector opened at (cycle).
     fuel: Vec<f64>,
+    /// Per cylinder: the pulses since its last firing, ms.
+    pulses: Vec<Vec<f64>>,
     /// Per cylinder: the port's wall film (mg) and when it was last brought up to date (cycle).
     film: Vec<(f64, u64)>,
     /// Vapour the film gave off before an injection landed on it, mg per cylinder: it goes
@@ -283,6 +287,7 @@ impl Engine {
             cpu_hz: cpu_hz as f64,
             pins_read: 0,
             fuel: vec![0.0; n],
+            pulses: vec![Vec::new(); n],
             film: vec![(0.0, 0); n],
             film_vapor: vec![0.0; n],
             trapped: vec![None; n],

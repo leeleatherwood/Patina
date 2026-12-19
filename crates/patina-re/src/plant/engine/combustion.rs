@@ -82,6 +82,7 @@ impl Engine {
         // in (of which a share vaporizes) and the film's vapour.
         let from_film = self.evaporate(k, cycle) + std::mem::take(&mut self.film_vapor[k]);
         let direct = std::mem::take(&mut self.fuel[k]);
+        let pulses_ms = std::mem::take(&mut self.pulses[k]);
         let fuel = direct + from_film;
         let air = self.trapped[k].take().unwrap_or_else(|| self.air_per_cylinder());
         // The exhaust's lambda (what an oxygen sensor reads: every bit of fuel, burnt or not)
@@ -114,7 +115,7 @@ impl Engine {
         if self.log.firings.len() == 2000 {
             self.log.firings.remove(0);
         }
-        self.log.firings.push(Firing { cycle, cylinder: c, advance, dwell_ms, fuel_mg: fuel, air_mg: air, lambda, work_j: work });
+        self.log.firings.push(Firing { cycle, cylinder: c, advance, dwell_ms, fuel_mg: fuel, pulses_ms, air_mg: air, lambda, work_j: work });
         // The work goes into the crank's rotation (unless held at a speed) as the piston goes
         // down: evenly over the next half turn, not at once — the crank's speed ripples as an
         // engine's does, and a speed measured over a firing interval sees no jump.
