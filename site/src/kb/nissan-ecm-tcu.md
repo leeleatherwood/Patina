@@ -9,7 +9,7 @@ patch that teaches one ECM an 8-speed.
 TCU behaviours `nissan-legacy-tcu` for the 5AT, 7AT and 9AT; the patch `nissan-9gc4b-8gear`.
 See [Known hardware](../reference/known-hardware.md) and [Virtual gears](../concepts/virtual-gears.md).
 
-**Full notes:** `notes/KNOWLEDGE.md` §2, §3, §3b and §4 in the repository.
+**Full notes:** `notes/KNOWLEDGE.md` §2, §2d, §3, §3b and §4 in the repository.
 
 ## The first decode: a VQ40DE ECM
 
@@ -138,9 +138,30 @@ result as the patch definition `nissan-9gc4b-8gear` [O]:
 
 See [Apply a patch to an image](../howto/apply-patch.md).
 
+## On a vehicle: a VK56VD with the 7AT
+
+A stock 2011 Infiniti QX56 (VK56VD engine, RE7R01B 7AT) was logged and read with the key on and
+the engine stopped. Nothing was written to it.
+
+| Fact | Grade |
+|---|---|
+| The 7AT's TCU and the ECM exchange the 5AT's messages, as far as a standing vehicle shows: `0x160`, `0x174`, `0x176`, `0x177`, `0x180`, `0x182`, `0x1F9` at about 10 ms, `0x560` at 100 ms, with rolling counters | [O] |
+| `0x177` is 8 bytes, `0x160` 7 | [O] |
+| `0x174` byte 3 is `0xAA` in park: target and engaged gear both 0xA | [O] |
+| `0x560` is 3 bytes: fluid temperature, then a page and its byte. Pages `0x10`–`0x15` carry the TCU's calibration ID (`GH0572`), `0x16`–`0x17` its CVN | [O] |
+| With the engine stopped, `0x160` and `0x180` decode as about 200 N·m with the 5AT's scaling: that scaling does not fit this ECM yet | [O], cause [I] |
+| The ECM (software `11LS2E`) reads with the same boot-loader read as the VQ40DE's and the VK56DE's, with no security access, all 1.5 MB | [O] |
+| The ECM is an SH7059 (`SH705927N` in its image), with its checksums of the same kinds and in the same places as the 9GC4B's | [O], chip [I] |
+| The TCU refuses that read (service `23`) in every diagnostic session it enters without security access: 81, 85, 86 and C0 | [O] |
+
+Its shaft speeds, forward gear codes and torque cut were not seen with the engine off.
+
 ## Open questions
 
 - The exchange on the Armada's own VK56DE ECM with its 5AT, on a vehicle (a bus capture).
+- The 7AT's exchange while driving: its forward, neutral and reverse gear codes, shaft speeds
+  and torque cut.
+- How the RE7R01B TCU's image is read (security access, an upload service, or its boot loader).
 - What the ECM's other uses of the gear (the ratio-based speed logic, the gear window, the
   top-gear test, the torque cut's gate) do with a gear above 5.
 - The 9AT's controller and protocol.

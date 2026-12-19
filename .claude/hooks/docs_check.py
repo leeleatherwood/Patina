@@ -24,7 +24,7 @@ import time
 
 CODE = ("crates/", "vendors/", "defs/")
 CODE_FILES = ("Cargo.toml", "Cargo.lock")
-DOC_FILES = ("README.md", "CLAUDE.md", "defs/README.md", "projects/README.md")
+DOC_FILES = ("README.md", "AGENTS.md", "CLAUDE.md", "defs/README.md", "projects/README.md")
 DOC_DIRS = ("site/src/", "notes/")
 # Pages that describe an area, beyond the crate map and the pages naming the crate.
 AREAS = [
@@ -147,7 +147,7 @@ def findings(root, rev=None):
         pages.setdefault("site/src/contributing/crate-map.md", set()).add(
             "new modules: " + ", ".join(sorted(added)))
     if any(n.endswith("Cargo.toml") and n.count("/") == 2 and s == "A" for s, _, n in code):
-        pages.setdefault("CLAUDE.md", set()).add("new crate: the crates table")
+        pages.setdefault("AGENTS.md", set()).add("new crate: the crates table")
 
     # Docs still naming what this commit deleted or renamed.
     gone = []
@@ -198,7 +198,7 @@ def findings(root, rev=None):
     for p in sorted(missing):
         lines.append(f"Stale: {p} does not exist but is named in " + ", ".join(sorted(missing[p])))
     lines.append(
-        "Check whether the documentation needs updating (CLAUDE.md rule 9): read the diff "
+        "Check whether the documentation needs updating (AGENTS.md rule 9): read the diff "
         f"(git show {short}) against those pages and fix what is now untrue, in a follow-up commit. "
         "Commands, MCP tools, adapters and known hardware come from the code: run "
         "`cargo test -p patina-cli docs` and regenerate with `PATINA_BLESS=1 cargo test -p patina-cli docs` "

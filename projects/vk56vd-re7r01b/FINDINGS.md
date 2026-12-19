@@ -7,8 +7,9 @@ RE7R01B / Jatco JR711E) on the bench and from its live bus, with grades: [O] obs
 Connection throughout: a CANable 2.0 on its stock firmware, `slcan:COM3?mode=normal`,
 HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and writes nothing.
 
-> The raw logs, the ECM image and the working notes live in `notes/` (gitignored, local only):
-> they may carry the VIN or immobilizer data and are not published. This file is the summary.
+> The bus log and the diagnostic transcripts are in `captures/`, the ECM image in `images/`:
+> both published with the repository. Only the working notes stay in `notes/` (gitignored,
+> local only). This file is the summary.
 
 ## State
 
@@ -23,8 +24,13 @@ HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and wri
 - [O] 48 CAN ids, all 11-bit. The powertrain frames match `defs/messages/nissan-legacy-pt`
   as far as a standing vehicle shows: 0x160/174/176/177/180/182/1F9 at ~10 ms, 0x560 at 100 ms,
   with rolling counters, the pedal and its complement, and equal demand torque in 0x160 and 0x180.
-- [O] 0x174 B3 = `AA` (the 5-speed definition takes park/neutral as 0); 0x177 is 8 bytes, 0x160 is 7.
-- [O] 0x560 carries the TCM's calibration id `GH0572` and CVN `02DB`.
+- [O] 0x174 B3 = `AA` in park (the 5-speed definition takes park/neutral as 0; `nissan-tcu-re7r01b`
+  now sends 0xA); 0x177 is 8 bytes, 0x160 is 7.
+- [O] 0x560 is 3 bytes: byte 0 `2B` (−7 °C as the 5-speed's fluid temperature; not checked
+  against a thermometer), then a page and its byte. Pages 0x10–0x15 spell the TCM's calibration id
+  `GH0572`, 0x16–0x17 its CVN `02DB`; 0x70–0x73 are zero.
+- [O] With the engine stopped, 0x160 and 0x180 decode as 234 Nm demanded and 201.5 Nm actual:
+  [I] the 5-speed's torque scaling (or its offset) is not yet right for this ECM.
 - Not yet characterised (engine was off): shaft speeds, forward gear codes, torque-cut handshake.
 
 ## Modules (OBD-II, mode 09)
@@ -36,7 +42,6 @@ HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and wri
 
 - [O] The ECM reports all three ids, including the TCM's `GH0572` (matching its 0x560 broadcast).
 - [I] `11LS2E` is the ECM's own software; `V1LA1A` is probably the VVEL (valve-lift) control module.
-- The VIN (mode 09 PID 02) was deliberately never requested.
 
 ## ECM (VK56VD, software 11LS2E)
 
@@ -51,7 +56,8 @@ HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and wri
 
 ### Image
 
-- [O] Whole image 0x180000 bytes (1.5 MB). SHA-256 `40fc34f7…1673ad3` (full value in `notes/`).
+- [O] Whole image 0x180000 bytes (1.5 MB), `images/ecm-11LS2E.bin`. SHA-256
+  `40fc34f72bbc1cfd6c4d790a5931500747fe38fcb0c202f1fd4a217d61673ad3`.
 - [O] `SH705927N` at 0x50D2 and 0x27786 (the Armada's 9GC4B reads `SH705828`), `LOADER80` at 0x50B4.
   [I] A Renesas/Hitachi **SH7059**, 1.5 MB flash, 0x0–0x17FFFF.
 - [O] `11LS2E` at 0x8204 (the mode-09 calibration id).
@@ -67,7 +73,6 @@ HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and wri
   Not covered by any sum: the boot area 0x0–0x81FF.
 - [O] Program ends ~0x15CB00 (blank FF after), but for the boot start magic `4E4855F9` near the
   very end of flash (~0x17FF84), as on the 9GC4B.
-- [O] No text that parses as a Nissan/Infiniti VIN. Immobilizer data not searched for.
 
 ### Integrity of the read
 
@@ -96,18 +101,16 @@ had to match before the piece was kept, so a late or shifted answer could not go
   and key unknown), an **upload service** (34/35/36/37), or **boot-loader entry**. None is
   derivable safely by probing the live module without a reference, and none was pursued on it.
 
-## Kept private (in `notes/`, not committed)
+## Published
 
-`ecm-11LS2E.bin` (the ECM ROM) and `ecm-0-1M.bin`, the candump logs (`key-on-1.*`), and the raw
-request/response transcripts. The ROM is the only copy of the stock image — **back it up off the
-build machine.** No VIN, security seed or key appears in this summary.
+`images/ecm-11LS2E.bin` (the ECM ROM) and the files in `captures/` (the candump log `key-on-1.*`
+and the request/response transcripts) are in the repository, and so on GitHub.
 
 ## Patina capabilities built for this work
 
 All committed to the Patina repository, with tests and docs:
 
-- `patina identify <URI>` — list a bus's modules and the software each reports (`--vin` to include
-  the VIN; left out by default).
+- `patina identify <URI>` — list a bus's modules and the software each reports.
 - `patina flash memory <URI> --controller <ID>` — read a span of a controller Patina has no
   definition for, through a known family's method, without assuming its software. `--out` reads a
   long, **resumable** stretch into a file (re-read and checked per 4 KB); `--module` aims it at
@@ -115,7 +118,7 @@ All committed to the Patina repository, with tests and docs:
   `read_alfid`, `read_sessions`).
 - `patina flash probe <URI> --module <ID>` — map a module's diagnostic sessions and whether it
   reads in each.
-- MCP `read_memory` (vehicle tier) with the same options; `read_vehicle_info` can skip the VIN.
+- MCP `read_memory` (vehicle tier) with the same options.
 - The Nissan `nissan-ncs-can` read is now configurable for other modules, request formats and
   session sequences.
 

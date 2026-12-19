@@ -1,8 +1,7 @@
-# Logs
+# Captures
 
-Raw captures and diagnostic transcripts from the vehicle, checked to hold no VIN and no module
-text payloads. The ECM image itself is not here: it is Nissan's firmware and is kept out of the
-tracked tree.
+Raw captures and diagnostic transcripts from the vehicle. The ECM image read in the same
+session is in `../images/`. Paths inside the transcripts name `notes/` and `logs/`, where the files were first written.
 
 | File | What |
 |---|---|

@@ -1696,6 +1696,60 @@ found. It is set by routine 0x32678 (called from 0x2ADDA) and written by 0x7989E
   370° a full step in D dips to about 430 rpm with three lean misfires (was 530 and two:
   each pulse is fixed further ahead) and still pulls away at 26 mph in 4 s.
 
+### 2d. VK56VD ECM (11LS2E) and RE7R01B TCM, on a 2011 QX56 [O unless marked]
+
+Added 2026-12-18. One bench session on a stock 2011 Infiniti QX56 (VK56VD, RE7R01B 7AT): a
+CANable 2.0 on its stock firmware (`slcan:…?mode=normal`), HS-CAN 500 kbit/s, key on, engine
+stopped; nothing erased or written. Raw logs, transcripts and the image are in
+`projects/vk56vd-re7r01b/` (`captures/`, `images/`); its `FINDINGS.md` has the detail.
+
+The bus, key on:
+- 48 CAN ids, all 11-bit. 0x160 / 0x174 / 0x176 / 0x177 / 0x180 / 0x182 / 0x1F9 at ~10 ms and
+  0x560 at 100 ms, with rolling counters, the pedal and its complement, equal demand torque in
+  0x160 and 0x180: the 5AT's message set (`nissan-legacy-pt`), as far as a standing vehicle
+  shows. 0x177 is 8 bytes (6 on the AllDogs Frontier, §2), 0x160 is 7.
+- 0x174 B3 = `AA` with the selector in park: target and engaged gear nibbles both 0xA. Neutral
+  and reverse codes not yet seen.
+- 0x560 is 3 bytes: B0 = `2B` (−7 °C as °C + 50 [I]; not checked against a thermometer), then
+  a page and its byte. Pages 0x10–0x15 spell the TCM's calibration id `GH0572`, 0x16–0x17 its
+  CVN `02DB`, 0x70–0x73 are 00.
+- With the engine stopped, 0x160 / 0x180 decode through `nissan-legacy-pt` as 234 N·m demanded
+  and 201.5 N·m actual [I: the scaling or its offset is not right for this ECM].
+- Not yet seen: shaft speeds, forward gear codes, the torque-cut exchange (engine off).
+
+Modules, OBD mode 09:
+- ECM `7E0` / `7E8`: calibration ids `11LS2E`, `GH0572`, `V1LA1A`; CVNs `1014680A`,
+  `000002DB`; name `ECM-EngineControl`. `11LS2E` is the ECM's own software [I]; `V1LA1A` is
+  probably the VVEL valve-lift module [I].
+- TCM `7E1` / `7E9`: answers, but refuses mode 09 (`7F 09 11`).
+
+The ECM:
+- Reads with the Armada ECM's boot-loader read unchanged: sessions `10 C0` then `10 FB`, then
+  `23` with a 4-byte address and 2-byte length on `7E0` / `7E8`. No security access. Read in
+  full, 4 KB at a time, each piece's end re-read and matched (`patina flash memory --out`).
+- Image 0x180000 bytes, SHA-256
+  `40fc34f72bbc1cfd6c4d790a5931500747fe38fcb0c202f1fd4a217d61673ad3`. Reset vectors at 0x0:
+  start 0x00002614, stack 0xFFFF7FFC, stored twice (the 9GC4B's start is 0x00002470).
+- `SH705927N` at 0x50D2 and 0x27786 (the 9GC4B: `SH705828`), `LOADER80` at 0x50B4, `11LS2E` at
+  0x8204. A Renesas SH7059, 1.5 MB flash at 0x0–0x17FFFF [I].
+- Checksums, all four holding, the same kinds and places as the 9GC4B's: sum32 + xor32 over
+  0x2040C–0x22B98 stored at 0x20404 / 0x20408; sum32 + xor32 over 0x8204–0x180000 leaving out
+  the word at 0x20000 and the stored pair, at 0x993C (sum) / 0x992C (xor); sum16 over
+  0x8202–0x1FFFF stored at 0x8200; sum16 over 0x20002–0x17FFFF stored at 0x20000. The boot area
+  0x0–0x81FF is covered by none.
+- Program to ~0x15CB00, blank FF after, but for the boot start magic `4E4855F9` at 0x17FF84 (as
+  on the 9GC4B).
+
+The TCM (RE7R01B; Jatco JR711E [W]):
+- Hardware Hitachi `ETC94-110N` [W: a parts seller, maktrans.net].
+- Enters diagnostic sessions 81, 85, 86 (86 only from 85) and C0 (only as the first request
+  after reset), mapped with `patina flash probe --module 7E9`.
+- Refuses service `23` in every one: C0 code 12, 81 code 7F, 85 code 11, 86 code 7F. Tried
+  4 / 3 / 2-byte addresses with 1 / 2-byte lengths, plain and with a UDS addressAndLengthFormat
+  byte.
+- So its image comes out another way: security access (27), an upload (34–37) or boot-loader
+  entry [I]. None is found safely by probing the vehicle without a reference.
+
 ## 3. Transmissions
 
 | | RE5R05A 5AT | RE7R01A/B 7AT | Nissan 9AT | ZF 8HP45/70 |

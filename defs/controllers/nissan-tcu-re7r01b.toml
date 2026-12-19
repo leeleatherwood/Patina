@@ -1,23 +1,24 @@
 # The 7AT's TCU speaking the legacy protocol: the 7AT + VK56DE dry run.
 #
-# ASSUMPTION [I]: the 7AT's integrated TCU (from the QX56, which has a VK56VD) uses the same
-# message set as the 5AT generation, or can be made to. The QX56 capture will confirm or
-# refute this; until then this file describes the target, not observed hardware.
+# The 7AT's integrated TCU (from the QX56, which has a VK56VD) uses the same message set as
+# the 5AT generation: on a 2011 QX56 with the key on, its 0x174 / 0x176 / 0x177 / 0x560 and the
+# ECM's messages decode with nissan-legacy-pt [O, KNOWLEDGE §2d]. Not yet seen: its messages
+# while driving (shaft speeds, forward gear codes, torque cut).
 
 name = "Nissan TCU, RE7R01B 7AT (legacy protocol)"
 kind = "tcu"
 behavior = "nissan-legacy-tcu"
 message_set = "nissan-legacy-pt"
-note = "Protocol unconfirmed; see header."
+note = "Messages observed with the key on only; see header."
 
 [identity]
-calibration_id = "MOCK01"
-cvn = 0xBEEF
-evidence = "I"
-note = "placeholder identification for the simulator"
+calibration_id = "GH0572"
+cvn = 0x02DB
+evidence = "O"
+note = "a 2011 QX56's TCU, from its 0x560 pages and the ECM's mode 09 (KNOWLEDGE §2d)"
 
 [profile]
-gear_codes = { park_neutral = [0], reverse = [9], forward_max = 7, unknown_as = "P/N", evidence = "I", note = "assumed: gear numbers as on the 5AT" }
+gear_codes = { park_neutral = [10], reverse = [9], forward_max = 7, unknown_as = "P/N", evidence = "I", note = "park is 0xA [O: 0x174 B3 = AA on a 2011 QX56, KNOWLEDGE §2d; first assumed 0 as on the 5AT]; neutral taken as the same, reverse and forward gear numbers assumed as on the 5AT" }
 
 [[profile.monitor]]
 messages = ["ECM_TORQUE", "ECM_ENGINE"]

@@ -4,8 +4,8 @@ What you can do with Patina now, what has only been tried against simulated cont
 what is planned. Patina is early software: read this before you rely on it.
 
 > [!CAUTION]
-> Patina has never written to a real controller. Every read and reflash over a vehicle bus
-> has been run only against simulated controllers.
+> Patina has never written to a real controller. Every reflash over a vehicle bus has been run
+> only against simulated controllers; one real controller has been read (below).
 
 | Status | Meaning |
 |---|---|
@@ -49,8 +49,8 @@ what is planned. Patina is early software: read this before you rely on it.
 | Play back a log in the desktop app, with open tables showing where the engine was | Simulator only | Tried on logs of simulated vehicles, not yet on a real vehicle's. See [Play back a log](../howto/scan-vehicle.md#play-back-a-log) |
 | Nissan enhanced diagnostic data | Simulator only | About 196 values are read; one is named so far |
 | Clear trouble codes | Simulator only | |
-| Read and reflash a controller through its own boot loader (`patina flash`, the `read_controller` tool) | Simulator only | One method, for one Nissan engine controller, run against its emulated board. See [Reflash a controller](../howto/reflash.md) |
-| List a vehicle's modules and their software (`patina identify`), and look at a few bytes of an unknown controller (`patina flash memory`, the `read_memory` tool) | Simulator only | Run against the emulated 9GC4B |
+| Read and reflash a controller through its own boot loader (`patina flash`, the `read_controller` tool) | Simulator only | One method, for one Nissan engine controller, run against its emulated board. Its read has also taken a real controller's whole image, through `patina flash memory` (next row). See [Reflash a controller](../howto/reflash.md) |
+| List a vehicle's modules and their software (`patina identify`), and read an unknown controller's memory (`patina flash memory`, the `read_memory` tool) | Works | On one real vehicle, a 2011 Infiniti QX56: its modules listed, and its engine controller (an SH7059) read in full, 1.5 MB with every checksum holding. Its transmission controller refuses the read. Also run against the emulated 9GC4B |
 | K-line, J1850 and J2534 hardware adapters | Planned | J1850 works only on a simulated wire |
 
 ## Simulation

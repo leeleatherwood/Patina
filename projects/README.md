@@ -13,7 +13,7 @@ vehicles, which stay on the owner's machine.
 | [`gm-p59-lq4/`](gm-p59-lq4/README.md) | a 2004 GM 2500's P59 PCM (LQ4, 4L80E), run on the emulated MC68336 board |
 | [`vk56de-8hp/`](vk56de-8hp/README.md) | the 2011 Armada's VK56DE and ECM with a ZF 8HP70, and scripts that probe its 9GC4B software on the emulator |
 | [`vk56de-jr913e/`](vk56de-jr913e/README.md) | the VK56DE with Nissan's 9-speed (Jatco JR913E): the virtual-gears plan |
-| [`vk56vd-re7r01b/`](vk56vd-re7r01b/README.md) | a stock 2011 Infiniti QX56: VK56VD, 7-speed RE7R01B; nothing read from it yet |
+| [`vk56vd-re7r01b/`](vk56vd-re7r01b/README.md) | a stock 2011 Infiniti QX56: VK56VD, 7-speed RE7R01B: its bus logged key on, its ECM read in full; its TCU not yet read |
 
 ## What goes where
 

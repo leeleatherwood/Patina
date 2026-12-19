@@ -27,7 +27,7 @@ as …". See [Evidence grades](../concepts/evidence-grades.md).
 | Page | About |
 |---|---|
 | [Nissan VK56DE ECM (9GC4B)](nissan-vk56de-ecm.md) | the 2011 Armada engine controller, as its firmware uses its hardware; its reflash path |
-| [Nissan ECM ↔ TCU interface](nissan-ecm-tcu.md) | the CAN messages between Nissan engine and transmission controllers; gears beyond what the ECM expects; the 8-gear patch |
+| [Nissan ECM ↔ TCU interface](nissan-ecm-tcu.md) | the CAN messages between Nissan engine and transmission controllers; a VK56VD with the 7AT on a vehicle; gears beyond what the ECM expects; the 8-gear patch |
 | [Nissan enhanced (Consult) data](nissan-enhanced-data.md) | the maker's diagnostic values and how each is named |
 | [GM P59 PCM](gm-p59-pcm.md) | the 2004 LQ4 truck controller with its 4L80E, run on an emulated MC68336 |
 | [ZF 8HP Gen 1 TCU](zf-8hp-tcu.md) | the 8-speed's controller, from community research only |

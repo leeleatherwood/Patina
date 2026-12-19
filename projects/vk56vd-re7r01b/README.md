@@ -10,32 +10,33 @@ and stands alone: everything it uses is in it.
 
 | Path | What |
 |---|---|
-| `images/` | the stock ECM and TCU images (none yet) |
-| `captures/` | bus logs of the vehicle (none yet) |
+| `images/` | `ecm-11LS2E.bin`, the stock ECM image read from the vehicle, and `ecm-11LS2E.txt`, the transcript of its read. No TCU image: the TCU has not been read |
+| [`captures/`](captures/README.md) | a candump of the bus with the key on, and the transcripts of the diagnostic requests |
 | [`FINDINGS.md`](FINDINGS.md) | everything learned so far: bus, modules, the ECM read, the TCM investigation |
-| `notes/` | the raw logs, the ECM image and working notes (local only, not in the repository) |
+| `notes/` | working notes (local only, not in the repository) |
 
-Everything in `images/` and `captures/` is published with the repository. Keep a new read or
-log in `notes/` until it has been checked for the VIN and immobilizer data.
+Everything in `images/` and `captures/` is published with the repository.
 
 ## What Patina knows, and does not
 
 | | In Patina | Missing |
 |---|---|---|
 | Transmission | `re7r01b`: ratios, with an invented shift calibration [I] | ratios from the service manual |
-| TCU | `nissan-tcu-re7r01b`: a simulated TCU that assumes the 5-speed's messages (`nissan-legacy-pt`) [I] | its real messages, processor, software and a way to read it |
+| TCU | `nissan-tcu-re7r01b`: a simulated TCU on the 5-speed's messages (`nissan-legacy-pt`), which the vehicle's TCU sends with the key on [O]; its calibration id `GH0572` [O] | its messages while driving, its processor, and a way to read it |
 | Engine | nothing: `vk56de` is the earlier port-injected engine | a VK56VD definition |
-| ECM | nothing: `nissan-ecm-vk56de-armada-2011` is another controller | its processor, software and a way to read it |
+| ECM | its image, read with the `nissan-ncs-can` method's read (no security access) [O]: software `11LS2E` on an SH7059 [I] | a controller definition, its tables and enhanced data |
 
 So this project has no vehicle definition yet: one must name an engine and an ECM that exist.
 The vehicle is a stock one, so its definition will go in Patina's `defs/vehicles/`.
 
-## First steps
+## Next steps
 
-1. Log the bus with the key on, then idling, then in each gear:
-   [Monitor a CAN bus](../../site/src/howto/monitor-can.md). This shows whether the TCU really
-   uses the 5-speed's messages.
-2. Read the ECM's and the TCU's calibration IDs with the scan tool:
-   [Read live data and trouble codes](../../site/src/howto/scan-vehicle.md).
-3. Find out which processors they use and how they are read, from those IDs and the part
-   numbers on their labels.
+Done: the bus logged with the key on, the modules' calibration ids read, the ECM read in full.
+[`FINDINGS.md`](FINDINGS.md) has the results and what comes next; in short:
+
+1. Log the bus idling and in each gear: shaft speeds, forward gear codes and the torque-cut
+   exchange are still unseen ([Monitor a CAN bus](../../site/src/howto/monitor-can.md)).
+2. Work out the ECM's tables, messages and enhanced data against the 9GC4B's, and bring it up
+   on the emulated board ([Bring up a controller](../../site/src/howto/bring-up.md)).
+3. Find the TCU's read path from a reference (a Consult-III trace or an image of its hardware),
+   not by probing the vehicle.
