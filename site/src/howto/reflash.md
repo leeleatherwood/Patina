@@ -48,6 +48,57 @@ every checksum holds.
   patina flash read "tcp:127.0.0.1:35000?mode=normal" --out backup.bin
   ```
 
+## Look at an unknown controller
+
+Patina reads a whole image only from a controller whose software it recognizes. To find out
+whether another controller is read the same way, ask for a few bytes with a known definition's
+flash method:
+
+```sh
+patina flash memory "tcp:127.0.0.1:35000?mode=normal" --controller nissan-ecm-vk56de-armada-2011 --address 0x7000 --size 16
+```
+
+```text
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+00007000  39 47 43 34 42 01 41 06 04 00 00 00 00 00 00 00  9GC4B.A.........
+```
+
+A controller that is not read this way refuses, and the error names the request and the code.
+The definition also says which module is asked. To try another one on the same bus, such as a
+transmission controller, add `--module` with its id from `patina identify` (`--module 7E9`).
+
+If it refuses the request itself, its family may read in another form. `--param` sets one of the
+method's [settings](../reference/definitions/controllers.md) for this read, for example
+`--param read_address_bytes=3` for the shorter KWP2000 request, `--param read_alfid=true` for the
+UDS form with a format byte, or `--param "read_sessions = [0xc0, 0x40]"` to enter other sessions
+first.
+
+To see which sessions a module even has, and whether it reads in any of them, map it:
+
+```sh
+patina flash probe "tcp:127.0.0.1:35000?mode=normal" --module 7E9
+```
+
+It enters each session (service 10) and reports how the module answers a read (service 23) in
+each. It switches sessions, which lapse on their own, and reads no memory.
+
+Once a controller answers, `--out` reads a longer stretch into a new file:
+
+```sh
+patina flash memory "tcp:127.0.0.1:35000?mode=normal" --controller nissan-ecm-vk56de-armada-2011 --address 0 --size 0x100000 --out read.bin
+```
+
+What has been read is kept in `read.bin.part`. If the read stops, run the same command again: it
+checks that the controller still holds what was kept, and goes on from there. The last bytes of
+every 4 KB are read twice and must agree. Patina does not know this software, so it does not
+check its checksums. An image can hold the VIN and immobilizer data: look before you share it.
+
+Your AI looks at a few bytes the same way with `read_memory` (vehicle tier). Nothing is erased or written, but the
+controller is moved into the diagnostic sessions the method uses, and it may store a code or
+light a warning. Patina refuses if the vehicle reports engine speed. Stay in flash and RAM:
+reading a peripheral's registers can have effects.
+
 ## Write a new image
 
 Every way of writing shows the plan first and runs only what was shown: the controller and

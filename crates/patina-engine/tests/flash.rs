@@ -246,8 +246,10 @@ fn the_tools_are_tiered_by_risk() {
     let r = rpc(&e, &mut c, "tools/list", json!({}));
     let tools = r["result"]["tools"].as_array().unwrap();
     let get = |n: &str| tools.iter().find(|t| t["name"] == n).unwrap_or_else(|| panic!("{n}")).clone();
-    let read = get("read_controller");
-    assert_eq!((read["annotations"]["readOnlyHint"].clone(), read["annotations"]["destructiveHint"].clone()), (json!(false), json!(false)));
+    for n in ["read_controller", "read_memory"] {
+        let read = get(n);
+        assert_eq!((read["annotations"]["readOnlyHint"].clone(), read["annotations"]["destructiveHint"].clone()), (json!(false), json!(false)), "{n}");
+    }
     let write = get("write_controller");
     assert_eq!(write["annotations"]["destructiveHint"], true);
     let req: Vec<String> = serde_json::from_value(write["inputSchema"]["required"].clone()).unwrap();
@@ -282,6 +284,24 @@ fn a_controller_is_read_backed_up_and_written_only_as_planned() {
     assert_eq!(r["sha256"], patina_cal::sha256_hex(&stock));
     let (bad, msg) = tool(&e, &mut c, "read_controller", json!({ "channel": uri, "image": dir.join("read.bin") }));
     assert!(bad && msg.as_str().unwrap().contains("already exists"), "never over a file: {msg}");
+
+    // A look at its memory: read as a named controller, on the connected channel only.
+    let look = json!({ "channel": uri, "controller": "test-fake-controller", "address": "0x10", "size": 4 });
+    let (bad, r) = tool(&e, &mut c, "read_memory", look.clone());
+    assert!(!bad, "{r}");
+    assert_eq!((r["bytes"].as_str(), r["text"].as_str(), r["engine_rpm"].is_null()), (Some("53 4F 46 54"), Some("SOFT"), true));
+    let mut elsewhere = look.clone();
+    elsewhere["channel"] = json!("slcan:COM5?mode=normal");
+    let (bad, msg) = tool(&e, &mut c, "read_memory", elsewhere);
+    assert!(bad && msg.as_str().unwrap().contains("not slcan"), "{msg}");
+    let mut other = look.clone();
+    other["module"] = json!("7E9");
+    let (bad, msg) = tool(&e, &mut c, "read_memory", other);
+    assert!(bad && msg.as_str().unwrap().contains("cannot be aimed"), "{msg}");
+    let mut long = look;
+    long["size"] = json!(0x1001);
+    let (bad, msg) = tool(&e, &mut c, "read_memory", long);
+    assert!(bad && msg.as_str().unwrap().contains("at a time"), "{msg}");
 
     // An image whose sum does not hold gets no plan.
     let new = image(0x33);
@@ -341,8 +361,17 @@ fn a_controller_is_read_backed_up_and_written_only_as_planned() {
     // The log says who read and wrote what.
     let ev = diagnostic_events(&e);
     let actions: Vec<(DiagnosticAction, bool)> = ev.iter().map(|x| (x.0, x.1)).collect();
-    assert_eq!(actions, [(DiagnosticAction::Connect, true), (DiagnosticAction::ReadController, true), (DiagnosticAction::WriteController, true)]);
-    assert!(ev[2].2.contains(&patina_cal::sha256_hex(&new)) && ev[2].2.contains("backup"), "{}", ev[2].2);
+    assert_eq!(
+        actions,
+        [
+            (DiagnosticAction::Connect, true),
+            (DiagnosticAction::ReadController, true),
+            (DiagnosticAction::ReadMemory, true),
+            (DiagnosticAction::ReadMemory, false),
+            (DiagnosticAction::WriteController, true)
+        ]
+    );
+    assert!(ev[4].2.contains(&patina_cal::sha256_hex(&new)) && ev[4].2.contains("backup"), "{}", ev[4].2);
     let ai = e.session().events().iter().find(|x| matches!(&x.kind, EventKind::Connected { kind: ClientKind::Ai, .. })).map(|x| x.client);
     assert!(
         e.session().events().iter().any(|x| matches!(x.kind, EventKind::Diagnostic { action: DiagnosticAction::WriteController, .. }) && Some(x.client) == ai)

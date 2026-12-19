@@ -27,7 +27,8 @@ result). Edits change only the draft, never a vehicle.
 - To suggest rather than apply, use propose_edits; accept_proposal applies it.
 - Reading and writing a controller go over the diagnostic connection through the flash method \
 its definition names (diagnostics_status lists the methods built in), key on and engine stopped. \
-read_controller reads its whole image into a new file. Writing takes two calls: prepare_write \
+read_controller reads its whole image into a new file; read_memory looks at a few bytes of one \
+Patina does not know yet, with a known definition's method. Writing takes two calls: prepare_write \
 (target, summary, prediction, the image file) returns a plan — the controller, its method, the \
 channel, the image's SHA-256 and where the backup goes; then call write_controller with exactly \
 the plan's fields. The person's client may ask them to approve that call; the fields are what they \

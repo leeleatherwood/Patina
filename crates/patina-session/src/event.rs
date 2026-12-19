@@ -222,6 +222,8 @@ pub enum DiagnosticAction {
     ClearCodes,
     /// Read a controller's whole image through its flash method.
     ReadController,
+    /// Read a few bytes of a controller's memory through a flash method.
+    ReadMemory,
     /// Wrote an image to a controller through its flash method (or tried to).
     WriteController,
 }
@@ -236,6 +238,7 @@ impl DiagnosticAction {
             DiagnosticAction::CloseEnhancedSession => "closed the enhanced session",
             DiagnosticAction::ClearCodes => "cleared trouble codes",
             DiagnosticAction::ReadController => "read the controller's image",
+            DiagnosticAction::ReadMemory => "read a controller's memory",
             DiagnosticAction::WriteController => "wrote an image to the controller",
         }
     }

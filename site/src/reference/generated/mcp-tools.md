@@ -1,6 +1,6 @@
 <!-- Generated from the code by `PATINA_BLESS=1 cargo test -p patina-cli docs`. Do not edit: change the code and generate it again. -->
 
-66 tools, by tier.
+67 tools, by tier.
 
 ## Observe tier
 
@@ -183,6 +183,7 @@ A module's identity (mode 09): VIN, calibration IDs, calibration verification nu
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `module` | string |  | Which module to ask, by its id from list_modules (e.g. "7E9", or "18DAF118" on a 29-bit vehicle; its request id works too). Default: a broadcast request, read from the first module (7E8, or 18DAF110 on a 29-bit vehicle; usually the engine controller). |
+| `vin` | boolean |  | Ask for the VIN too (default true). With false it is never requested: use it when the answer will be shared. |
 
 ### `read_enhanced`
 
@@ -827,6 +828,7 @@ MCP hints: `readOnlyHint: false`, `destructiveHint: false`.
 | Tool | What it does |
 |---|---|
 | [`read_controller`](#read_controller) | Read a controller's image |
+| [`read_memory`](#read_memory) | Read a few bytes of a controller's memory |
 | [`connect_vehicle`](#connect_vehicle) | Connect to a vehicle |
 | [`disconnect_vehicle`](#disconnect_vehicle) | Disconnect from the vehicle |
 | [`open_enhanced_session`](#open_enhanced_session) | Open the enhanced diagnostic session |
@@ -843,6 +845,21 @@ Read the whole image (program and calibration) of the controller on the connecte
 | `channel` | string | yes | The connected channel, exactly as diagnostics_status shows it: the approval shows which vehicle is read. |
 | `controller` | string |  | The controller definition id; found by its software when omitted. |
 | `image` | string | yes | A new image file to store it in. |
+
+### `read_memory`
+
+**Read a few bytes of a controller's memory**
+
+Read up to 4096 bytes at an address of the controller on the connected vehicle, using the flash method of a controller definition you name, without assuming the controller is that one: for finding out whether a controller Patina does not know yet is read the same way as one it does. A refusal comes back with the request refused and its code. Erases and writes nothing, but moves the controller into the diagnostic sessions the method's reading needs; it leaves them by itself when it is no longer asked. Key on, engine stopped: refused if the vehicle reports engine speed. Stay in flash and RAM: reading a peripheral's registers can have effects. For a whole image of a known controller, use read_controller.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `address` | integer or string | yes | The first byte's address: a number, or hex text such as "0x9b3c". |
+| `channel` | string | yes | The connected channel, exactly as diagnostics_status shows it: the approval shows which vehicle is read. |
+| `controller` | string | yes | The controller definition whose flash method and diagnostic ids to read with; it need not be the controller on the vehicle. |
+| `module` | string |  | Ask this module instead, by its id from list_modules (e.g. "7E9"); by default the one the controller definition names. |
+| `params` | object |  | Settings of the flash method to use in place of the definition's [flash.params], to try another form of the read; the method refuses one it does not know. |
+| `size` | integer ≥ 1, ≤ 4096 | yes | How many bytes. |
 
 ### `connect_vehicle`
 

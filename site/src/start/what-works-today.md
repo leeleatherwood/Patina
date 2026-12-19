@@ -43,13 +43,14 @@ what is planned. Patina is early software: read this before you rely on it.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Watch and decode a CAN bus with a CANable, and record it as an MDF 4 or candump log | Simulator only | A real CANable 2.0 opens and closes; no frames from a real bus yet. Its stock firmware cannot listen only. See [Monitor a CAN bus](../howto/monitor-can.md) |
+| Watch and decode a CAN bus with a CANable, and record it as an MDF 4 or candump log | Simulator only | One real vehicle's bus has been logged with a CANable 2.0, key on and engine off, as a candump log. Its stock firmware cannot listen only. See [Monitor a CAN bus](../howto/monitor-can.md) |
 | OBD-II scan tool: live data, trouble codes, freeze frame, readiness, vehicle information | Simulator only | Against the virtual car and a simulated controller over CAN, and a virtual GM P59 over J1850 VPW. See [Read live data and trouble codes](../howto/scan-vehicle.md) |
 | Record the scan tool's live data as an MDF 4 log | Simulator only | Other tools read the file: asammdf, CANape, python-can |
 | Play back a log in the desktop app, with open tables showing where the engine was | Simulator only | Tried on logs of simulated vehicles, not yet on a real vehicle's. See [Play back a log](../howto/scan-vehicle.md#play-back-a-log) |
 | Nissan enhanced diagnostic data | Simulator only | About 196 values are read; one is named so far |
 | Clear trouble codes | Simulator only | |
 | Read and reflash a controller through its own boot loader (`patina flash`, the `read_controller` tool) | Simulator only | One method, for one Nissan engine controller, run against its emulated board. See [Reflash a controller](../howto/reflash.md) |
+| List a vehicle's modules and their software (`patina identify`), and look at a few bytes of an unknown controller (`patina flash memory`, the `read_memory` tool) | Simulator only | Run against the emulated 9GC4B |
 | K-line, J1850 and J2534 hardware adapters | Planned | J1850 works only on a simulated wire |
 
 ## Simulation

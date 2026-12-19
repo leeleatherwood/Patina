@@ -227,6 +227,47 @@ fn reads_mode_09_vehicle_info() {
 }
 
 #[test]
+fn the_vin_is_asked_for_only_when_wanted() {
+    let bus = LoopbackBus::new();
+    let (flag, ecu) = spawn_ecu(&bus);
+    let mut tap = bus.channel(CanConfig::normal(500_000));
+    let mut obd = client(&bus);
+
+    let vi = obd.identity(false);
+    assert_eq!(vi.vin, "");
+    assert_eq!(vi.cal_ids, vec!["19GC4B".to_string()]);
+    flag.store(false, Ordering::Relaxed);
+    ecu.join().unwrap();
+    let mut asked = Vec::new();
+    while let Ok(Some(r)) = tap.recv(Duration::from_millis(5)) {
+        if r.frame.id == REQ {
+            asked.push(r.frame.payload()[2]);
+        }
+    }
+    assert!(asked.contains(&0x04) && !asked.contains(&0x02), "{asked:02X?}");
+}
+
+#[test]
+fn a_module_without_mode_09_is_asked_once() {
+    let bus = LoopbackBus::new();
+    let mut ch = bus.channel(CanConfig::normal(500_000));
+    let mut obd = client(&bus);
+    let module = thread::spawn(move || {
+        let mut asked = 0;
+        while let Ok(Some(r)) = ch.recv(Duration::from_millis(300)) {
+            if r.frame.id == REQ {
+                asked += 1;
+                respond(&mut ch, &[0x7f, 0x09, 0x11]);
+            }
+        }
+        asked
+    });
+    let vi = obd.identity(true);
+    assert!(vi.vin.is_empty() && vi.cal_ids.is_empty() && vi.ecu_name.is_empty());
+    assert_eq!(module.join().unwrap(), 1);
+}
+
+#[test]
 fn reads_and_clears_trouble_codes() {
     let bus = LoopbackBus::new();
     let (flag, ecu) = spawn_ecu(&bus);

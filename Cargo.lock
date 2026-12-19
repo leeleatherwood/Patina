@@ -3597,6 +3597,7 @@ dependencies = [
  "patina-flash",
  "patina-log",
  "patina-nissan",
+ "patina-obd",
  "patina-project",
  "patina-re",
  "patina-sim",

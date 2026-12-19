@@ -208,7 +208,9 @@ flash engine.
   confirmed SHA-256, the `[flash]` definition, a full backup before erasing, read-back after.
   `recover_controller` writes a controller a stopped write left in its boot loader (which
   refuses reads), the backup that write kept standing for it; refused while it answers reads.
-  Both fail with a `FlashError`: `Untouched` (refused, or stopped before reprogramming began)
+  `read_memory` reads a few bytes with a method, whatever controller is there;
+  `read_range` a long stretch in pieces, each checked, able to go on after a stop.
+  Writing and recovering fail with a `FlashError`: `Untouched` (refused, or stopped before reprogramming began)
   or `Changed`. `Methods`, `identify`, `flashable`, `for_image`, `Progress`.
 
 Depends on: `patina-cal`, `patina-core`, `patina-defs`, `patina-transport`.
@@ -274,7 +276,8 @@ An OBD-II client over any `CanChannel` (ISO-TP) or any `J1850Channel` (J1850 VPW
 nothing about where the bus goes.
 
 - `Obd` — `read_pid`, `supported_pids`, `freeze_frame`, `read_dtcs`, `clear_dtcs`,
-  `vehicle_info`, `readiness`, `enter_session`, `read_did`; `Obd::j1850` for a J1850 link;
+  `vehicle_info` (`identity` to leave the VIN out), `engine_rpm`, `readiness`,
+  `enter_session`, `read_did`; `Obd::j1850` for a J1850 link;
   `can_channel` lends the channel to a non-OBD exchange.
 - `detect_modules`, `discover_modules`, `set_target` — several modules on one bus.
 - `addressing` — `Addressing` (11-bit or 29-bit identifiers, or J1850) and `Module`: request
@@ -537,12 +540,12 @@ Depends on: `patina-core`, `patina-defs`, `patina-obd`, `patina-re`, `patina-sim
 
 The `patina` command, as a library: `patina_cli::run(vendors)`; `main.rs` passes the vendors
 shipped with Patina, installed for the process (`patina_vendor::install`). Its adapters and
-interfaces are the engine's (`patina_engine::host`). `flash read` / `write` / `recover` run the
-core flash engine.
+interfaces are the engine's (`patina_engine::host`). `flash read` / `memory` / `write` / `recover`
+run the core flash engine.
 
 - `lib.rs` — `run`: the help text and the dispatch to the subcommands.
 - `commands` — one file per subcommand or group: `read_write` (`read`, `write`), `patch`,
-  `flash` (`read`, `write`, `recover`), `monitor`, `sim`, `defs`, `info` (`interfaces`,
+  `flash` (`read`, `memory`, `write`, `recover`), `identify`, `monitor`, `sim`, `defs`, `info` (`interfaces`,
   `permissions`, `ports`, `adapters`, `networks`).
 - `monitor` — watch a CAN channel and decode what the definitions describe; log it as
   MDF 4 (`patina-log`) or candump.
@@ -555,7 +558,7 @@ core flash engine.
   writes them again.
 
 Depends on: `patina-bus`, `patina-cal`, `patina-core`, `patina-defs`, `patina-engine`,
-`patina-flash`, `patina-log`, `patina-project`, `patina-re`, `patina-romraider`, `patina-sim`,
+`patina-flash`, `patina-log`, `patina-obd`, `patina-project`, `patina-re`, `patina-romraider`, `patina-sim`,
 `patina-transport`, `patina-tunerpro`, `patina-vendor`, `patina-virtual`; its binary on
 `patina-nissan`.
 For every command and flag, see [Command line](../reference/command-line.md).

@@ -84,6 +84,27 @@ pub struct ReadImage {
     pub sha256: String,
 }
 
+/// How [`Flash::read_memory`] reads: as which definition, and what differs from it.
+#[derive(Debug, Clone, Default)]
+pub struct ReadAs<'a> {
+    /// The controller definition whose flash method reads.
+    pub controller: &'a str,
+    /// Another module than the one that definition's method asks.
+    pub module: Option<patina_obd::Module>,
+    /// Settings over the definition's `[flash.params]`.
+    pub params: toml::Table,
+}
+
+/// A few bytes of a controller's memory, from [`Flash::read_memory`].
+#[derive(Debug, Clone)]
+pub struct MemoryRead {
+    /// The flash method they were read with.
+    pub method: String,
+    /// The engine speed reported just before; `None` if nothing reported one.
+    pub engine_rpm: Option<f64>,
+    pub bytes: Vec<u8>,
+}
+
 /// A write to lay out: what, to which controller, and why.
 pub struct WriteRequest<'a> {
     /// The controller's role, e.g. `ecm`.
@@ -172,6 +193,34 @@ impl Flash<'_> {
             }
         }
         r
+    }
+
+    /// Read `len` bytes at `addr` from the controller on the connection, the way `how`'s
+    /// flash method reads, without taking the controller for that one
+    /// ([`method::read_memory`]), or from another `module` than the one that is asked. Refused while the engine runs, as far as the vehicle says.
+    pub fn read_memory(&self, client: ClientId, how: &ReadAs, addr: u64, len: u64) -> Result<MemoryRead, String> {
+        let controller = how.controller;
+        let candidates = self.candidates(Some(controller))?;
+        let methods = lock(&self.e.flash.methods);
+        let (_, f, m) =
+            method::flashable(&methods, candidates).into_iter().next().ok_or_else(|| format!("{controller}'s flash method is not in this program"))?;
+        let aimed = how.module.map(|to| m.aimed_at(f, to.request_id(), to.response_id())).transpose()?;
+        let aimed = method::with_params(m, aimed.as_ref().unwrap_or(f), &how.params)?;
+        let d = self.e.diagnostics();
+        let rpm = d.with(None, |o| Ok(o.engine_rpm()))?;
+        if let Some(n) = rpm.filter(|n| *n > 0.0) {
+            return Err(format!("nothing read: the engine is running ({n:.0} rpm); stop it, key on"));
+        }
+        let r = d.hold_can(&format!("reading {len} bytes at {addr:#x}"), |ch, _| method::read_memory(m, &aimed, ch, addr, len));
+        let whose = how.module.map_or(String::new(), |to| format!(" of module {to}"));
+        let with = if how.params.is_empty() { String::new() } else { format!(" with {}", how.params) };
+        let how = format!("{len} bytes at {addr:#x}{whose} through {} as {controller}{with}", f.method);
+        let detail = match &r {
+            Ok(_) => how,
+            Err(e) => format!("{how}: {e}"),
+        };
+        d.record(client, DiagnosticAction::ReadMemory, &d.status().channel, &detail, r.is_ok());
+        Ok(MemoryRead { method: f.method.clone(), engine_rpm: rpm, bytes: r? })
     }
 
     /// Lay out a write of `r.image` to the controller on the connection, as a session write

@@ -2,6 +2,7 @@
 
 pub(crate) mod defs;
 pub(crate) mod flash;
+pub(crate) mod identify;
 pub(crate) mod info;
 pub(crate) mod monitor;
 pub(crate) mod patch;

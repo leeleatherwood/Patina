@@ -432,8 +432,19 @@ impl Obd {
     /// Read the ECU's identity (mode 09): VIN, calibration IDs, CVNs, ECU name — those it says
     /// it has (09 00), all of them if it does not say. Missing items come back empty.
     pub fn vehicle_info(&mut self) -> VehicleInfo {
-        let supported = self.vehicle_info_supported().ok();
-        let has = |pid: u8| supported.is_none_or(|bits| bits & (1 << (32 - u32::from(pid))) != 0);
+        self.identity(true)
+    }
+
+    /// [`Obd::vehicle_info`], asking for the VIN only with `vin`: without it the vehicle's
+    /// number never crosses the bus or reaches a log. A module that refuses mode 09 as a service
+    /// it does not have (7F 09 11) is asked for nothing more.
+    pub fn identity(&mut self, vin: bool) -> VehicleInfo {
+        let supported = match self.vehicle_info_supported() {
+            Ok(bits) => Some(bits),
+            Err(Error::Negative { code: 0x11, .. }) => return VehicleInfo::default(),
+            Err(_) => None,
+        };
+        let has = |pid: u8| (vin || pid != 0x02) && supported.is_none_or(|bits| bits & (1 << (32 - u32::from(pid))) != 0);
         let item = |o: &mut Self, pid: u8| if has(pid) { o.info_bytes(pid) } else { Err(Error::Timeout) };
         let (vin, cal, cvn, name) = (item(self, 0x02), item(self, 0x04), item(self, 0x06), item(self, 0x0a));
         let text = printable;
@@ -445,6 +456,12 @@ impl Obd {
             cvns: cvn.map(|b| blocks(&b, 4, &|c| c.iter().map(|x| format!("{x:02X}")).collect())).unwrap_or_default(),
             ecu_name: name.map(|b| text(&b)).unwrap_or_default(),
         }
+    }
+
+    /// The engine speed the first module reports (mode 01 PID 0C), rpm; `None` if it does not
+    /// answer. For what may only be done with the engine stopped.
+    pub fn engine_rpm(&mut self) -> Option<f64> {
+        self.read_pid(0x0c).ok().map(|r| r.value).filter(|v| v.is_finite())
     }
 
     /// Enter a diagnostic session (service 0x10). The manufacturer-enhanced parameters need

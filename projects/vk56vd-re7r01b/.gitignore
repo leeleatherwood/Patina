@@ -1,0 +1,6 @@
+# Patina's state for this project.
+.patina/
+# Upstream repositories, cloned for reference: they keep their own history.
+reference/
+# Notes on the owner's vehicles: kept on this machine, never published.
+notes/

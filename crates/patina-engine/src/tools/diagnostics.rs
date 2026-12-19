@@ -83,7 +83,7 @@ pub(super) static TOOLS: &[Tool] = &[
         title: "Read vehicle information",
         tier: Tier::Observe,
         description: "A module's identity (mode 09): VIN, calibration IDs, calibration verification numbers and ECU name; missing items come back empty. Sends OBD requests the module only answers.",
-        schema: diag::schema_module_only,
+        schema: diag::schema_vehicle_info,
         run: diag::read_vehicle_info,
     },
     Tool {

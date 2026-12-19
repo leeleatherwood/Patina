@@ -2,7 +2,7 @@
 //! drive, and reading and writing a controller.
 
 use crate::Engine;
-use crate::args::{image_bytes, no_args, obj, parse};
+use crate::args::{Addr, addr_schema, hex, image_bytes, no_args, obj, parse};
 use patina_core::GearReport;
 use patina_session::{Cells, ClientId, Decision, Edit, ImageWrite, NewProposal, Op, Place, ShownWrite, Table};
 use patina_sim::{SimSetup, Simulation, scenario};
@@ -190,6 +190,21 @@ pub(super) static TOOLS: &[Tool] = &[
                       connection is busy meanwhile.",
         schema: schema_read_controller,
         run: read_controller,
+    },
+    Tool {
+        name: "read_memory",
+        title: "Read a few bytes of a controller's memory",
+        tier: Tier::Vehicle,
+        description: "Read up to 4096 bytes at an address of the controller on the connected vehicle, using the flash \
+                      method of a controller definition you name, without assuming the controller is that one: for \
+                      finding out whether a controller Patina does not know yet is read the same way as one it does. \
+                      A refusal comes back with the request refused and its code. Erases and writes nothing, but \
+                      moves the controller into the diagnostic sessions the method's reading needs; it leaves them \
+                      by itself when it is no longer asked. Key on, engine stopped: refused if the vehicle reports \
+                      engine speed. Stay in flash and RAM: reading a peripheral's registers can have effects. For a \
+                      whole image of a known controller, use read_controller.",
+        schema: schema_read_memory,
+        run: read_memory,
     },
 ];
 
@@ -384,6 +399,20 @@ fn schema_read_controller() -> Value {
             "controller": { "type": "string", "description": "The controller definition id; found by its software when omitted." },
         }),
         &["channel", "image"],
+    )
+}
+
+fn schema_read_memory() -> Value {
+    obj(
+        json!({
+            "channel": { "type": "string", "description": "The connected channel, exactly as diagnostics_status shows it: the approval shows which vehicle is read." },
+            "controller": { "type": "string", "description": "The controller definition whose flash method and diagnostic ids to read with; it need not be the controller on the vehicle." },
+            "module": { "type": "string", "description": "Ask this module instead, by its id from list_modules (e.g. \"7E9\"); by default the one the controller definition names." },
+            "params": { "type": "object", "description": "Settings of the flash method to use in place of the definition's [flash.params], to try another form of the read; the method refuses one it does not know." },
+            "address": addr_schema("The first byte's address"),
+            "size": { "type": "integer", "minimum": 1, "maximum": patina_flash::method::READ_MEMORY_MAX, "description": "How many bytes." },
+        }),
+        &["channel", "controller", "address", "size"],
     )
 }
 
@@ -881,6 +910,42 @@ fn read_controller(e: &Engine, me: ClientId, args: &Value) -> Result<Value, Stri
         "image": out.display().to_string(),
         "checked": "the image holds the controller's software and every sum it checks",
     }))
+}
+
+fn read_memory(e: &Engine, me: ClientId, args: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct A {
+        channel: String,
+        controller: String,
+        module: Option<String>,
+        #[serde(default)]
+        params: toml::Table,
+        address: Addr,
+        size: u64,
+    }
+    let a: A = parse(args)?;
+    let info = e.diagnostics().status();
+    if !info.connected || info.channel != a.channel {
+        return Err(format!("nothing read: connected to {}, not {}", if info.connected { info.channel.as_str() } else { "nothing" }, a.channel));
+    }
+    let address = a.address.get()?;
+    let module = a.module.map(|t| patina_obd::Module::parse(&t).ok_or_else(|| format!("not a module id (e.g. \"7E9\"): {t}"))).transpose()?;
+    let r = e.flash().read_memory(me, &crate::flash::ReadAs { controller: &a.controller, module, params: a.params }, address, a.size)?;
+    Ok(json!({
+        "read_as": a.controller,
+        "module": module.map(|m| m.to_string()),
+        "method": r.method,
+        "engine_rpm": r.engine_rpm,
+        "address": hex(address),
+        "bytes": patina_core::hex::spaced(&r.bytes),
+        "text": ascii(&r.bytes),
+    }))
+}
+
+/// Bytes as text, a dot for each that is not printable ASCII.
+fn ascii(b: &[u8]) -> String {
+    b.iter().map(|&c| if (0x20..0x7f).contains(&c) { c as char } else { '.' }).collect()
 }
 
 // ---------------------------------------------------------------- write

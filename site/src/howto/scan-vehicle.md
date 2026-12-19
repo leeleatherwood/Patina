@@ -88,7 +88,7 @@ the engine controller's trouble codes and readiness." Your AI uses these tools:
 | `read_supported_pids`, `read_pids` | live values |
 | `read_trouble_codes`, `read_freeze_frame` | codes and the conditions when one was set |
 | `read_readiness` | readiness monitors |
-| `read_vehicle_info` | VIN, calibration IDs, verification numbers, module name |
+| `read_vehicle_info` | VIN, calibration IDs, verification numbers, module name. With `vin: false` the VIN is never asked for |
 
 Connecting is in the vehicle tier: with the suggested permissions your client asks you
 first. The reads only ask the vehicle, so they are allowed.
@@ -100,6 +100,23 @@ list_modules       7E8 ECM-EngineControl, 7E9 TCM-TransmisCtrl
 read_pids          Engine speed 562.5 rpm, Coolant temp 88.0 °C, Throttle position 2.7 %
 read_vehicle_info  calibration IDs 19GC4B, MOCK01
 ```
+
+## From the command line
+
+`patina identify` lists the modules on a CAN vehicle and the software each says it runs:
+
+```sh
+patina identify "slcan:COM5?mode=normal"
+```
+
+```text
+7E8  ECM-EngineControl
+     calibration IDs       19GC4B
+```
+
+It asks for the VIN only with `--vin`, so its output can be shared without it. A module may
+answer OBD-II and still give no identification. The engine controller may then report that
+module's calibration ID among its own.
 
 ## One connection
 

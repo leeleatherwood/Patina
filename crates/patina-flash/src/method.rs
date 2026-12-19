@@ -63,6 +63,13 @@ pub trait Method: Send + Sync {
         let _ = params;
         Ok(())
     }
+    /// `flash` with the method talking to another module, by its diagnostic CAN ids (tester →
+    /// module, module → tester): for trying the read on a controller beside the one defined.
+    /// Only ever read with: what else `flash` says is still the defined controller's.
+    fn aimed_at(&self, flash: &FlashDef, request: u32, response: u32) -> Result<FlashDef, String> {
+        let _ = (flash, request, response);
+        Err(format!("{} cannot be aimed at another module", self.id()))
+    }
     /// Read `len` bytes from address `addr` of the running controller (entering whatever mode
     /// reading needs). `progress` gets the bytes read so far.
     fn read(&self, ch: &mut dyn CanChannel, t: &Target, addr: u64, len: u64, progress: &mut dyn FnMut(u64)) -> Result<Vec<u8>, String>;
@@ -198,6 +205,94 @@ pub fn image_problems(flash: &FlashDef, image: &[u8]) -> Vec<String> {
 
 fn sums_map(flash: &FlashDef) -> patina_defs::CalibrationMap {
     flash.map()
+}
+
+/// `flash` with `params` over its own `[flash.params]`, checked as a definition's are: for trying
+/// a setting on a controller that has no definition yet. Only ever to read with.
+pub fn with_params(method: &dyn Method, flash: &FlashDef, params: &toml::Table) -> Result<FlashDef, String> {
+    let mut f = flash.clone();
+    f.params.extend(params.clone());
+    method.check_params(&f.params)?;
+    Ok(f)
+}
+
+/// The most [`read_memory`] reads at once: it is for a look, not for an image.
+pub const READ_MEMORY_MAX: u64 = 0x1000;
+
+/// Read `len` bytes at `addr` the way `flash`'s controller is read, whatever controller is on
+/// `ch`: nothing about its software is assumed or checked. For finding out whether a controller
+/// Patina does not know yet is read as one it does. Erases and writes nothing, but moves the
+/// controller into the sessions the method's reading needs.
+pub fn read_memory(method: &dyn Method, flash: &FlashDef, ch: &mut dyn CanChannel, addr: u64, len: u64) -> Result<Vec<u8>, String> {
+    if len == 0 || len > READ_MEMORY_MAX {
+        return Err(format!("{len} bytes: from 1 to {READ_MEMORY_MAX} at a time"));
+    }
+    if addr.checked_add(len).is_none_or(|end| end > 1 << 32) {
+        return Err(format!("{addr:#x} + {len} is past the end of 32-bit memory"));
+    }
+    let bytes = method.read(ch, &Target { flash, backup: None }, addr, len, &mut |_| {})?;
+    if bytes.len() as u64 != len {
+        return Err(format!("the read gave {} bytes, not {len}", bytes.len()));
+    }
+    Ok(bytes)
+}
+
+/// How many bytes at a piece's end [`read_range`] reads again, and at each end of what it resumes.
+const CHECKED: u64 = 64;
+
+/// Read `len` bytes from `addr` in pieces, as [`read_memory`] reads, handing each to `keep` in
+/// order: a long read of a controller Patina does not know, which can stop and go on later.
+/// `have` is what an earlier read of the same range kept; both its ends must still be what the
+/// controller holds. A piece is kept only when its last bytes, asked for again, agree: an answer
+/// need not say which address it is for, so one that came late would otherwise shift the rest
+/// unseen. A piece that fails is tried again twice.
+#[allow(clippy::too_many_arguments)]
+pub fn read_range(
+    method: &dyn Method,
+    flash: &FlashDef,
+    ch: &mut dyn CanChannel,
+    addr: u64,
+    len: u64,
+    have: &[u8],
+    keep: &mut dyn FnMut(&[u8]) -> Result<(), String>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<(), String> {
+    let mut done = have.len() as u64;
+    if done > len {
+        return Err(format!("{done} bytes were kept already, more than the {len} asked for"));
+    }
+    if addr.checked_add(len).is_none_or(|end| end > 1 << 32) {
+        return Err(format!("{addr:#x} + {len} is past the end of 32-bit memory"));
+    }
+    if done > 0 {
+        let n = done.min(CHECKED);
+        for at in [0, done - n] {
+            if read_memory(method, flash, ch, addr + at, n)? != have[at as usize..(at + n) as usize] {
+                return Err(format!("what was kept is not what the controller holds at {:#x}: another controller, or another address", addr + at));
+            }
+        }
+    }
+    while done < len {
+        let (at, n) = (addr + done, (len - done).min(READ_MEMORY_MAX));
+        let mut tries = 0;
+        let piece = loop {
+            tries += 1;
+            let end = n.min(CHECKED);
+            let r = read_memory(method, flash, ch, at, n).and_then(|p| {
+                let again = read_memory(method, flash, ch, at + n - end, end)?;
+                if p[(n - end) as usize..] == again { Ok(p) } else { Err(format!("{:#x} read differently the second time", at + n - end)) }
+            });
+            match r {
+                Ok(p) => break p,
+                Err(e) if tries == 3 => return Err(format!("stopped at {at:#x}, {done} of {len} bytes kept: {e}")),
+                Err(_) => listen(ch, Duration::from_secs(1)),
+            }
+        };
+        keep(&piece)?;
+        done += n;
+        progress(Progress::Reading { done, total: len });
+    }
+    Ok(())
 }
 
 /// Read the controller's whole image, and check it is whole: its software and its sums.
@@ -475,11 +570,15 @@ at = 0x400
         log: Mutex<Vec<String>>,
         /// A byte it writes wrong (address), to show the read-back catching it.
         corrupt: Option<u64>,
+        /// Reads it answers before it stops answering.
+        answers: Mutex<u32>,
+        /// Long reads it answers one byte late, as a shifted answer would be.
+        shifted: Mutex<u32>,
     }
 
     impl Fake {
         fn new(holds: Vec<u8>) -> Fake {
-            Fake { flash: Mutex::new(holds), log: Mutex::new(Vec::new()), corrupt: None }
+            Fake { flash: Mutex::new(holds), log: Mutex::new(Vec::new()), corrupt: None, answers: Mutex::new(u32::MAX), shifted: Mutex::new(0) }
         }
         fn log(&self) -> Vec<String> {
             self.log.lock().unwrap().clone()
@@ -496,7 +595,14 @@ at = 0x400
             if f[t.flash.writes.0 as usize..].iter().all(|&b| b == 0xff) {
                 return Err("23 refused: service 23, code 11".into());
             }
+            let mut left = self.answers.lock().unwrap();
+            *left = left.checked_sub(1).ok_or("no answer")?;
             progress(len);
+            let mut shifted = self.shifted.lock().unwrap();
+            if *shifted > 0 && len > CHECKED {
+                *shifted -= 1;
+                return Ok(f[addr as usize + 1..(addr + len) as usize + 1].to_vec());
+            }
             Ok(f[addr as usize..(addr + len) as usize].to_vec())
         }
         fn check(&self, _: &Target, _: &[u8], _: &[u8]) -> Result<(), String> {
@@ -673,6 +779,81 @@ at = 0x400
         let fake = erased(&held);
         let e = recover(&fake, &image(0x33), &stock).unwrap_err();
         assert!(e.contains("0x200") && e.contains("left alone"), "{e}");
+    }
+
+    #[test]
+    fn memory_is_read_without_knowing_the_software() {
+        // Another software: not identified, yet its memory can be looked at.
+        let mut held = image(0x22);
+        held[0x10..0x14].copy_from_slice(b"ELSE");
+        let fake = Fake::new(held);
+        let f = flash_def();
+        let bus = LoopbackBus::new();
+        let mut ch = bus.channel(CanConfig::normal(500_000));
+        assert_eq!(read_memory(&fake, &f, &mut ch, 0x10, 4).unwrap(), b"ELSE");
+        assert!(read_memory(&fake, &f, &mut ch, 0, 0).is_err());
+        assert!(read_memory(&fake, &f, &mut ch, 0, READ_MEMORY_MAX + 1).is_err());
+        assert!(read_memory(&fake, &f, &mut ch, 0xffff_fffc, 8).unwrap_err().contains("past the end"));
+        assert!(fake.log().is_empty(), "nothing erased or written");
+    }
+
+    /// Three pieces' worth of memory, no two places alike.
+    fn memory() -> Vec<u8> {
+        (0..0x2802u32).map(|i| (i * 7 + i / 251) as u8).collect()
+    }
+
+    fn range(fake: &Fake, len: u64, have: &mut Vec<u8>) -> Result<(), String> {
+        let bus = LoopbackBus::new();
+        let mut ch = bus.channel(CanConfig::normal(500_000));
+        let before = have.clone();
+        read_range(
+            fake,
+            &flash_def(),
+            &mut ch,
+            0,
+            len,
+            &before,
+            &mut |b| {
+                have.extend_from_slice(b);
+                Ok(())
+            },
+            &mut |_| {},
+        )
+    }
+
+    #[test]
+    fn a_long_read_goes_on_where_it_stopped() {
+        let held = memory();
+        let fake = Fake::new(held.clone());
+        // The first piece and its check, then silence: three tries, what was kept stays kept.
+        *fake.answers.lock().unwrap() = 2;
+        let mut have = Vec::new();
+        let e = range(&fake, 0x2800, &mut have).unwrap_err();
+        assert!(e.contains("stopped at 0x1000, 4096 of 10240") && e.contains("no answer"), "{e}");
+        assert_eq!(have, held[..0x1000]);
+        *fake.answers.lock().unwrap() = u32::MAX;
+        range(&fake, 0x2800, &mut have).unwrap();
+        assert_eq!(have, held[..0x2800]);
+
+        // Another controller's bytes are not added to.
+        have.truncate(0x1000);
+        have[0xfff] ^= 1;
+        assert!(range(&fake, 0x2800, &mut have).unwrap_err().contains("another controller"));
+        assert_eq!(have.len(), 0x1000);
+    }
+
+    #[test]
+    fn a_shifted_piece_is_read_again_not_kept() {
+        let held = memory();
+        let fake = Fake::new(held.clone());
+        *fake.shifted.lock().unwrap() = 1;
+        let mut have = Vec::new();
+        range(&fake, 0x2800, &mut have).unwrap();
+        assert_eq!(have, held[..0x2800]);
+        *fake.shifted.lock().unwrap() = 3;
+        have.clear();
+        assert!(range(&fake, 0x2800, &mut have).unwrap_err().contains("differently"));
+        assert!(have.is_empty());
     }
 
     #[test]

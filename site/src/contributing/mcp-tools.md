@@ -23,7 +23,7 @@ function. The work itself is mostly done in other files:
 | `tools/image.rs` | the image-analysis, definition and `create_project` entries and their schemas |
 | `tools/project.rs`, `tools/diagnostics.rs` | the project and diagnostic entries |
 | `diag.rs` (module `tool`) | the diagnostic tools: `connect_vehicle`, `list_modules`, `read_pids`, `clear_trouble_codes` and the rest |
-| `flash.rs` | the flash engine behind `read_controller`, `prepare_write` and `write_controller` |
+| `flash.rs` | the flash engine behind `read_controller`, `read_memory`, `prepare_write` and `write_controller` |
 | `discover.rs` | image analysis, `check_board`, the lookups, `find_references`, the definition and project tools; the shared `image_schema()` and `addr_schema()` |
 | `discover32.rs` | routes the code tools by CPU; `sh_only` refuses CPU32 images for SH-2-only tools |
 | `pidmap.rs` | `map_obd_pids` |
@@ -67,7 +67,7 @@ overlaps an old one, one absorbs the other.
 |---|---|---|
 | Session | `status`, `list_tables`, `read_table`, `read_selection`, `read_activity`, `edit_table`, `undo_change`, `propose_edits`, `accept_proposal`, `reject_proposal`, `focus`, `add_note` | the shared session: the draft, its views, its activity |
 | Definitions and projects | `list_definitions`, `read_definition`, `port_definition`, `check_definition`, `update_definition`, `create_project`, `list_versions`, `save_version`, `restore_version`, `create_variant`, `switch_variant` | `defs/` and tune projects |
-| Vehicle | `diagnostics_status`, `connect_vehicle`, `disconnect_vehicle`, `list_modules`, `read_supported_pids`, `read_pids`, `read_trouble_codes`, `read_freeze_frame`, `read_readiness`, `read_vehicle_info`, `open_enhanced_session`, `read_enhanced`, `close_enhanced_session`, `clear_trouble_codes`, `read_controller`, `prepare_write`, `write_controller` | a real or virtual vehicle over its diagnostic connector |
+| Vehicle | `diagnostics_status`, `connect_vehicle`, `disconnect_vehicle`, `list_modules`, `read_supported_pids`, `read_pids`, `read_trouble_codes`, `read_freeze_frame`, `read_readiness`, `read_vehicle_info`, `open_enhanced_session`, `read_enhanced`, `close_enhanced_session`, `clear_trouble_codes`, `read_controller`, `read_memory`, `prepare_write`, `write_controller` | a real or virtual vehicle over its diagnostic connector |
 | Image | `inspect_image`, `read_image`, `disassemble`, `find_tables`, `find_checksums`, `find_can_messages`, `find_references`, `trace_variable`, `decode_lookup`, `evaluate_lookup`, `compare_images`, `run_routine` | an image file, read as it is or one routine at a time |
 | Board | `check_board` | an image booted once on its board, to find what the board model is missing |
 | Simulation | `sim_*` | a whole image on its rig, in its vehicle, run by run |

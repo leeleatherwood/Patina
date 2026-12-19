@@ -22,6 +22,7 @@ patina-engine = { path = "../patina-engine" }
 patina-flash = { path = "../patina-flash" }
 patina-log = { path = "../patina-log" }
 patina-nissan = { path = "../../vendors/patina-nissan" }
+patina-obd = { path = "../patina-obd" }
 patina-project = { path = "../patina-project" }
 patina-re = { path = "../patina-re" }
 patina-sim = { path = "../patina-sim" }
@@ -29,8 +30,6 @@ patina-transport = { path = "../patina-transport" }
 patina-vendor = { path = "../patina-vendor" }
 patina-virtual = { path = "../patina-virtual" }
 serde_json = "1"
-
-[dev-dependencies]
 toml = "1.2.3"
 
 [lints]

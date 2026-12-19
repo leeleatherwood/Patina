@@ -90,8 +90,12 @@ const INVERSE_RATIO: u32 = 0xffff_33e8;
 fn lib() -> Library {
     let project = std::env::temp_dir().join(format!("patina-8hp-project-{}", std::process::id()));
     let vehicles = project.join("defs").join("vehicles");
-    std::fs::create_dir_all(&vehicles).unwrap();
-    std::fs::write(vehicles.join(format!("{VEHICLE}.toml")), VARIANT).unwrap();
+    // Once: the tests run side by side, and one must not read the file while another rewrites it.
+    static WRITTEN: std::sync::Once = std::sync::Once::new();
+    WRITTEN.call_once(|| {
+        std::fs::create_dir_all(&vehicles).unwrap();
+        std::fs::write(vehicles.join(format!("{VEHICLE}.toml")), VARIANT).unwrap();
+    });
     let lib = Library::load_with(Library::discover().unwrap(), Some(&project)).unwrap();
     assert!(lib.in_project("vehicles", VEHICLE));
     lib

@@ -377,7 +377,11 @@ The Nissan boot-loader method needs every one of these.
 | `erase` | string | Hex bytes sent after the erase request to erase the application's blocks. |
 | `record_at` | integer | Where the reprogramming record the method logs when it finishes is copied from. |
 | `record_len` | integer | That record's length in bytes. |
-| `read_max` | integer | The most bytes the application answers in one read. |
+| `read_max` | integer | The most bytes the application answers in one read, up to 255. |
+| `read_address_bytes` | integer | Optional. How many bytes of address a read carries: `4` (the default), `3` (the KWP2000 form) or `2`. |
+| `read_length_bytes` | integer | Optional. How many bytes of length follow the address: `1` or `2`. By default `2` after a 4-byte address, else `1`. |
+| `read_alfid` | boolean | Optional. Whether a read carries a UDS/KWP addressAndLengthFormatIdentifier byte before the address (high nibble = length bytes, low nibble = address bytes). Default off. |
+| `read_sessions` | array of integers | Optional. The diagnostic sessions (service 10 sub-bytes) to enter before reading, in order; the read happens in the last. A session the module answers code 12 to is skipped. Default `[0xC0, 0xFB]`. |
 | `block` | integer | Bytes per write frame: a multiple of 4, up to 252, dividing the `writes` span. |
 | `start` | array of inline tables | `{ at, bytes }`: what the image must hold for the boot code to start it afterwards. |
 

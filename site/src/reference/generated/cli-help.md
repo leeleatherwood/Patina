@@ -8,6 +8,8 @@ USAGE:
 
 COMMANDS:
     monitor <URI>   watch a CAN channel, decode known frames, optionally log
+    identify <URI>  list the modules on a vehicle and the software each says it runs
+                    (calibration IDs); asks for the VIN only with --vin
     sim             run the launch-and-cruise drive in the simulator and report
     defs            check the definitions and list what they describe
     interfaces      list what controllers are read through and written with: hardware on
@@ -21,6 +23,15 @@ COMMANDS:
                     fixed; refused unless the image is the software it is for
     flash read <URI> --out <FILE>
                     read a controller's whole image over the bus with its flash method
+    flash probe <URI> --module <ID>
+                    map a module's diagnostic sessions: try service 10 for each session byte
+                    and report which it enters, and how it answers a memory read (service 23)
+                    in each. Reads nothing from memory; only switches sessions, which lapse
+    flash memory <URI> --controller <ID> --address <A> --size <N>
+                    read a few bytes of whatever controller is there, the way the named one
+                    is read: to find out whether an unknown controller answers as it does.
+                    With --out <FILE>, read a longer stretch into a new file; run again
+                    after a stop, it goes on where it was
     flash write <URI> --file <IMAGE> --confirm <SHA-256> --backup <FILE>
                     reprogram a controller: its image read and kept first, every check made
     flash recover <URI> --controller <ID> --file <IMAGE> --backup <FILE> --confirm <SHA-256>
@@ -79,6 +90,12 @@ READ AND WRITE OPTIONS:
 FLASH OPTIONS:
     --controller <ID>      the controller definition (default: the one whose software the
                            controller on the channel holds)
+    --module <ID>          memory: ask this module instead of the one the definition names,
+                           by its id as `patina identify` lists it (e.g. 7E9)
+    --param <KEY=VALUE>    memory: a setting of the flash method in place of the definition's
+                           [flash.params] (e.g. read_address_bytes=3); may be repeated
+    --address <A>          memory: the first byte, decimal or 0x hex
+    --size <N>             memory: how many bytes (default 16), up to 4096, or 16 MiB with --out
     --confirm <SHA-256>    write: the image's SHA-256, as `patina flash write` without it
                            prints; anything else is refused before a frame is sent
 

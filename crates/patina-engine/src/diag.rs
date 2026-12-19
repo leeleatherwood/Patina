@@ -454,7 +454,12 @@ impl Diag<'_> {
     }
 
     pub fn vehicle_info(&self, module: Option<Module>) -> Result<VehicleInfo, String> {
-        self.with(module, |o| Ok(o.vehicle_info()))
+        self.identity(module, true)
+    }
+
+    /// [`Diag::vehicle_info`], asking for the VIN only with `vin`.
+    pub fn identity(&self, module: Option<Module>, vin: bool) -> Result<VehicleInfo, String> {
+        self.with(module, |o| Ok(o.identity(vin)))
     }
 
     /// Open, on one module, the enhanced session of the first registered vendor that
@@ -757,6 +762,13 @@ pub(crate) mod tool {
 
     // ------------------------------------------------------------ schemas
 
+    pub fn schema_vehicle_info() -> Value {
+        with_module(obj(
+            json!({ "vin": { "type": "boolean", "description": "Ask for the VIN too (default true). With false it is never requested: use it when the answer will be shared." } }),
+            &[],
+        ))
+    }
+
     pub fn schema_connect() -> Value {
         obj(
             json!({
@@ -971,8 +983,14 @@ pub(crate) mod tool {
     }
 
     pub fn read_vehicle_info(e: &Engine, _: ClientId, args: &Value) -> Result<Value, String> {
-        let a: ModuleOnly = parse(args)?;
-        let vi = e.diagnostics().vehicle_info(module(a.module.as_deref())?)?;
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct A {
+            module: Option<String>,
+            vin: Option<bool>,
+        }
+        let a: A = parse(args)?;
+        let vi = e.diagnostics().identity(module(a.module.as_deref())?, a.vin.unwrap_or(true))?;
         Ok(json!({ "vin": vi.vin, "calibration_ids": vi.cal_ids, "cvns": vi.cvns, "ecu_name": vi.ecu_name }))
     }
 
