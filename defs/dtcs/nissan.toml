@@ -2,7 +2,7 @@
 # make's P1xxx codes mean other things, so Patina shows these as "Nissan: …".
 #
 # Meanings found while bringing up the VK56DE ECM's software in the simulator [I]; the
-# observations behind them are in docs/KNOWLEDGE.md.
+# observations behind them are in notes/KNOWLEDGE.md.
 
 name = "Nissan manufacturer codes"
 make = "Nissan"

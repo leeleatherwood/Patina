@@ -36,7 +36,7 @@ messages = ["TCU_GEAR", "TCU_SPEEDS", "TCU_SHIFT"]
 timeout_ms = 1000
 dtc = "U1001"
 evidence = "I"
-note = "ROM uses an age counter > 199 receive-task passes (about 2 s); on the 9GC4B (2011 Armada) every received message's timeout but 0x560 and 0x245 reports U1001 [O] (docs/KNOWLEDGE.md, CAN timeouts)"
+note = "ROM uses an age counter > 199 receive-task passes (about 2 s); on the 9GC4B (2011 Armada) every received message's timeout but 0x560 and 0x245 reports U1001 [O] (notes/KNOWLEDGE.md, CAN timeouts)"
 
 [[profile.monitor]]
 messages = ["TCU_STATUS"]
@@ -125,7 +125,7 @@ start = [{ at = 0xfff84, bytes = "4E4855F9" }]
 # ---- Running its images (patina-re `rig`: the bench, the sim_* sessions, the virtual vehicle) 
 #
 # The board of the VK56DE ECMs read so far, its wiring to the engine and the software it runs,
-# found by booting the 9GC4B image in the SH7058 simulator (docs/KNOWLEDGE.md §2a). Code
+# found by booting the 9GC4B image in the SH7058 simulator (notes/KNOWLEDGE.md §2a). Code
 # addresses in the notes are the 9GC4B's. Register addresses are the SH7058's (a community
 # header, not the Renesas manual).
 [sim]

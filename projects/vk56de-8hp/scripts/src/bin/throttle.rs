@@ -24,7 +24,7 @@
 //!
 //! A research harness for the VK56DE ECM's 9GC4B: the default watches, the fault records
 //! (0xFFFF6098, 3 bytes each; calibration pointers at 0x12F88) and the record search loop left
-//! out of `stop`'s branches (0xB7A50) are that image's addresses (docs/KNOWLEDGE.md §2a).
+//! out of `stop`'s branches (0xB7A50) are that image's addresses (notes/KNOWLEDGE.md §2a).
 
 use patina_re::{
     plant::engine::Controls,

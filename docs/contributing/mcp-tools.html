@@ -1,0 +1,492 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Adding an MCP tool - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/contributing/mcp-tools.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="adding-an-mcp-tool"><a class="header" href="#adding-an-mcp-tool">Adding an MCP tool</a></h1>
+<p>How Patina’s MCP tools are grouped, named and given their arguments, and where a new one
+goes in the code. Follow it for every tool you add or change, in the engine and on the
+bench. If a new tool cannot follow it, change this page first.</p>
+<p>The <a href="../reference/mcp-tools.html">MCP tools</a> reference lists every tool the engine serves.
+It is generated from the code. Why the tools are split by risk is explained in
+<a href="../concepts/permissions.html">Permissions and tool tiers</a>.</p>
+<h2 id="where-tools-live"><a class="header" href="#where-tools-live">Where tools live</a></h2>
+<p>The engine’s tools are one catalogue, <code>tools::all()</code>: the groups in
+<code>crates/patina-engine/src/tools/</code> (each file’s <code>TOOLS</code>: <code>session</code>, <code>image</code>, <code>project</code>,
+<code>diagnostics</code>, in that order), then the simulation tools <code>SIM_TOOLS</code>. Each entry is a
+<code>Tool</code> with a <code>name</code>, a <code>title</code>, a <code>tier</code>, a <code>description</code>, a <code>schema</code> function and a <code>run</code>
+function. The work itself is mostly done in other files:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File (under <code>crates/patina-engine/src/</code>)</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>tools/mod.rs</code></td><td>the catalogue (<code>all</code>), <code>Tier</code>, <code>list</code> and <code>call</code></td></tr>
+<tr><td><code>tools/session.rs</code></td><td>the session tools, <code>list_definitions</code>, <code>read_definition</code>, <code>simulate_drive</code> and the flash tools’ entry points</td></tr>
+<tr><td><code>tools/image.rs</code></td><td>the image-analysis, definition and <code>create_project</code> entries and their schemas</td></tr>
+<tr><td><code>tools/project.rs</code>, <code>tools/diagnostics.rs</code></td><td>the project and diagnostic entries</td></tr>
+<tr><td><code>diag.rs</code> (module <code>tool</code>)</td><td>the diagnostic tools: <code>connect_vehicle</code>, <code>list_modules</code>, <code>read_pids</code>, <code>clear_trouble_codes</code> and the rest</td></tr>
+<tr><td><code>flash.rs</code></td><td>the flash engine behind <code>read_controller</code>, <code>prepare_write</code> and <code>write_controller</code></td></tr>
+<tr><td><code>discover.rs</code></td><td>image analysis, <code>check_board</code>, the lookups, <code>find_references</code>, the definition and project tools; the shared <code>image_schema()</code> and <code>addr_schema()</code></td></tr>
+<tr><td><code>discover32.rs</code></td><td>routes the code tools by CPU; <code>sh_only</code> refuses CPU32 images for SH-2-only tools</td></tr>
+<tr><td><code>pidmap.rs</code></td><td><code>map_obd_pids</code></td></tr>
+<tr><td><code>project.rs</code></td><td>the project tools: <code>list_versions</code>, <code>save_version</code>, <code>restore_version</code>, <code>create_variant</code>, <code>switch_variant</code></td></tr>
+<tr><td><code>sim_session.rs</code></td><td><code>SIM_TOOLS</code>, the session registry (<code>Sims</code>) and the <code>SimRunner</code> trait each tool calls; the vehicle runner (an SH7058 image in its vehicle)</td></tr>
+<tr><td><code>sim_board.rs</code></td><td>the board runner (a CPU32 rig, a controller named by hand, or <code>"bare"</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The bench’s tools are separate. They live in <code>crates/patina-bench/src/mcp.rs</code> and are served
+only when the bench runs with <code>--mcp PORT</code>. They are not in the catalogue, not in the
+generated reference and not in <code>patina permissions</code>. Each sets its own hints there, and none
+is destructive.</p>
+<h2 id="add-a-tool-to-the-engine"><a class="header" href="#add-a-tool-to-the-engine">Add a tool to the engine</a></h2>
+<ol>
+<li>
+<p>Find the tool’s group and name (below). Check the reference: if a tool already does the
+job, extend it instead.</p>
+</li>
+<li>
+<p>Choose its tier (see <a href="#tier--worst-case">Tier = worst case</a>).</p>
+</li>
+<li>
+<p>Write its schema: an object with <code>additionalProperties: false</code>. Use the argument names
+from the <a href="#arguments">glossary</a>. Reuse <code>image_schema()</code> and <code>addr_schema()</code>.</p>
+</li>
+<li>
+<p>Write its <code>run</code> function: <code>fn(&amp;Engine, ClientId, &amp;Value) -&gt; Result&lt;Value, String&gt;</code>. Parse
+the arguments into a struct with <code>#[serde(deny_unknown_fields)]</code>. Return <code>Err</code> with a
+message that says why: the client gets it as an error result the AI can read.</p>
+</li>
+<li>
+<p>Add the <code>Tool</code> entry to <code>TOOLS</code>, or to <code>SIM_TOOLS</code> for a simulation tool.</p>
+</li>
+<li>
+<p>Regenerate the reference:</p>
+<pre><code class="language-sh">PATINA_BLESS=1 cargo test -p patina-cli docs
+</code></pre>
+<p>Without <code>PATINA_BLESS</code>, <code>cargo test -p patina-cli</code> fails while the reference is out of
+date. <code>patina permissions</code> needs no change: it reads each tool’s tier.</p>
+</li>
+<li>
+<p>Add tests in <code>crates/patina-engine/tests/</code>, then run <code>cargo test</code> and
+<code>cargo clippy --all-targets</code>.</p>
+</li>
+</ol>
+<h2 id="groups"><a class="header" href="#groups">Groups</a></h2>
+<p>Each tool belongs to one group. Two tools in a group never do the same job. When a new tool
+overlaps an old one, one absorbs the other.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Group</th><th>Tools</th><th>What it works on</th></tr>
+</thead>
+<tbody>
+<tr><td>Session</td><td><code>status</code>, <code>list_tables</code>, <code>read_table</code>, <code>read_selection</code>, <code>read_activity</code>, <code>edit_table</code>, <code>undo_change</code>, <code>propose_edits</code>, <code>accept_proposal</code>, <code>reject_proposal</code>, <code>focus</code>, <code>add_note</code></td><td>the shared session: the draft, its views, its activity</td></tr>
+<tr><td>Definitions and projects</td><td><code>list_definitions</code>, <code>read_definition</code>, <code>port_definition</code>, <code>check_definition</code>, <code>update_definition</code>, <code>create_project</code>, <code>list_versions</code>, <code>save_version</code>, <code>restore_version</code>, <code>create_variant</code>, <code>switch_variant</code></td><td><code>defs/</code> and tune projects</td></tr>
+<tr><td>Vehicle</td><td><code>diagnostics_status</code>, <code>connect_vehicle</code>, <code>disconnect_vehicle</code>, <code>list_modules</code>, <code>read_supported_pids</code>, <code>read_pids</code>, <code>read_trouble_codes</code>, <code>read_freeze_frame</code>, <code>read_readiness</code>, <code>read_vehicle_info</code>, <code>open_enhanced_session</code>, <code>read_enhanced</code>, <code>close_enhanced_session</code>, <code>clear_trouble_codes</code>, <code>read_controller</code>, <code>prepare_write</code>, <code>write_controller</code></td><td>a real or virtual vehicle over its diagnostic connector</td></tr>
+<tr><td>Image</td><td><code>inspect_image</code>, <code>read_image</code>, <code>disassemble</code>, <code>find_tables</code>, <code>find_checksums</code>, <code>find_can_messages</code>, <code>find_references</code>, <code>trace_variable</code>, <code>decode_lookup</code>, <code>evaluate_lookup</code>, <code>compare_images</code>, <code>run_routine</code></td><td>an image file, read as it is or one routine at a time</td></tr>
+<tr><td>Board</td><td><code>check_board</code></td><td>an image booted once on its board, to find what the board model is missing</td></tr>
+<tr><td>Simulation</td><td><code>sim_*</code></td><td>a whole image on its rig, in its vehicle, run by run</td></tr>
+<tr><td>Bench</td><td><code>status</code>, <code>set_controls</code>, <code>read_recording</code>, <code>record_log</code>, <code>save_state</code>, <code>run_checks</code></td><td>the running virtual car, as the person at the bench</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two tools sit outside these groups:</p>
+<ul>
+<li><code>simulate_drive</code> runs the generic simulator built from definitions alone, with no image.</li>
+<li><code>map_obd_pids</code> boots an image on its rig, like <code>check_board</code>, but it reports on the
+firmware (each PID’s RAM variable), not on the board.</li>
+</ul>
+<p>Inside the simulation group, each job has one tool:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Job</th><th>Tool</th></tr>
+</thead>
+<tbody>
+<tr><td>start and end a session; list the open ones</td><td><code>sim_open</code>, <code>sim_close</code>, <code>sim_list</code></td></tr>
+<tr><td>set inputs and run, a line per interval</td><td><code>sim_run</code> (<code>set</code>, <code>schedule</code>, <code>until</code>)</td></tr>
+<tr><td>choose what each line shows: values, the engine’s truth, burns, who writes or reads an address, stops, pins, fault records</td><td><code>sim_probe</code></td></tr>
+<tr><td>read the state now: values, a dump, faults, named values, registers, mailboxes, interrupts, the accesses kept</td><td><code>sim_read</code></td></tr>
+<tr><td>ask a diagnostic request and gather the answer (ISO-TP on CAN, or J1850)</td><td><code>sim_obd</code></td></tr>
+<tr><td>put raw frames on the diagnostic wire, with no protocol</td><td><code>sim_send</code></td></tr>
+<tr><td>keep a point and go back to it</td><td><code>sim_checkpoint</code>, <code>sim_restore</code></td></tr>
+<tr><td>key off and keep the controller’s state for the next session</td><td><code>sim_save_state</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="names"><a class="header" href="#names">Names</a></h2>
+<ul>
+<li><code>verb_object</code> in snake case, verb first: <code>read_pids</code>, <code>find_tables</code>, <code>trace_variable</code>.</li>
+<li>The simulation tools put the prefix <code>sim_</code> first: <code>sim_run</code>.</li>
+<li>A verb that several tools use keeps one meaning:
+<ul>
+<li><code>list_</code>: many items, briefly. <code>read_</code>: the values of one thing. <code>inspect_</code>: a first look.</li>
+<li><code>find_</code>: a search of an image. <code>trace_</code>: follows data through code. <code>decode_</code> /
+<code>evaluate_</code>: work out one construct.</li>
+<li><code>run_</code>: executes code. <code>check_</code>: judges against a rule.</li>
+<li><code>edit_</code> / <code>update_</code> / <code>create_</code>: change the session or files. <code>write_</code> / <code>clear_</code>:
+change a controller.</li>
+</ul>
+</li>
+<li>Other verbs name one job each: <code>simulate_drive</code>, <code>disassemble</code>, <code>compare_images</code>,
+<code>port_definition</code>, <code>map_obd_pids</code>, <code>prepare_write</code>, <code>connect_</code> / <code>disconnect_vehicle</code>,
+<code>open_</code> / <code>close_enhanced_session</code>, the proposal tools, <code>focus</code>, <code>add_note</code>, and for a
+project’s versions <code>save_version</code>, <code>restore_version</code>, <code>switch_variant</code>.</li>
+<li>No synonyms: one name per concept across every tool.</li>
+</ul>
+<p>Existing exceptions: <code>status</code> (engine and bench) and <code>diagnostics_status</code> are nouns, not
+<code>verb_object</code>.</p>
+<h2 id="arguments"><a class="header" href="#arguments">Arguments</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>Means</th><th>Do not call it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td>path of a controller image file</td><td><code>path</code>, <code>file</code></td></tr>
+<tr><td><code>other_image</code></td><td>a second image to compare with</td><td><code>other</code></td></tr>
+<tr><td><code>controller</code></td><td>a controller definition id, or <code>"bare"</code> where a chip alone is allowed</td><td>TOML text, a role</td></tr>
+<tr><td><code>definition</code></td><td>a definition’s TOML text</td><td><code>controller</code></td></tr>
+<tr><td><code>catalogue</code></td><td>a table catalogue’s TOML text</td><td><code>tables_catalogue</code></td></tr>
+<tr><td><code>role</code></td><td>a controller’s role in a vehicle or project: <code>ecm</code>, <code>tcu</code></td><td><code>slot</code>, <code>target</code>, <code>controller</code></td></tr>
+<tr><td><code>version</code></td><td>a project version: its number on the current variant, or its id</td><td></td></tr>
+<tr><td><code>variant</code></td><td>a project variant, by its name</td><td><code>branch</code></td></tr>
+<tr><td><code>project</code></td><td>a tune project’s folder</td><td></td></tr>
+<tr><td><code>module</code></td><td>a diagnostic address as <code>list_modules</code> gives it: <code>7E8</code>, <code>18DAF110</code>, <code>J1850-10</code></td><td><code>to</code>, a bare CAN id</td></tr>
+<tr><td><code>channel</code></td><td>a channel URI, used exactly as given</td><td></td></tr>
+<tr><td><code>vehicle</code></td><td>a vehicle definition id, or <code>"none"</code></td><td></td></tr>
+<tr><td><code>session</code>, <code>checkpoint</code></td><td>a simulation session’s or checkpoint’s name</td><td><code>name</code></td></tr>
+<tr><td><code>name</code></td><td>only a label for something being created (a definition, a project)</td><td>an id to look up</td></tr>
+<tr><td><code>state</code></td><td>a saved controller state: a name under <code>ecus/</code> in the project’s <code>.patina/</code>, a folder, or <code>"none"</code></td><td></td></tr>
+<tr><td><code>fresh</code></td><td><code>"battery"</code> (RAM lost) or <code>"unit"</code> (EEPROM too)</td><td></td></tr>
+<tr><td><code>cpu</code></td><td><code>sh2</code>, <code>sh2a</code> or <code>cpu32</code> (some tools also take a chip, such as <code>sh7058</code>); by default worked out from the image</td><td></td></tr>
+<tr><td><code>address</code>, <code>size</code></td><td>an address (a number, or hex text such as <code>"0x9b3c"</code>) and a width or length in bytes</td><td><code>at</code>, <code>from</code> / <code>len</code>, <code>length</code></td></tr>
+<tr><td><code>rationale</code></td><td>why, on tools that change the draft or a definition</td><td><code>reason</code>, <code>message</code></td></tr>
+<tr><td><code>prediction</code></td><td>what the next drive, log or write should show</td><td></td></tr>
+<tr><td><code>limit</code></td><td>at most this many results</td><td><code>max</code>, <code>max_rows</code></td></tr>
+<tr><td><code>count</code></td><td>how many items to read or decode</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Existing exceptions in the code:</p>
+<ul>
+<li><code>check_board</code> takes <code>board</code> (a controller id, or <code>bare</code>) where <code>controller</code> would do.</li>
+<li><code>read_definition</code> takes <code>id</code>, and <code>create_project</code> takes <code>definition_id</code>, for a definition
+id.</li>
+<li><code>create_project</code> takes <code>vehicle</code> as free text (<code>2007 Titan, VK56DE</code>), not a definition id.</li>
+<li><code>start</code> is an address in <code>run_routine</code> and a yes / no in <code>sim_open</code>.</li>
+</ul>
+<h3 id="a-value-in-memory"><a class="header" href="#a-value-in-memory">A value in memory</a></h3>
+<p>A value in memory uses the same names everywhere: <code>address</code>, <code>size</code>, <code>signed</code>, <code>scale</code>,
+<code>offset</code>, <code>name</code>, <code>unit</code>. The value is raw × <code>scale</code> + <code>offset</code>. <code>sim_probe</code>’s <code>watch</code> takes
+all seven. Other tools take the fields they need, under the same names:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>Fields</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sim_probe</code> <code>watch</code></td><td><code>address</code>, <code>size</code>, <code>signed</code>, <code>scale</code>, <code>offset</code>, <code>name</code>, <code>unit</code></td></tr>
+<tr><td><code>sim_read</code> <code>values</code></td><td><code>address</code>, <code>size</code>, <code>signed</code>, <code>scale</code>, <code>offset</code></td></tr>
+<tr><td><code>sim_run</code> <code>until</code></td><td><code>address</code>, <code>size</code>, <code>signed</code>, or <code>name</code> instead of an address; plus <code>op</code> and <code>value</code></td></tr>
+<tr><td><code>sim_run</code> <code>set.hold</code></td><td><code>address</code>, <code>value</code>, <code>mask</code></td></tr>
+<tr><td><code>decode_lookup</code> / <code>evaluate_lookup</code> <code>inputs</code></td><td><code>address</code>, <code>size</code>, <code>value</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The default <code>size</code> differs between tools. Each schema says its own.</p>
+<p>A range is an address alone (one byte) or <code>{ address, size }</code>, as <code>sim_probe</code> takes in
+<code>writes</code> and <code>reads</code>.</p>
+<h3 id="times-and-units"><a class="header" href="#times-and-units">Times and units</a></h3>
+<p>Times are in milliseconds of emulated time unless the description says otherwise. A time
+argument carries <code>_ms</code> in its name: <code>duration_ms</code>, <code>every_ms</code>, <code>at_ms</code>, <code>timeout_ms</code>,
+<code>boot_ms</code>. No seconds, no bare <code>ms</code>. Inside a <code>schedule</code>, each point is <code>[ms, value]</code>.</p>
+<p>A value with a unit carries it in its name: <code>_c</code>, <code>_kpa</code>, <code>_v</code>, <code>_a</code>, <code>_nm</code>, <code>_kmh</code>,
+<code>_rpm</code>, <code>_mpa</code>, <code>_mm2</code>. A fraction from 0 to 1 has no suffix: <code>pedal</code>, <code>throttle</code>, <code>brake</code>.
+A road grade is rise over run: <code>grade</code>.</p>
+<h3 id="bytes"><a class="header" href="#bytes">Bytes</a></h3>
+<p>Bytes are hex text, two digits per byte. Separate bytes with spaces for readability: <code>"01 0c"</code>.
+The tools also read them without spaces (<code>"010c"</code>).</p>
+<h3 id="the-drivers-controls"><a class="header" href="#the-drivers-controls">The driver’s controls</a></h3>
+<p>The driver’s controls have the same names and units wherever they appear. Three places take
+them, and each takes a different set: <code>sim_run</code> <code>set</code> on a vehicle session, <code>sim_run</code> <code>set</code>
+on the board runner, and the bench’s <code>set_controls</code>. Each refuses a name it does not take.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Control</th><th><code>sim_run</code>, vehicle session</th><th><code>sim_run</code>, board runner</th><th>bench <code>set_controls</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>start</code> (crank until it runs)</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>starter</code> (held)</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>pedal</code>, <code>brake</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>selector</code>: P R N D</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>selector</code>: another position the transmission has (3, 2, 1)</td><td></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>grade</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>coolant_c</code>, <code>intake_c</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>fuel_c</code>, <code>battery_v</code>, <code>baro_kpa</code>, <code>load_nm</code></td><td></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>battery_rest_v</code>, <code>battery_a</code>, <code>steering_mpa</code></td><td></td><td></td><td>yes</td></tr>
+<tr><td><code>throttle</code>, <code>hold_rpm</code></td><td></td><td>yes</td><td></td></tr>
+<tr><td><code>speed_kmh</code> (a driver holding a road speed)</td><td>yes</td><td></td><td></td></tr>
+<tr><td><code>evap_leak_mm2</code></td><td>yes</td><td></td><td></td></tr>
+<tr><td><code>pins</code>, <code>hold</code></td><td>yes</td><td>yes</td><td></td></tr>
+<tr><td><code>analog</code>, <code>frequency</code></td><td></td><td>yes</td><td></td></tr>
+<tr><td><code>connect</code></td><td></td><td>a list of <code>{ node, on }</code></td><td>one <code>{ node, on }</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>sim_open</code> picks the runner. A vehicle session runs an SH7058 image that its signature
+identifies, opened without <code>controller</code>. The board runner runs a CPU32 rig, a controller
+named with <code>controller</code>, or <code>"bare"</code>.</p>
+<h2 id="tier--worst-case"><a class="header" href="#tier--worst-case">Tier = worst case</a></h2>
+<p>A tool’s tier is the worst it can do, whatever its arguments. The tier sets the tool’s MCP
+hints. The tiers and their hints are listed in the reference under
+<a href="../reference/mcp-tools.html#tiers">Tiers</a>.</p>
+<ul>
+<li>Observe and analyze tools write nothing. A simulation that starts from a saved state never
+saves it: saving is <code>sim_save_state</code>, a draft-tier tool, because it writes local files.</li>
+<li>Vehicle and write tools carry in their arguments what the approval must show: the channel
+or module they act on. <code>clear_trouble_codes</code> also carries the exact codes and what is
+erased. <code>write_controller</code> carries the whole plan: image, SHA-256, backup file and more. See
+<a href="../concepts/permissions.html">Permissions and tool tiers</a>.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../contributing/style-guide.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../contributing/crate-map.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../contributing/style-guide.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../contributing/crate-map.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

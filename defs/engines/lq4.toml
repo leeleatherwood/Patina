@@ -30,7 +30,7 @@ note = "invented for the simulator around the published peak"
 # Turned by the GM P59's board (patina-re `board32` / `crank32`): the PCM decodes the crank
 # itself (its ASIC and a position chip on the QSPI), so the wheels give the decoder its teeth
 # and the cam's window, and the PCM's fuel and spark are read at each cylinder reference
-# (docs/KNOWLEDGE.md §2b). Which decoder input each wheel is is the controller's wiring.
+# (notes/KNOWLEDGE.md §2b). Which decoder input each wheel is is the controller's wiring.
 [sim]
 # Cylinders in firing order [W: the Gen III LS order].
 firing_order = [1, 8, 7, 2, 6, 5, 4, 3]

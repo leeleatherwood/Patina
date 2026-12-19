@@ -11,13 +11,13 @@ page you need rather than guessing:
 | The design and why | `site/src/concepts/` |
 | Every MCP tool and CLI command (generated from the code) | `site/src/reference/generated/` |
 | The definition-file format, key by key | `site/src/reference/definitions/` |
-| Every known controller fact, with grades and sources (the full log) | `docs/KNOWLEDGE.md` (`site/src/kb/` summarises it) |
+| Every known controller fact, with grades and sources (the full log) | `notes/KNOWLEDGE.md` (`site/src/kb/` summarises it) |
 | Bringing a controller up in the simulator: phases, exit tests, symptom → cause | `site/src/howto/bring-up.md` |
 | What each OBD monitor needs from the simulator | `site/src/howto/monitors.md` |
 | Conventions for MCP tools (names, arguments, tiers) | `site/src/contributing/mcp-tools.md` |
 | Reflashing through a controller's own boot loader | `site/src/howto/reflash.md` |
-| After bring-up: sourcing images, checking a virtual car as a technician would, integrating a swap | `docs/INTEGRATION-PLAYBOOK.md` |
-| Plans and open work | `site/src/roadmap.md`, `docs/TODO.md` |
+| After bring-up: sourcing images, checking a virtual car as a technician would, integrating a swap | `notes/INTEGRATION-PLAYBOOK.md` |
+| Plans and open work | `site/src/roadmap.md`, `notes/TODO.md` |
 | How to write docs, and what never goes on the public site | `site/src/contributing/style-guide.md` |
 | Patina's material vs. a user's (images, builds, scripts), the active project, `.patina/` state | `projects/README.md`, `site/src/concepts/projects.md` |
 
@@ -49,7 +49,7 @@ page you need rather than guessing:
 9. **Keep the docs true.** A change in behaviour updates the site page that describes it, and
    a new crate or module updates the crate map. The generated reference comes from the code:
    regenerate it with `PATINA_BLESS=1 cargo test -p patina-cli docs` (a plain `cargo test`
-   fails when it is stale). A new controller fact goes into `docs/KNOWLEDGE.md` with its grade
+   fails when it is stale). A new controller fact goes into `notes/KNOWLEDGE.md` with its grade
    first, then into the knowledge-base page. The site is public: no local paths, VINs,
    immobilizer data, security-access keys or seeds, links to unlicensed images or definitions,
    or notes on which session did what. After a commit that changes code or definitions, the
@@ -59,7 +59,7 @@ page you need rather than guessing:
     one image, captures and build notes go in a project (`projects/<name>/`, tracked in
     Patina's public repository, images included; a project's `notes/` is gitignored and never
     committed), never in `crates/`,
-    `defs/` or `docs/`; a build's
+    `defs/` or `notes/`; a build's
     definitions go in the project's `defs/`, which loads over the library. Patina's tests use
     stock vehicles (`nissan-armada-2011`, `gm-2500-2004-lq4`), never a user's build. State Patina
     keeps between runs goes in the active project's `.patina/`: find it with
@@ -113,6 +113,7 @@ cargo run -p patina-cli -- sim --trans jr913e    # simulated drive; --true-gears
                                               # --plausibility, --vehicle ID, --trace FILE
 cargo run -p patina-gui -- --demo             # the desktop app, with demo tables (MCP on 7878)
 cargo run -p patina-gui -- --project DIR      # open a tune project
+python -X utf8 site/publish.py                # build the docs site into docs/ and commit it (Pages)
 PATINA_BLESS=1 cargo test -p patina-cal       # regenerate projects/demo/images/demo-ecm.bin after changing
                                               # the demo tables or demo-ecm.toml
 cargo run -p patina-cli -- patch nissan-9gc4b-8gear --file 9GC4B.bin --out OUT.bin   # apply a patch
@@ -150,7 +151,7 @@ CANable driver. Controller images run on emulated boards with a simulated engine
 the 9GC4B in its vehicle (`patina-bench`, simulation sessions) and the GM P59 with its LQ4 and
 4L80E. Details: `site/src/start/what-works-today.md`.
 
-Current threads (`site/src/roadmap.md`, `docs/TODO.md`): the ZF 8HP70 behind the VK56DE ECM (the
+Current threads (`site/src/roadmap.md`, `notes/TODO.md`): the ZF 8HP70 behind the VK56DE ECM (the
 D-N5 8-gear patch ported to the 9GC4B, run in the emulator, never flashed; next, read a real
 8HP unit and an SH7254R rig); naming the 9GC4B's tables and enhanced data; a first real capture
 from a vehicle.

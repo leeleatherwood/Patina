@@ -1,0 +1,747 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Crate map - Patina</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Open-source, AI-first tuning and powertrain-integration suite: how to use it.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-fa255bc6.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-3cab0ff2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0d4495c4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Patina</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/leeleatherwood/Patina/edit/main/site/src/contributing/crate-map.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="crate-map"><a class="header" href="#crate-map">Crate map</a></h1>
+<p>This page tells you which crate, and which module in it, to open when you want to change
+Patina. Each section lists a crate’s purpose, its main modules and types, and the workspace
+crates it depends on.</p>
+<h2 id="how-the-crates-layer"><a class="header" href="#how-the-crates-layer">How the crates layer</a></h2>
+<p>Patina is a Rust workspace. Every folder under <code>crates/</code> is a member, and so is every vendor
+crate under <code>vendors/</code>. The crates form layers, and each layer uses only the ones below it:</p>
+<ol>
+<li><strong>Core and data</strong>: <code>patina-core</code> (frames, codec, units, evidence grades), <code>patina-defs</code>
+(definition files), <code>patina-session</code> (the shared session).</li>
+<li><strong>Images and buses</strong>: <code>patina-bus</code>, <code>patina-transport</code>, <code>patina-cal</code>, <code>patina-project</code>,
+<code>patina-flash</code>, <code>patina-obd</code>, <code>patina-log</code>.</li>
+<li><strong>Simulation and analysis</strong>: <code>patina-sim</code>, <code>patina-re</code>, <code>patina-virtual</code>, and
+<code>patina-vendor</code>, the one trait a vendor crate implements.</li>
+<li><strong>Other tools’ formats and vendor crates</strong>: <code>patina-romraider</code>, <code>patina-tunerpro</code>, and
+<code>vendors/patina-nissan</code>.</li>
+<li><strong>The engine and its front ends</strong>: <code>patina-engine</code>, then <code>patina-gui</code>, <code>patina-bench</code> and
+<code>patina-cli</code>.</li>
+</ol>
+<p>One rule holds everywhere: <strong>code knows families; data knows members.</strong> The core and generic
+crates never name a specific engine, controller, transmission or vendor. Facts live in the
+definition files under <code>defs/</code>. Behaviour that must run as code lives in a vendor crate such
+as <code>patina-nissan</code>, and a definition selects it by name (<code>behavior = "nissan-legacy-ecm"</code>).
+Each front end is a library whose <code>run</code> takes the vendor crates to build with; its binary is
+two lines that pass the ones shipped in <code>vendors/</code>. A project with a vendor crate of its own
+builds its own binary the same way, without changing Patina.</p>
+<p>For the design behind these layers, see <a href="../concepts/architecture.html">How Patina fits together</a>
+and <a href="../concepts/definitions.html">Definitions and vendor crates</a>.</p>
+<h2 id="patina-core"><a class="header" href="#patina-core">patina-core</a></h2>
+<p>The types every other crate shares. It has no dependencies and knows nothing about any
+particular controller.</p>
+<ul>
+<li><code>can</code> — <code>CanFrame</code>.</li>
+<li><code>codec</code> — <code>BitField</code>, <code>SignalSpec</code>, <code>MessageSpec</code> (with an optional CRC-8 byte, <code>crc8_j1850</code>)
+and <code>MessageSet</code>: decoding and encoding CAN messages bit by bit.</li>
+<li><code>signal</code> — <code>Sig</code>, the canonical powertrain signals, each with its unit and, where it alone
+measures one, its quantity; and <code>SignalValues</code>.</li>
+<li><code>quantity</code> — <code>Quantity</code> and <code>Unit</code>: the canonical units tables are stored in.</li>
+<li><code>gear</code> — <code>GearCoding</code>, <code>GearState</code> and <code>GearReport</code> (true or virtual gears).</li>
+<li><code>evidence</code> — <code>Evidence</code>, the grades M, O, I, D and W (parsed from the one letter).</li>
+<li><code>hex</code> — bytes as hex text (<code>spaced</code> for reading, <code>compact</code> for writing down) and back (<code>parse</code>).</li>
+<li><code>dtc</code> — trouble codes between their two bytes and their text (“P0455”).</li>
+<li><code>capitalized</code> — a message or a name as a sentence.</li>
+</ul>
+<h2 id="patina-defs"><a class="header" href="#patina-defs">patina-defs</a></h2>
+<p>Loads and checks the TOML definition files in <code>defs/</code>. A file’s name is its id. Unknown keys
+are errors, so typos fail loudly.</p>
+<ul>
+<li><code>Library</code> — every definition loaded (<code>load</code>; <code>load_with</code> and <code>load_default</code> add a project’s
+<code>defs/</code> over the library, <code>in_project</code> tells which came from it), looked up by id or name
+(<code>controller</code>, <code>engine</code>, <code>transmission</code>, <code>vehicle</code>, <code>patch</code>, <code>standard_table</code>,
+<code>message_set</code>), <code>describe_dtc</code>, and <code>cross_check</code> between them. Its maps are private, read
+through <code>tables()</code>, <code>controllers()</code>, <code>engines()</code>, <code>transmissions()</code>, <code>vehicles()</code>,
+<code>patches()</code>, <code>message_sets()</code>, <code>dtcs()</code>; <code>add</code> and <code>remove</code> change it.</li>
+<li><code>schema</code> — <code>ControllerDef</code>, <code>EngineDef</code>, <code>TransmissionDef</code>, <code>VehicleDef</code> and their parts,
+one file each: <code>messages</code> (message sets), <code>controller</code>, <code>engine</code>, <code>transmission</code>, <code>vehicle</code>
+(a vehicle’s <code>[sim]</code>: <code>VehicleSim</code>, <code>SimBus</code>, <code>SimNode</code>, <code>ObdAddress</code>); <code>mod.rs</code> holds what
+they share (evidence, provenance, the TOML parse).</li>
+<li><code>calibration</code> — <code>CalibrationMap</code>, <code>MappedTable</code>, <code>StandardTable</code>, <code>Checksum</code>, <code>ImageId</code>:
+where tables live in an image and how they scale; <code>Import</code>, another tool’s table that is a
+standard table (<code>[[table.import]]</code>).</li>
+<li><code>flash</code> — <code>FlashDef</code>: a controller’s <code>[flash]</code> section (method name, size, signature, the
+spans a write may change, checksums, method parameters).</li>
+<li><code>patch</code> — <code>PatchDef</code> and <code>Edit</code>: one software version’s byte edits.</li>
+<li><code>dtc</code> — <code>DtcSet</code>: a file of <code>dtcs/</code>, trouble codes and what they mean.</li>
+<li><code>edit</code> — <code>ControllerToml</code>: a controller definition’s TOML edited in place, comments kept
+(name, calibration size and ID, each table’s place, dropping a table or the checksums).</li>
+<li><code>OwnDefinition</code> and <code>Library::with_own</code> — a definition that came with an image, used in
+place of the library’s. A failure is a <code>TableError</code>, which names the calibration table at
+fault when it is one table’s (<code>check_stock</code> in <code>patina-cal</code> fails the same way), so an
+importer can leave that table out and try again.</li>
+<li><code>place</code> — where Patina works: <code>project</code> (the active project: <code>--project</code>, made the
+process’s with <code>choose</code>, else <code>$PATINA_PROJECT</code>, else the nearest folder holding a
+<code>patina.toml</code> or sitting in <code>projects/</code>) and <code>state_dir</code> (its <code>.patina/</code>, or the per-user
+folder with none), and <code>image_dirs</code> (where images are kept: the active project’s <code>images/</code>,
+then every project’s). Every <code>.patina/</code> path goes through it.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>.
+Tests: <code>tests/repo_defs.rs</code> loads and cross-checks every definition in the repository.</p>
+<h2 id="patina-session"><a class="header" href="#patina-session">patina-session</a></h2>
+<p>The shared session: one calibration draft, edited the same way by people, AI clients and
+scripts. Every command is recorded as an event, and replaying the log rebuilds the exact state.</p>
+<ul>
+<li><code>session</code> — <code>Session</code>: edits, proposals, notes and write plans. <code>prepare_image_write</code> binds a
+whole-image write to its SHA-256.</li>
+<li><code>event</code> — <code>Event</code>, <code>EventKind</code>, <code>ImageWrite</code>, <code>DiagnosticAction</code>; <code>to_jsonl</code> / <code>from_jsonl</code>
+for the journal.</li>
+<li><code>ops</code> — <code>Op</code>, the edit operations, and <code>Change</code>.</li>
+<li><code>state</code> — <code>State</code>, <code>Proposal</code>, <code>WritePlan</code>: what replaying the events gives.</li>
+<li><code>table</code> — <code>Table</code>, <code>Axis</code>, <code>Grid</code>, <code>Cells</code>.</li>
+</ul>
+<p>It has no workspace dependencies.
+Tests: <code>tests/session.rs</code>.</p>
+<h2 id="patina-bus"><a class="header" href="#patina-bus">patina-bus</a></h2>
+<p>A deterministic in-memory CAN bus for the simulator and tests.</p>
+<ul>
+<li><code>VirtualBus</code> — frames sent by node, optionally traced.</li>
+<li><code>candump_line</code> — a traced frame in candump’s log format.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>.</p>
+<h2 id="patina-log"><a class="header" href="#patina-log">patina-log</a></h2>
+<p>Logs as ASAM MDF 4 files, written as they happen and read back. The scan tool,
+<code>patina monitor --log</code> and the virtual car record with it, and log playback reads with it.</p>
+<ul>
+<li><code>Writer</code> — CAN frames in the ASAM bus-logging layout (<code>CAN_DataFrame</code>, <code>CAN_RemoteFrame</code>)
+and groups of decoded signals, each signal with its unit and, when it has one, its quantity.
+Each channel group has a data group of its own. A group’s records are kept in memory and
+appended every second of log time as a data block in a chain of data lists. The links and
+counts are updated only after the data is in the file, so the file is valid after every
+flush and a crash loses at most the last second.</li>
+<li><code>Layout</code>, <code>Group</code>, <code>Signal</code> — what a log holds when it is created. <code>Writer::add_group</code> adds
+a signal group while it runs, for a message first seen later; its blocks are written at the
+end of the file and then linked in.</li>
+<li><code>read_signals</code> — the numeric channels of a sorted MDF 4 file, each with its own sample times,
+its unit and the quantity its comment names. Through the <code>mf4-rs</code> crate (pinned), which does
+not read unsorted files such as CANedge loggers write.</li>
+<li><code>mdf</code> — the MDF 4.10 blocks the writer uses, laid out with their links resolved.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>.</p>
+<h2 id="patina-transport"><a class="header" href="#patina-transport">patina-transport</a></h2>
+<p>Vehicle networks and the adapters that reach them. Tools talk to a channel trait for a
+network family, never to a particular adapter. CAN channels open listen-only unless the URI
+says <code>mode=normal</code>.</p>
+<ul>
+<li><code>can</code>, <code>kline</code>, <code>j1850</code> — the channel traits <code>CanChannel</code>, <code>KLineChannel</code>, <code>J1850Channel</code>
+and their configurations.</li>
+<li><code>network</code> — <code>Network</code> and <code>NetworkFamily</code>: what the wire is.</li>
+<li><code>uri</code> — <code>ChannelUri</code>, an adapter and its settings in one string.</li>
+<li><code>adapter</code> — <code>AdapterKind</code>, <code>AdapterStatus</code> and <code>Registry</code>. Planned adapters are listed but
+refuse to open. <code>Registry::family</code> says which network family a URI reaches: an adapter that
+opens more than one says per URI (<code>network_of</code>).</li>
+<li><code>slcan</code> and <code>serial</code> — the SLCAN driver for a CANable; <code>slcan::Device</code>, the adapter’s side
+of the protocol, which the served socket and the mock adapter run.</li>
+<li><code>tcp</code> — SLCAN over a socket (<code>tcp:HOST:PORT</code>); with <code>?serve</code>, <code>SlcanServer</code> plays the
+adapter.</li>
+<li><code>vpw</code> — J1850 VPW frames over a socket: <code>VpwClient</code> and <code>VpwServer</code>.</li>
+<li><code>loopback</code> — <code>LoopbackBus</code>, channels wired to each other in memory.</li>
+<li><code>mock_slcan</code> — a simulated CANable for driver tests.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>.
+Tests: <code>tests/slcan_mock.rs</code>.</p>
+<h2 id="patina-cal"><a class="header" href="#patina-cal">patina-cal</a></h2>
+<p>Controller images and their calibration maps. It decodes an image to standard tables and
+builds a new image from them, with checks.</p>
+<ul>
+<li><code>Registry</code> — codecs and checksum algorithms by name. <code>decode</code>, <code>build</code> (round trip, values as
+shown, nothing else moved, checksums valid), <code>check_stock</code>, <code>fix_checksums</code>, <code>compose</code> (demo
+and test images) and <code>apply_patch</code> (a <code>PatchDef</code> on a stock image).</li>
+<li><code>codec</code> — the <code>Codec</code> trait and the <code>Generic</code> codec.</li>
+<li><code>checksum</code> — the <code>ChecksumAlgorithm</code> trait; <code>Sum</code>, <code>Xor</code>, <code>Crc32</code>.</li>
+<li><code>identify</code> and <code>read_id</code> — which controller definitions an image fits; <code>checksum_holds</code>.</li>
+<li><code>import</code> — what the interfaces that convert another tool’s definitions share (RomRaider,
+TunerPro): axes, <code>MappedTable</code>, catalogue entries and spans, the checksums’ TOML and order
+(<code>checksum_order</code>), <code>walk</code> for definition files, <code>FolderCache</code>; <code>import::expr</code>, other tools’
+scaling expressions turned into linear or reciprocal scalings; <code>import::units</code>, how both
+read units text: <code>infer</code> (one reading for every format: <code>Deg F</code> a temperature, <code>Time (ms)</code> a
+time, a rate such as <code>mph/s</code> a plain number) and <code>lambda_form</code> for an equivalence ratio.</li>
+</ul>
+<p>A family whose layout needs code adds its codec or checksum to <code>Registry::new</code>, by the name
+its definitions use.
+Depends on: <code>patina-core</code>, <code>patina-defs</code>, <code>patina-session</code>.
+Tests: <code>tests/demo.rs</code>, <code>tests/layouts.rs</code>, <code>tests/patch.rs</code>. <code>PATINA_BLESS=1 cargo test -p  patina-cal</code> regenerates <code>projects/demo/images/demo-ecm.bin</code>.</p>
+<h2 id="patina-project"><a class="header" href="#patina-project">patina-project</a></h2>
+<p>Tune projects: one folder per vehicle with a git repository underneath (gitoxide). Patina never
+pushes.</p>
+<ul>
+<li><code>Project</code> — <code>create</code>, <code>open</code>, <code>save</code> a version, <code>versions</code>, <code>compare</code>, <code>build</code>, <code>identify</code> an
+image, <code>set_definition</code>, variants (<code>new_variant</code>, <code>switch_variant</code>) and flash records
+(<code>record_flash</code>, kept on their own git ref). <code>start_from_read</code>: a project with one
+controller, from its image as read, in the slot its controller’s kind names.</li>
+<li><code>Manifest</code>, <code>StockRecord</code>, <code>Version</code>, <code>FlashRecord</code> (its <code>FlashResult</code>), <code>TableChange</code> — what
+a project stores.</li>
+<li><code>session_id</code> / <code>split_id</code> — session table ids of the form <code>&lt;slot&gt;:&lt;standard id&gt;</code>.</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-defs</code>, <code>patina-session</code>.
+Tests: <code>tests/project.rs</code>.</p>
+<h2 id="patina-flash"><a class="header" href="#patina-flash">patina-flash</a></h2>
+<p>What <strong>Flash › Read Vehicle</strong> and <strong>Write Vehicle</strong> read and write through, and the core’s
+flash engine.</p>
+<ul>
+<li><code>Interface</code> and <code>Interfaces</code> — an interface gives an image plus the definitions that could
+describe it (<code>Read</code>, <code>Candidate</code>, <code>Definition</code>). <code>hardware</code> wraps a transport adapter;
+<code>ImageFile</code> is a plain image file.</li>
+<li><code>method</code> — reading and reflashing a controller over a <code>CanChannel</code>. Vendor crates supply a
+<code>Method</code> (its steps); <code>read_controller</code> and <code>flash_controller</code> enforce the checks: the
+confirmed SHA-256, the <code>[flash]</code> definition, a full backup before erasing, read-back after.
+<code>recover_controller</code> writes a controller a stopped write left in its boot loader (which
+refuses reads), the backup that write kept standing for it; refused while it answers reads.
+Both fail with a <code>FlashError</code>: <code>Untouched</code> (refused, or stopped before reprogramming began)
+or <code>Changed</code>. <code>Methods</code>, <code>identify</code>, <code>flashable</code>, <code>for_image</code>, <code>Progress</code>.</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-core</code>, <code>patina-defs</code>, <code>patina-transport</code>.</p>
+<h2 id="patina-romraider"><a class="header" href="#patina-romraider">patina-romraider</a></h2>
+<p>RomRaider as an interface. It finds the RomRaider XML definition that identifies an image and
+converts it into a controller definition and table catalogue that travel with the project.
+It never writes into <code>defs/</code>.</p>
+<ul>
+<li><code>convert</code> — <code>Definitions</code>, a folder of RomRaider definitions: <code>describe</code> one image,
+<code>convert</code> every ROM; <code>standards</code>, the RomRaider tables <code>[[table.import]]</code> in <code>defs/tables/</code>
+names as standard tables.</li>
+<li><code>table</code> — one RomRaider table as a standard or vendor table: scaling, storage, axes.</li>
+<li><code>checksum</code> — RomRaider’s checksum names as Patina’s checksums.</li>
+<li><code>interface</code> — <code>RomRaider</code>, the Read / Write Vehicle interface.</li>
+<li><code>xml</code> — the XML reader, with template inheritance.</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-core</code>, <code>patina-defs</code>, <code>patina-flash</code>.
+Tests: <code>tests/import.rs</code>.</p>
+<h2 id="patina-tunerpro"><a class="header" href="#patina-tunerpro">patina-tunerpro</a></h2>
+<p>TunerPro as an interface. An XDF fits an image when its size matches and every checksum it
+names holds. Tables, constants and flags are converted; what cannot be represented is listed,
+never guessed. It never writes into <code>defs/</code>.</p>
+<ul>
+<li><code>xdf</code> — <code>Xdf</code>, one XDF definition (<code>load</code>, <code>parse</code>).</li>
+<li><code>convert</code> — <code>Xdf::describe</code>: whether it fits an image, and the converted definition if it
+does (if not, a <code>Misfit</code>: why, and whether a checksum left to a plugin is the reason); <code>standards</code>, the XDF tables <code>[[table.import]]</code> in <code>defs/tables/</code> names as standard
+tables.</li>
+<li><code>table</code> — one XDF table, constant or flag as a standard or vendor table, with its axes.</li>
+<li><code>checksum</code> — XDF checksums as Patina’s, including those TunerPro leaves to a plugin.</li>
+<li><code>units</code> — numbers from axis labels and titles.</li>
+<li><code>interface</code> — <code>Definitions</code>, a folder of XDFs each tried against an image (<code>describe</code>), and
+<code>TunerPro</code>, the Read / Write Vehicle interface.</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-core</code>, <code>patina-defs</code>, <code>patina-flash</code>.
+Tests: <code>tests/xdf.rs</code>.</p>
+<h2 id="patina-sim"><a class="header" href="#patina-sim">patina-sim</a></h2>
+<p>The generic powertrain simulator. Engine, gearbox and vehicle models are built from
+definitions; controllers’ bus behaviour comes from vendor crates. Time advances in 1 ms
+steps and runs are reproducible.</p>
+<ul>
+<li><code>controller</code> — the <code>EcmBehavior</code> and <code>TcuBehavior</code> traits, and <code>Behaviors</code>, the registry
+vendor crates fill (<code>register_ecm</code>, <code>register_tcu</code>).</li>
+<li><code>sim</code> — <code>Simulation::build</code> from a <code>SimSetup</code>; <code>default_gear_report</code>.</li>
+<li><code>engine</code>, <code>gearbox</code>, <code>vehicle</code> — <code>EngineModel</code>, <code>Gearbox</code> (its <code>Range</code>, from a selector
+letter with <code>Range::from_lever</code>), <code>Vehicle</code> (the one road load every simulation uses, with
+<code>FULL_BRAKE_MPS2</code> and <code>PARK_HOLD_MPS2</code>).</li>
+<li><code>converter</code> — the torque converter every simulation uses, from the transmission
+definition’s <code>[converter]</code>: <code>torque</code>, <code>lockup</code>, and <code>balance</code> (where an engine settles
+against it).</li>
+<li><code>scenario</code> — scripted drives such as <code>launch_and_cruise</code>, summarized as a <code>RunSummary</code>.</li>
+</ul>
+<p>Depends on: <code>patina-bus</code>, <code>patina-core</code>, <code>patina-defs</code>.</p>
+<h2 id="patina-obd"><a class="header" href="#patina-obd">patina-obd</a></h2>
+<p>An OBD-II client over any <code>CanChannel</code> (ISO-TP) or any <code>J1850Channel</code> (J1850 VPW). It knows
+nothing about where the bus goes.</p>
+<ul>
+<li><code>Obd</code> — <code>read_pid</code>, <code>supported_pids</code>, <code>freeze_frame</code>, <code>read_dtcs</code>, <code>clear_dtcs</code>,
+<code>vehicle_info</code>, <code>readiness</code>, <code>enter_session</code>, <code>read_did</code>; <code>Obd::j1850</code> for a J1850 link;
+<code>can_channel</code> lends the channel to a non-OBD exchange.</li>
+<li><code>detect_modules</code>, <code>discover_modules</code>, <code>set_target</code> — several modules on one bus.</li>
+<li><code>addressing</code> — <code>Addressing</code> (11-bit or 29-bit identifiers, or J1850) and <code>Module</code>: request
+and answer ids, J1850 headers; <code>OBD_FUNCTIONAL</code> and <code>J1850_FUNCTIONAL</code> are the broadcast
+addresses.</li>
+<li><code>j1850</code> — requests on a J1850 link and their multi-frame answers.</li>
+<li><code>error</code> — <code>Error</code>, <code>Result</code>.</li>
+<li><code>isotp</code> — send and receive, with flow control (<code>send_with_flow</code>); <code>Listener</code> gathers answers
+from frames seen on a bus.</li>
+<li><code>pid</code> — the standard PID catalogue (<code>lookup</code>), and what a PID measures (<code>quantity</code>): how a
+table axis that names its quantity finds the live reading that indexes it.</li>
+<li><code>dtc</code> — <code>Dtc</code>, a code decoded from its two bytes (what it means: <code>patina_defs::Library::describe_dtc</code>).</li>
+<li><code>readiness</code> — <code>Readiness</code>, the I/M monitors.</li>
+<li><code>vendor</code> — the <code>VendorDiagnostics</code> trait and <code>VendorRegistry</code>: enhanced data from a vendor
+crate, keeping this crate vendor-free.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>, <code>patina-transport</code>.
+Tests: <code>tests/j1850.rs</code>, <code>tests/loopback.rs</code>. Example: <code>wire</code>.</p>
+<h2 id="patina-re"><a class="header" href="#patina-re">patina-re</a></h2>
+<p>Deciphering an image that no definition describes, and running controller firmware on an
+emulated board. Results say how they were found, so a definition built from them can carry
+its evidence. This is the largest crate, and it is optimized even in dev builds.</p>
+<p><code>analysis</code> — reading an image:</p>
+<ul>
+<li><code>arch</code> — <code>Arch</code> (SH-2, SH-2A, CPU32), <code>detect</code> from the reset vector, <code>decode</code> and
+<code>disassemble</code> per CPU; <code>Code32</code>, CPU32 code found by following it from the vectors, and the
+tables it looks up (<code>find_tables</code>: <code>LookupRoutine</code>, <code>TableUse</code>).</li>
+<li><code>code</code> — literal-pool <code>references</code>, <code>call_sites</code> with the register values a call is given.</li>
+<li><code>maps</code> — lookup routines, their argument conventions, and every table looked up with its
+axes (<code>find</code>).</li>
+<li><code>checksum</code> — checksums that hold on an image, found from the stored values (<code>find</code>; <code>Found</code>,
+with <code>split</code> for a pair that leaves out the word where two 16-bit sums meet).</li>
+<li><code>flow</code> — data flow through a routine (<code>trace</code>), <code>influence</code>, and the <code>Index</code> of RAM readers
+and writers (<code>writers</code>, <code>readers</code>).</li>
+<li><code>xref</code> — cross-references to an address (<code>Xref</code>; <code>sh</code> for SH-2E, <code>Code32::walk</code> for CPU32).</li>
+<li><code>can</code> — CAN identifier tables in an image and the message flows through the code
+(<code>message_flows</code>, <code>sent_signals</code>).</li>
+<li><code>lookup</code> — one CPU32 table lookup decoded or evaluated by running the firmware.</li>
+<li><code>port</code> — carrying tables from one image to a related one (<code>port</code>, <code>regions_of</code>).</li>
+</ul>
+<p><code>sh</code> — the SH-2 / SH-2E decoder (the module itself); <code>Cpu::Sh2a</code> adds the SH-2A’s
+instructions. <code>ONCHIP_BASE</code>: where the family’s on-chip RAM and registers begin.</p>
+<ul>
+<li><code>sh::emu</code> — SH-2 / SH-2E / SH-2A interpreter (<code>Machine</code>); hardware plugs in as <code>Device</code>s on
+the emulated clock and raises <code>Irq</code>s; <code>pin_byte</code> holds RAM bits for a run.</li>
+<li><code>sh::sh7058::chip</code> — SH7058 peripherals: <code>Sh7058</code>, the <code>Io</code> register file, <code>Timer16</code>,
+<code>Hcan</code>, clock-synchronous serial <code>SyncSerialDevice</code>s such as <code>Eeprom25</code>, <code>ShiftRegister</code> and <code>Repeater</code>, <code>AnalogMux</code>.</li>
+<li><code>sh::sh7058::flash</code> — the SH7058’s on-chip flash controller (<code>FlashCtl</code>), for reflashing
+through a boot loader.</li>
+<li><code>sh::sh7058::board</code> — a whole SH7058 image run from reset on its <code>Board</code> (<code>Sim</code>,
+<code>Watchdog</code>, <code>CPU_HZ</code>).</li>
+</ul>
+<p><code>cpu32</code> — the Motorola CPU32 decoder (the module itself), its <code>tbl*</code> table lookups included;
+<code>ADDR_MASK</code>, its 24 address lines.</p>
+<ul>
+<li><code>cpu32::emu</code> — the CPU32 interpreter (<code>Machine</code>), with exception frames and interrupts.</li>
+<li><code>cpu32::mc68336</code> — MC68336 peripherals (<code>Mc68336</code>), the J1850 data link (<code>Dlc</code>), external
+chips as <code>Registers</code>, QSPI peripherals as <code>QspiDevice</code>s.</li>
+<li><code>cpu32::tpu</code> — TPU time functions by <code>Kind</code>; which function number is which is data.</li>
+<li><code>cpu32::board</code> — a CPU32 board as data (<code>Board32</code>) and the rig built from it (<code>Rig32</code>),
+<code>TransmissionIo</code>, <code>Frequency</code>.</li>
+<li><code>cpu32::crank</code> — a crank wheel seen through a CPU32 board’s decoder (<code>Crank</code>, <code>CamSpec</code>,
+<code>PositionSpi</code>, <code>Firing</code>).</li>
+</ul>
+<p><code>mem</code> (crate-private) — the memory both <code>Machine</code>s embed: RAM, the flat on-chip area, holds.</p>
+<p><code>plant</code> — the machine a controller drives:</p>
+<ul>
+<li><code>engine</code> — the digital engine a controller runs: <code>Engine</code>, <code>EngineSpec</code>, <code>Wheel</code>, <code>Sensor</code>,
+<code>Controls</code> (<code>Controls::warm</code>), <code>ThrottleMotor</code>, <code>CamPhaser</code>, <code>Catalyst</code>, <code>Evap</code>. It reads and
+drives the controller’s chip through <code>ChipView</code> and <code>EngineIo</code> (<code>io.rs</code>; the SH7058 implements
+them; a CPU32 board, whose own crank decoder makes the teeth, uses <code>Engine::detached</code>). One
+file per part: <code>spec</code>, <code>wheel</code>, <code>sensors</code>, <code>actuators</code>, <code>air</code>, <code>fuel</code>, <code>combustion</code>, <code>evap</code>,
+<code>catalyst</code>, <code>battery</code>.</li>
+<li><code>actuator</code> — a serial throttle module as data (<code>SerialThrottle</code>, <code>ThrottleLink</code>).</li>
+<li><code>drivetrain</code> — the solenoid-selected gear behind the simulator’s converter and road load
+(<code>Drivetrain</code>).</li>
+</ul>
+<p>Top level:</p>
+<ul>
+<li><code>rig</code> — <code>Rig</code>: board, engine wiring and software needs from a controller definition’s
+<code>[sim]</code>; <code>identify</code> / <code>for_image</code> by signature, <code>find_image</code> (an image by its software, from the
+projects’ <code>images/</code>), <code>start</code>, <code>start32</code>; <code>EcuState</code>,
+the kept EEPROM and RAM; <code>Faults</code>; <code>Chip</code>, the chips with an emulator (<code>[sim] cpu</code>), which
+the runners dispatch on.</li>
+<li><code>board</code> — a controller image on its emulated board, whichever chip: <code>Target</code> (what the
+bring-up report reads, with <code>Frame</code>, <code>Wire</code>, <code>Region</code>), <code>Board</code> (an SH7058 <code>Sim</code> or an
+MC68336 <code>Rig32</code>, run by the virtual car and the simulation sessions alike) and <code>driven</code>.</li>
+<li><code>bringup</code> — what an image is missing from its board: <code>observe</code> (spin loops, vectors,
+unmodelled registers, watchdog gaps), <code>ask_codes</code>, <code>trace</code>, for any <code>Target</code>.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>, <code>patina-defs</code>, <code>patina-sim</code>.
+Tests: <code>tests/sh2a.rs</code>, <code>tests/emu.rs</code>, <code>tests/cpu32.rs</code>, <code>tests/discover.rs</code>, <code>tests/rig.rs</code>,
+<code>tests/bringup.rs</code>, <code>tests/p59.rs</code>. Tests that need a real image find it by its software in
+the projects’ <code>images/</code> folders (<code>rig::find_image</code>) and are skipped without one. Example:
+<code>cpu32_boot</code>.</p>
+<h2 id="patina-virtual"><a class="header" href="#patina-virtual">patina-virtual</a></h2>
+<p>The virtual car’s runtime: a controller image on its rig, with its vehicle’s other
+controllers on the same buses. Patina reaches it only through its diagnostic connector, as
+it would reach a real car.</p>
+<ul>
+<li><code>car</code> — <code>Car</code> runs an image on its own thread, paced to wall-clock time (10 ms slices,
+1 ms while a tester talks on its wire)
+(<code>Car::start_unpaced</code> for as fast as the emulator goes); <code>Snapshot</code>, the flight recorder
+(<code>Record</code>, <code>recording_csv</code>), a log of the car (<code>Car::log_to</code>: its records, named RAM and
+every bus frame, as MDF 4 through <code>patina-log</code>) and <code>UnpacedCar</code>, the same car run by a script on
+the caller’s thread. In files: <code>runner</code> (the car’s thread and its commands), <code>view</code> (the
+inside view: <code>Snapshot</code>, <code>Power</code>, <code>GearboxView</code>, CAN statistics), <code>report</code> (the recorder,
+the log, captures, <code>recording_csv</code>, <code>snapshot_json</code>).</li>
+<li><code>vehicle</code> — a vehicle definition’s <code>[sim]</code> made into <code>Bus</code>es of <code>Node</code>s. In files: <code>bus</code>
+(<code>Bus</code>, every frame to every member but its sender; <code>Bus::tap</code> keeps every frame for a log),
+<code>build</code> (<code>build</code>, <code>build_with</code>, <code>vehicles_for</code>), <code>nodes</code> (the <code>Node</code> trait,
+<code>DrivetrainState</code>; <code>nodes/transmission</code>: <code>TransmissionNode</code>; <code>nodes/replay</code>: <code>ReplayNode</code>).</li>
+<li><code>session</code> — <code>Session</code>, an image driven run by run with <code>Inputs</code>, a <code>Schedule</code> and <code>Probes</code>,
+asked over OBD, copied whole with <code>fork</code>.</li>
+<li><code>check</code> — technician checks (<code>run</code>) with limits from the controller definition (<code>Limits</code>).</li>
+<li><code>lockstep</code> — <code>Lockstep</code>, the controller alone on its wire, where emulated time passes only
+while the tester waits; opened as <code>lockstep:</code> for reading and reflashing.</li>
+<li><code>pidmap</code> — <code>map</code>: each OBD-II mode 01 PID’s RAM variable and scale (<code>PidMap</code>), found by
+asking the image on its rig with variables held.</li>
+<li><code>channel</code> — a running car’s connector in process: <code>CarCan</code>, <code>CarJ1850</code>.</li>
+<li><code>responder</code> — <code>ObdResponder</code>, OBD-II answers for a node that runs no firmware.</li>
+<li><code>SimChannel</code> — a <code>Car</code> as a <code>CanChannel</code>, opened as <code>sim:</code>; an image whose diagnostic link is
+J1850 VPW opens on it instead, once its controller is on the bus.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>, <code>patina-defs</code>, <code>patina-obd</code>, <code>patina-re</code>, <code>patina-sim</code>,
+<code>patina-transport</code>.
+Tests: <code>tests/session.rs</code>, <code>tests/vehicle.rs</code>, <code>tests/check.rs</code>, <code>tests/cpu32_car.rs</code>,
+<code>tests/eight_hp.rs</code>. Examples: <code>drive</code> (a command line over <code>Session</code>), <code>reflash</code>, <code>scan</code>, <code>live</code>.</p>
+<h2 id="patina-vendor"><a class="header" href="#patina-vendor">patina-vendor</a></h2>
+<p>The one interface a vendor crate implements, so a program registers each vendor in one place.</p>
+<ul>
+<li><code>Vendor</code> — a vendor crate’s contribution: <code>behaviors</code> (its simulated controllers), <code>flash</code>
+(its flash methods), <code>diagnostics</code> (its enhanced diagnostics, if any).</li>
+<li><code>behaviors</code>, <code>flash_methods</code> — every listed vendor’s behaviours or flash methods together.</li>
+<li><code>install</code>, <code>installed</code> — the program’s vendor list, set once, for what can reach it only
+through the process (a channel opened by URI, such as <code>drive:</code>).</li>
+</ul>
+<p>Depends on: <code>patina-flash</code>, <code>patina-obd</code>, <code>patina-sim</code>.</p>
+<h2 id="patina-nissan"><a class="header" href="#patina-nissan">patina-nissan</a></h2>
+<p>In <code>vendors/</code>. The first vendor crate: Nissan behaviour that cannot be data. Message layouts, gear codings,
+timeouts and trouble codes still come from the definitions.</p>
+<ul>
+<li><code>ecm</code> — <code>LegacyEcm</code>, the simulated <code>nissan-legacy-ecm</code> behaviour.</li>
+<li><code>tcu</code> — <code>LegacyTcu</code>, the simulated <code>nissan-legacy-tcu</code> behaviour.</li>
+<li><code>codes</code> — shared helpers for that protocol’s messages.</li>
+<li><code>consult</code> — Nissan enhanced diagnostics as a <code>VendorDiagnostics</code> provider (<code>diagnostics()</code>).</li>
+<li><code>ncs</code> — <code>Ncs</code>, the <code>nissan-ncs-can</code> flash method: reading and reprogramming through the
+controller’s CAN boot loader, with its block coding and CRC-16.</li>
+<li><code>Nissan</code> — the crate as a <code>Vendor</code>, the value a program’s vendor list holds.</li>
+</ul>
+<p>Depends on: <code>patina-core</code>, <code>patina-defs</code>, <code>patina-flash</code>, <code>patina-obd</code>, <code>patina-sim</code>,
+<code>patina-transport</code>, <code>patina-vendor</code>.
+Tests: <code>tests/scenarios.rs</code> (end-to-end simulated drives), <code>tests/ncs_rom.rs</code> (the flash
+method checked against a real ECM image, skipped without one). Examples: <code>scan22</code>
+(mode-22 identifiers on the emulated ECM), <code>services</code> (which services it answers).</p>
+<h2 id="patina-engine"><a class="header" href="#patina-engine">patina-engine</a></h2>
+<p>The engine process. It owns the session and its journal, the definitions and the diagnostic
+connection to a vehicle. Every front end, AI clients included, is its client.</p>
+<ul>
+<li><code>Engine</code> — the engine itself; <code>options::Options</code> opens one from command-line flags, with
+the program’s vendors registered (<code>Options::open</code>); <code>options::Args</code> reads a program’s
+arguments for every front end.</li>
+<li><code>tools</code> — the MCP tool catalogue: <code>all</code>, <code>list</code>, <code>call</code>, and <code>Tier</code> (observe, analyze,
+draft, vehicle, write), which sets each tool’s read-only and destructive hints. One file per
+group: <code>session</code>, <code>image</code>, <code>project</code>, <code>diagnostics</code>.</li>
+<li><code>mcp</code> — the Model Context Protocol, independent of transport (<code>Connection</code>, <code>handle</code>).</li>
+<li><code>http</code> — the HTTP server on 127.0.0.1: <code>/mcp</code>, the <code>/events</code> stream, <code>/health</code>.</li>
+<li><code>bridge</code> — <code>patina mcp</code>: a stdio server that relays to a running engine.</li>
+<li><code>args</code> — what the tools share in reading arguments: <code>parse</code>, <code>Addr</code> (a number or hex text,
+with checked <code>u32</code> / <code>u16</code> / <code>u8</code>), <code>hex</code>, <code>round</code>, the address and image schemas.</li>
+<li><code>diag</code> — the shared diagnostic connection (<code>Engine::diagnostics</code>), with
+<code>register_adapter</code> and <code>register_vendor</code>; it starts with <code>host::registry()</code>.</li>
+<li><code>host</code> — what every program hosting the engine offers: <code>adapters</code> (the virtual vehicle
+<code>sim:</code>, <code>lockstep:</code>, the simulated drive <code>drive:</code>), <code>registry</code>, and <code>interfaces</code> (Read and
+Write Vehicle: lockstep, RomRaider, TunerPro).</li>
+<li><code>drive</code> — a <code>patina-sim</code> drive as a listen-only CAN channel (<code>drive:jr913e</code>), with the
+installed vendors’ behaviours.</li>
+<li><code>flash</code> — reading and writing controllers over that connection (<code>Engine::flash</code>), with the
+core’s flash engine; the connection is busy meanwhile. <code>Flash::backup_for</code> names a version’s
+backup; <code>record</code> is a tune project’s record of a write (none when nothing was changed).</li>
+<li><code>discover</code> and <code>discover32</code> — the image-analysis tools, routed by CPU (<code>arch_of</code>); SH-2-only
+tools refuse CPU32 images (<code>sh_only</code>).</li>
+<li><code>pidmap</code> — <code>map_obd_pids</code>, the tool over <code>patina_virtual::pidmap</code> on the car the image runs in.</li>
+<li><code>project</code> — <code>OpenProject</code>, a tune project worked on through the session (versions, variants,
+builds, flash history; the desktop app keeps one open), and the tools <code>list_versions</code>,
+<code>save_version</code>, <code>restore_version</code>, <code>create_variant</code>, <code>switch_variant</code>.</li>
+<li><code>sim_session</code> and <code>sim_board</code> — simulation sessions over MCP (<code>SIM_TOOLS</code>): the vehicle
+session for SH7058 images, the board runner (<code>Boards</code>) for CPU32 rigs and bare chips;
+<code>sim_session::Sims</code>, owned by the <code>Engine</code>, keeps both (one name space, <code>MAX_SESSIONS</code>).
+Each tool checks its arguments, then calls the session’s runner through the <code>SimRunner</code>
+trait (<code>BoardRunner</code>, <code>VehicleRunner</code>).</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-core</code>, <code>patina-defs</code>, <code>patina-flash</code>, <code>patina-obd</code>,
+<code>patina-project</code>, <code>patina-re</code>, <code>patina-romraider</code>, <code>patina-session</code>, <code>patina-sim</code>,
+<code>patina-transport</code>, <code>patina-tunerpro</code>, <code>patina-vendor</code>, <code>patina-virtual</code>.
+Tests: <code>tests/engine.rs</code>, <code>tests/diagnostics.rs</code>, <code>tests/flash.rs</code> (a fake controller),
+<code>tests/sim_session.rs</code>, <code>tests/pidmap.rs</code>, <code>tests/lookups.rs</code>, <code>tests/find_references.rs</code>,
+<code>tests/discover_cpu32.rs</code>, <code>tests/bringup.rs</code>, <code>tests/j1850_car.rs</code>.</p>
+<h2 id="patina-gui"><a class="header" href="#patina-gui">patina-gui</a></h2>
+<p>The desktop app (eframe and egui, with egui_dock). It hosts an engine in its own process and
+serves MCP on port 7878 unless started with <code>--no-mcp</code>. It is built for tuning by hand. A
+library: <code>patina_gui::run(vendors)</code>; <code>main.rs</code> passes the vendors shipped with Patina.</p>
+<ul>
+<li><code>app</code> — the main window: <code>App</code> and its setup. Its parts, under <code>app/</code>: <code>update.rs</code> (the
+frame loop, readings, log playback), <code>actions.rs</code> (the person’s and the project’s actions),
+<code>open.rs</code> (opening projects, tables, logs, the scan tool), <code>bars.rs</code> (menu and status bars),
+<code>panels.rs</code> (calibration tree, properties, history), <code>versions.rs</code> (the project section:
+variant, save, versions), <code>dialogs.rs</code> (save, build, new variant, shortcuts, about),
+<code>tabs.rs</code> (the dock’s tab viewer, the table toolbar, the live readings strip).</li>
+<li><code>app/scan.rs</code> — the OBD-II scan tool tab, a client of the engine’s diagnostic connection;
+it records logs with <code>patina-log</code>. <code>app/scan/poller.rs</code> is its background poller.</li>
+<li><code>app/log.rs</code> — the log tab: an MDF 4 (or older CSV) log played back, its cursor the
+operating point.</li>
+<li><code>app/pages.rs</code> — pages: named layouts of tabs, saved in the project’s state folder.</li>
+<li><code>app/flash.rs</code> — <strong>Flash › Read Vehicle</strong> and <strong>Write Vehicle</strong>.</li>
+<li><code>grid</code> — the table grid editor; it scales to fill its area and draws the operating point.</li>
+<li><code>gauge</code> — big-number tiles for live readings (the scan tool, the strip above a table).</li>
+<li><code>surface</code> — the 3D surface for 2-D tables and the graph for 1-D ones.</li>
+<li><code>model</code> — view state copied from the session; live readings by quantity, with what follows
+from them (<code>derive</code>: air mass per cylinder from air flow and engine speed), and the operating
+point on a table (<code>operating_point</code>).</li>
+<li><code>theme</code> — palette and fonts.</li>
+</ul>
+<p>Depends on: <code>patina-cal</code>, <code>patina-defs</code>, <code>patina-engine</code>, <code>patina-flash</code>, <code>patina-log</code>,
+<code>patina-obd</code>, <code>patina-project</code>, <code>patina-romraider</code>, <code>patina-session</code>, <code>patina-transport</code>, <code>patina-tunerpro</code>,
+<code>patina-vendor</code>, <code>patina-virtual</code>; its binary on <code>patina-nissan</code>.</p>
+<h2 id="patina-bench"><a class="header" href="#patina-bench">patina-bench</a></h2>
+<p>The virtual car as a program. It opens an image, finds its rig and vehicle, and runs it in
+real time. Patina reaches the car only through its diagnostic wire. A library:
+<code>patina_bench::run(vendors)</code>; <code>main.rs</code> passes the vendors shipped with Patina.</p>
+<ul>
+<li><code>app</code> — the window: one section per module on the bench (key, starter, pedal, selector,
+conditions, plugging nodes in and out) and the simulator’s inside view.</li>
+<li><code>wire</code> — the car’s diagnostic wire, a channel picked by URI (<code>tcp:</code>, <code>vpw:</code> or a real
+adapter).</li>
+<li><code>mcp</code> — the bench’s own MCP endpoint (<code>--mcp PORT</code>, off by default): <code>status</code>,
+<code>set_controls</code>, <code>read_recording</code>, <code>record_log</code>, <code>save_state</code>, <code>run_checks</code>.</li>
+</ul>
+<p>Flags include <code>--wire</code>, <code>--vehicle</code>, <code>--gear-report</code>, <code>--rig</code>, <code>--state</code>, <code>--headless</code> and <code>--check</code>.
+Depends on: <code>patina-core</code>, <code>patina-defs</code>, <code>patina-obd</code>, <code>patina-re</code>, <code>patina-sim</code>,
+<code>patina-transport</code>, <code>patina-vendor</code>, <code>patina-virtual</code>; its binary on <code>patina-nissan</code>.</p>
+<h2 id="patina-cli"><a class="header" href="#patina-cli">patina-cli</a></h2>
+<p>The <code>patina</code> command, as a library: <code>patina_cli::run(vendors)</code>; <code>main.rs</code> passes the vendors
+shipped with Patina, installed for the process (<code>patina_vendor::install</code>). Its adapters and
+interfaces are the engine’s (<code>patina_engine::host</code>). <code>flash read</code> / <code>write</code> / <code>recover</code> run the
+core flash engine.</p>
+<ul>
+<li><code>lib.rs</code> — <code>run</code>: the help text and the dispatch to the subcommands.</li>
+<li><code>commands</code> — one file per subcommand or group: <code>read_write</code> (<code>read</code>, <code>write</code>), <code>patch</code>,
+<code>flash</code> (<code>read</code>, <code>write</code>, <code>recover</code>), <code>monitor</code>, <code>sim</code>, <code>defs</code>, <code>info</code> (<code>interfaces</code>,
+<code>permissions</code>, <code>ports</code>, <code>adapters</code>, <code>networks</code>).</li>
+<li><code>monitor</code> — watch a CAN channel and decode what the definitions describe; log it as
+MDF 4 (<code>patina-log</code>) or candump.</li>
+<li><code>serve</code> — <code>patina engine</code> and <code>patina mcp</code>.</li>
+<li><code>defs_check</code> — what <code>patina defs</code> checks beyond loading: names this build must have
+(behaviours, codecs, checksum algorithms, flash methods), checksum settings,
+<code>[flash.params]</code>, every controller’s and vehicle’s <code>[sim]</code> loaded without running.</li>
+<li><code>docs</code> — renders this site’s generated reference pages from the code. <code>cargo test -p  patina-cli</code> fails when one is out of date; <code>PATINA_BLESS=1 cargo test -p patina-cli docs</code>
+writes them again.</li>
+</ul>
+<p>Depends on: <code>patina-bus</code>, <code>patina-cal</code>, <code>patina-core</code>, <code>patina-defs</code>, <code>patina-engine</code>,
+<code>patina-flash</code>, <code>patina-log</code>, <code>patina-project</code>, <code>patina-re</code>, <code>patina-romraider</code>, <code>patina-sim</code>,
+<code>patina-transport</code>, <code>patina-tunerpro</code>, <code>patina-vendor</code>, <code>patina-virtual</code>; its binary on
+<code>patina-nissan</code>.
+For every command and flag, see <a href="../reference/command-line.html">Command line</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../contributing/mcp-tools.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../contributing/mcp-tools.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

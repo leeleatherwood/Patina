@@ -25,7 +25,7 @@ import time
 CODE = ("crates/", "vendors/", "defs/")
 CODE_FILES = ("Cargo.toml", "Cargo.lock")
 DOC_FILES = ("README.md", "CLAUDE.md", "defs/README.md", "projects/README.md")
-DOC_DIRS = ("site/src/", "docs/")
+DOC_DIRS = ("site/src/", "notes/")
 # Pages that describe an area, beyond the crate map and the pages naming the crate.
 AREAS = [
     ("crates/patina-cli/", ["site/src/reference/command-line.md"]),
@@ -46,8 +46,8 @@ AREAS = [
     ("crates/patina-romraider/", ["site/src/howto/read-romraider.md"]),
     ("crates/patina-tunerpro/", ["site/src/howto/read-tunerpro.md"]),
     ("vendors/", ["site/src/concepts/definitions.md", "site/src/howto/extending.md"]),
-    ("defs/controllers/", ["site/src/reference/definitions/controllers.md", "docs/KNOWLEDGE.md"]),
-    ("defs/messages/", ["site/src/reference/definitions/messages.md", "docs/KNOWLEDGE.md"]),
+    ("defs/controllers/", ["site/src/reference/definitions/controllers.md", "notes/KNOWLEDGE.md"]),
+    ("defs/messages/", ["site/src/reference/definitions/messages.md", "notes/KNOWLEDGE.md"]),
     ("defs/tables/", ["site/src/reference/definitions/tables.md"]),
     ("defs/engines/", ["site/src/reference/definitions/engines.md"]),
     ("defs/transmissions/", ["site/src/reference/definitions/transmissions.md"]),
@@ -56,7 +56,7 @@ AREAS = [
 ]
 MAX_COMMIT_AGE_S = 600
 # Dated records: an old name there is history, not a mistake.
-HISTORY = ("docs/KNOWLEDGE.md",)
+HISTORY = ("notes/KNOWLEDGE.md",)
 
 
 def git(root, *args):
@@ -202,7 +202,7 @@ def findings(root, rev=None):
         f"(git show {short}) against those pages and fix what is now untrue, in a follow-up commit. "
         "Commands, MCP tools, adapters and known hardware come from the code: run "
         "`cargo test -p patina-cli docs` and regenerate with `PATINA_BLESS=1 cargo test -p patina-cli docs` "
-        "when it fails. New controller facts go to docs/KNOWLEDGE.md with a grade first. "
+        "when it fails. New controller facts go to notes/KNOWLEDGE.md with a grade first. "
         "If nothing needs to change, say so in one line.")
     return short, bool(gone or missing), "\n".join(lines)
 

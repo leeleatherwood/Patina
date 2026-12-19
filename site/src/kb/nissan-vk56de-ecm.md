@@ -17,7 +17,7 @@ in the virtual car (`patina-bench`), in simulation sessions (`sim_open` / `sim_r
 checks (`patina-bench --check`). Patina's flash engine reads and writes it through its own boot
 loader, so far only on the emulated ECM.
 
-**Full notes:** `docs/KNOWLEDGE.md` §2a and §2c in the repository, with every routine address
+**Full notes:** `notes/KNOWLEDGE.md` §2a and §2c in the repository, with every routine address
 and the corrections made along the way.
 
 Grades are explained in [Evidence grades](../concepts/evidence-grades.md). "O, simulator" is

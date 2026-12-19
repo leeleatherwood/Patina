@@ -35,8 +35,9 @@ The [tutorials](site/src/tutorials/build-and-run.md) walk through each of these.
 
 ## Documentation (the wiki)
 
-The documentation is an mdBook site in [`site/`](site/src/introduction.md). To read it
-locally:
+The documentation is an mdBook site in [`site/`](site/src/introduction.md), published at
+<https://leeleatherwood.github.io/Patina/>: `python -X utf8 site/publish.py` builds it into `docs/`
+and commits it, and pushing `main` publishes it. To read it locally:
 
 ```sh
 cargo install --locked mdbook
@@ -67,7 +68,8 @@ Where to start:
 | `defs/` | definitions as TOML: controllers, engines, transmissions, vehicles, message sets, tables, patches, trouble codes |
 | `projects/` | work on specific vehicles: images, builds, scripts, notes ([`projects/README.md`](projects/README.md)) |
 | `site/` | the documentation site (mdBook) |
-| `docs/` | working documents: the full research log (`KNOWLEDGE.md`), open work (`TODO.md`), the integration playbook |
+| `docs/` | the documentation site as built, which GitHub Pages serves: written by `site/publish.py`, never by hand |
+| `notes/` | working documents: the full research log (`KNOWLEDGE.md`), open work (`TODO.md`), the integration playbook |
 | `.claude/` | Claude Code settings for this repository: after a commit, hooks re-index the codebase memory and list the docs to check |
 
 ## Development
@@ -81,9 +83,9 @@ PATINA_BLESS=1 cargo test -p patina-cli docs   # regenerate site/src/reference/g
 
 CI (`.github/workflows/`) runs the same checks on every push and pull request, and builds the
 documentation site and checks its links. The repository's git hooks list the docs a commit
-may have made untrue (after each commit) and clear the Rust build cache with `cargo clean` (on
-each push, in the background: cargo keeps every old build, and `target/` otherwise grows by
-gigabytes a day). Turn them on once per clone:
+may have made untrue (after each commit) and clear the Rust build cache with `cargo clean`
+(on a push, in the background, once `target/` is over 10 GB: cargo keeps every old build, and
+`target/` otherwise grows by gigabytes a day). Turn them on once per clone:
 
 ```sh
 git config core.hooksPath .githooks

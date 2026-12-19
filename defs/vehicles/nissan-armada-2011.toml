@@ -23,7 +23,7 @@ note = "typical figures for the model (265/70R18 tires, 2.94 axle), not checked 
 # One CAN bus, as Nissan's of this age: the ECM, the transmission's controller, the body
 # modules and the diagnostic connector on it. The ECM hears the TCU and body messages on its
 # HCAN1, which is also its diagnostic CAN controller: with the mock TCU and the body messages
-# there its message timeouts stay quiet (no U0101 / U1001) [O, docs/KNOWLEDGE.md §2a].
+# there its message timeouts stay quiet (no U0101 / U1001) [O, notes/KNOWLEDGE.md §2a].
 [sim]
 note = "One CAN bus: ECM firmware, a behaviour TCU (with the drivetrain and road load behind it) and replayed body modules."
 diagnostic_bus = "can"

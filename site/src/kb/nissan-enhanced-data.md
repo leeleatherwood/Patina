@@ -8,7 +8,7 @@ how each one is named. To read them, see [Read enhanced (vendor) data](../howto/
 `open_enhanced_session` / `read_enhanced` tools. Every value that answers is shown; named ones
 are decoded, the rest shown raw.
 
-**Full notes:** `docs/KNOWLEDGE.md`, "Nissan enhanced (Consult) DID mechanism", in the repository.
+**Full notes:** `notes/KNOWLEDGE.md`, "Nissan enhanced (Consult) DID mechanism", in the repository.
 
 ## How they are reached [O]
 

@@ -11,7 +11,8 @@ The Patina repository holds the tool and what anyone with the same hardware can 
 - `crates/`: the code;
 - `vendors/`: the vendor crates that ship with Patina;
 - `defs/`: [definitions](definitions.md) of hardware anyone may own;
-- `site/` and `docs/`: the documentation.
+- `site/`: the documentation (built into `docs/` for the web); `notes/`: the full research log
+  and open work.
 
 Your work goes in a project. Projects live in the repository's `projects/` folder, and Patina's
 repository tracks them; a project's own `.gitignore` keeps out what it should not hold:

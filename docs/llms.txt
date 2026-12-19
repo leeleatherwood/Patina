@@ -1,0 +1,96 @@
+# Patina
+
+> Open-source, AI-first suite for tuning engine and transmission controllers and for making controllers from different vehicles work together. It has not written to a real controller yet: reading and reflashing work only against simulated controllers.
+
+## Overview
+
+- [Introduction](https://leeleatherwood.github.io/Patina/introduction.md)
+
+## Start here
+
+- [What Patina is](https://leeleatherwood.github.io/Patina/start/what-patina-is.md)
+- [What works today](https://leeleatherwood.github.io/Patina/start/what-works-today.md)
+- [Safety and the law](https://leeleatherwood.github.io/Patina/start/safety.md)
+
+## Tutorials
+
+- [Build and run Patina](https://leeleatherwood.github.io/Patina/tutorials/build-and-run.md)
+- [Your first tune project](https://leeleatherwood.github.io/Patina/tutorials/first-tune-project.md)
+- [Connect your AI client](https://leeleatherwood.github.io/Patina/tutorials/connect-ai.md)
+- [Watch two controllers talk](https://leeleatherwood.github.io/Patina/tutorials/simulator.md)
+
+## How-to guides
+
+- [Tuning](https://leeleatherwood.github.io/Patina/howto/tuning.md)
+- [Read an image through TunerPro](https://leeleatherwood.github.io/Patina/howto/read-tunerpro.md)
+- [Read an image through RomRaider](https://leeleatherwood.github.io/Patina/howto/read-romraider.md)
+- [Edit tables](https://leeleatherwood.github.io/Patina/howto/edit-tables.md)
+- [Manage versions and variants](https://leeleatherwood.github.io/Patina/howto/versions.md)
+- [Build and export an image](https://leeleatherwood.github.io/Patina/howto/build-image.md)
+- [Apply a patch to an image](https://leeleatherwood.github.io/Patina/howto/apply-patch.md)
+- [Diagnostics](https://leeleatherwood.github.io/Patina/howto/diagnostics.md)
+- [Read live data and trouble codes](https://leeleatherwood.github.io/Patina/howto/scan-vehicle.md)
+- [Clear trouble codes](https://leeleatherwood.github.io/Patina/howto/clear-codes.md)
+- [Read enhanced (vendor) data](https://leeleatherwood.github.io/Patina/howto/enhanced-data.md)
+- [Buses and vehicles](https://leeleatherwood.github.io/Patina/howto/buses.md)
+- [Monitor a CAN bus with a CANable](https://leeleatherwood.github.io/Patina/howto/monitor-can.md)
+- [Run the virtual car](https://leeleatherwood.github.io/Patina/howto/virtual-car.md)
+- [Extending Patina](https://leeleatherwood.github.io/Patina/howto/extending.md)
+- [Decipher an image with no definition](https://leeleatherwood.github.io/Patina/howto/decipher-image.md)
+- [Write a definition](https://leeleatherwood.github.io/Patina/howto/write-definition.md)
+- [Bring up a controller in the simulator](https://leeleatherwood.github.io/Patina/howto/bring-up.md)
+- [Make the readiness monitors complete in the simulator](https://leeleatherwood.github.io/Patina/howto/monitors.md)
+- [Plan a drivetrain swap](https://leeleatherwood.github.io/Patina/howto/plan-swap.md)
+- [Reflash a controller (simulator only)](https://leeleatherwood.github.io/Patina/howto/reflash.md)
+
+## Concepts
+
+- [How Patina fits together](https://leeleatherwood.github.io/Patina/concepts/architecture.md)
+- [The chat directs the GUI](https://leeleatherwood.github.io/Patina/concepts/chat-directs-gui.md)
+- [Standard tables and units](https://leeleatherwood.github.io/Patina/concepts/standard-tables.md)
+- [Tune projects](https://leeleatherwood.github.io/Patina/concepts/tune-projects.md)
+- [Projects and where Patina keeps things](https://leeleatherwood.github.io/Patina/concepts/projects.md)
+- [Evidence grades](https://leeleatherwood.github.io/Patina/concepts/evidence-grades.md)
+- [Permissions and tool tiers](https://leeleatherwood.github.io/Patina/concepts/permissions.md)
+- [Definitions and vendor crates](https://leeleatherwood.github.io/Patina/concepts/definitions.md)
+- [Virtual gears](https://leeleatherwood.github.io/Patina/concepts/virtual-gears.md)
+- [The simulator and the virtual car](https://leeleatherwood.github.io/Patina/concepts/simulator.md)
+
+## Reference
+
+- [Command line](https://leeleatherwood.github.io/Patina/reference/command-line.md)
+- [MCP tools](https://leeleatherwood.github.io/Patina/reference/mcp-tools.md)
+- [Channel URIs](https://leeleatherwood.github.io/Patina/reference/channel-uris.md)
+- [Known hardware](https://leeleatherwood.github.io/Patina/reference/known-hardware.md)
+- [Standard tables](https://leeleatherwood.github.io/Patina/reference/standard-tables.md)
+- [Definition files](https://leeleatherwood.github.io/Patina/reference/definitions/index.md)
+- [Message sets](https://leeleatherwood.github.io/Patina/reference/definitions/messages.md)
+- [Controllers](https://leeleatherwood.github.io/Patina/reference/definitions/controllers.md)
+- [Controllers: simulation](https://leeleatherwood.github.io/Patina/reference/definitions/controller-sim.md)
+- [Standard table files](https://leeleatherwood.github.io/Patina/reference/definitions/tables.md)
+- [Engines](https://leeleatherwood.github.io/Patina/reference/definitions/engines.md)
+- [Transmissions](https://leeleatherwood.github.io/Patina/reference/definitions/transmissions.md)
+- [Vehicles](https://leeleatherwood.github.io/Patina/reference/definitions/vehicles.md)
+- [Patches](https://leeleatherwood.github.io/Patina/reference/definitions/patches.md)
+- [Trouble codes](https://leeleatherwood.github.io/Patina/reference/definitions/dtcs.md)
+- [Desktop app shortcuts](https://leeleatherwood.github.io/Patina/reference/shortcuts.md)
+- [Glossary](https://leeleatherwood.github.io/Patina/reference/glossary.md)
+
+## Knowledge base
+
+- [Reading the knowledge base](https://leeleatherwood.github.io/Patina/kb/index.md)
+- [Nissan VK56DE ECM (9GC4B)](https://leeleatherwood.github.io/Patina/kb/nissan-vk56de-ecm.md)
+- [Nissan ECM ↔ TCU interface](https://leeleatherwood.github.io/Patina/kb/nissan-ecm-tcu.md)
+- [Nissan enhanced (Consult) data](https://leeleatherwood.github.io/Patina/kb/nissan-enhanced-data.md)
+- [GM P59 PCM](https://leeleatherwood.github.io/Patina/kb/gm-p59-pcm.md)
+- [ZF 8HP Gen 1 TCU](https://leeleatherwood.github.io/Patina/kb/zf-8hp-tcu.md)
+- [Tools and ecosystem](https://leeleatherwood.github.io/Patina/kb/tools.md)
+- [Sources](https://leeleatherwood.github.io/Patina/kb/sources.md)
+
+## Project
+
+- [Roadmap](https://leeleatherwood.github.io/Patina/roadmap.md)
+- [Contributing](https://leeleatherwood.github.io/Patina/contributing/index.md)
+- [Documentation style guide](https://leeleatherwood.github.io/Patina/contributing/style-guide.md)
+- [Adding an MCP tool](https://leeleatherwood.github.io/Patina/contributing/mcp-tools.md)
+- [Crate map](https://leeleatherwood.github.io/Patina/contributing/crate-map.md)
