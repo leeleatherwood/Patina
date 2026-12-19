@@ -1,0 +1,31 @@
+# Subaru's 5EAT transmission controller, the Denso unit (2008–2014: Tribeca, Legacy / Outback
+# 3.6R, JDM STI A-Line and others), on an SH7058S. The 5EAT (TG5C) is Jatco's design on its
+# RE5R05A, made all-wheel drive for Subaru [W: Gears Magazine, "Ring, Ring, RE5R05A Calling"]:
+# the gearbox family of the 2011 Armada's 5AT and, a generation on, the QX56's RE7R01B. The
+# controller's software is Subaru's (Denso), not Nissan's or Jatco's.
+#
+# Images: none of Patina's own. The community's reads are collected in
+# github.com/TomFLV/5eat-tcu-reverse-engineering (rom-denso/); projects/tribeca-5eat/ runs the
+# 2014 Tribeca's. That repository's FINDINGS.md and docs/ are the reference for what is known
+# of this unit; facts taken from it are [W] here until Patina sees them itself.
+
+name = "Subaru 5EAT TCU, Denso (SH7058S)"
+kind = "tcu"
+family = "subaru-denso-sh705x"
+note = "Being brought up in the simulator (projects/tribeca-5eat/BRING-UP.md): no board, transmission or message set yet."
+
+[identity]
+cpu = "SH7058S"
+evidence = "O"
+note = "1 MB images, reset vector 0xBF8 and stack 0xFFFFBFA0 (the top of the SH7058's 48 KB RAM), SH-2 code [O: the nine rom-denso images]; SH7058S by the community's board photos and file names [W]."
+
+# ---- Running its images (patina-re `rig`) ----------------------------------------------------
+[sim]
+cpu = "sh7058"
+note = "A bare SH7058 for now: the boot is being brought up (projects/tribeca-5eat/BRING-UP.md)."
+
+[[sim.software]]
+name = "08FB2WA0"
+# The calibration ID at 0x2000, where every Denso image of this unit keeps its own [O].
+match = [{ at = 0x2000, text = "08FB2WA0" }]
+note = "2014 Tribeca, USDM (ROM ID 8EFB206000) [W: the repository's README]."

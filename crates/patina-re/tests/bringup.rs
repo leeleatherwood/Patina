@@ -88,3 +88,27 @@ fn the_p59_reports() {
     let codes = bringup::ask_codes(&mut pcm, 0x03, 300.0).expect("an answer to mode 03");
     eprintln!("stored codes: {codes:02x?}");
 }
+
+/// The 2014 Tribeca's 5EAT transmission controller (Denso, SH7058S, calibration 08FB2WA0;
+/// projects/tribeca-5eat/, BRING-UP.md): its boot block waits on the NMI pin's level (ICR bit 15,
+/// 0xC2E), clears RAM by DMA (channel 0's transfer end, 0x81D8) and counts seven watchdog
+/// interval-timer overflows listening for a reprogramming request (0x820) before the
+/// application runs on the compare-match timer's tick.
+#[test]
+fn the_5eat_tcu_boots() {
+    let Some(bytes) = image("08FB2WA0") else {
+        eprintln!("no image of software 08FB2WA0 in a project's images/: skipped");
+        return;
+    };
+    let lib = patina_defs::Library::load_default().unwrap();
+    let rig = rig::for_image(&lib, &bytes).unwrap();
+    let mut sim = rig.start(&Image::new(bytes), &EcuState::default()).unwrap();
+    let r = bringup::observe(&mut sim, 2000.0, &[]);
+    assert!(r.stop.is_none(), "{:?}", r.stop);
+    let waits = [(0xc2e, 0xc34), (0x81d8, 0x81dc), (0x7f8, 0x832)];
+    assert!(!r.spins.iter().any(|s| waits.iter().any(|&(a, b)| s.from <= b && s.to >= a)), "still in a boot wait: {:#x?}", r.spins);
+    let icr = sim.chip.borrow().io.uses.get(&0xffff_ed18).map_or(0, |u| u.reads);
+    assert_eq!(icr, 1, "the NMI level is read once, at reset: no restart");
+    let ticks = r.interrupts.get(&188).copied().unwrap_or(0);
+    assert!(ticks > 1500, "the compare-match timer's 1 ms tick runs the application: {ticks}");
+}

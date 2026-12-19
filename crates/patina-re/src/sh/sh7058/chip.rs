@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::plant::engine::{ChipView, EngineIo, InputId};
-use crate::sh::emu::{Device, Irq};
+use crate::sh::emu::{Device, Irq, Transfer};
 
 /// Start of the peripheral area on the SH7058 / SH7059 (on-chip RAM ends below it).
 pub const IO_BASE: u32 = 0xffff_c000;
@@ -97,6 +97,10 @@ impl Device for Io {
 /// checked against what firmware does with them, not against the Renesas manual).
 pub mod sh7058 {
     pub(crate) const IPR: u32 = 0xffff_ed00; // IPRA..IPRL, 16-bit each
+    /// The interrupt control register: bit 15 (NMIL, read only) is the level on the NMI pin,
+    /// bit 8 the NMI edge, bits 7–0 the IRQ0–7 sense [M: SH7058S / SH7059 hardware manual
+    /// REJ09B0177 §7.3.2].
+    pub(crate) const ICR: u32 = 0xffff_ed18;
     pub(crate) const CMSTR: u32 = 0xffff_f710;
     pub(crate) const CMT: [u32; 2] = [0xffff_f712, 0xffff_f718]; // CMCSR, CMCNT (+2), CMCOR (+4)
     pub(crate) const CMT_VECTOR: [u8; 2] = [188, 192];
@@ -665,8 +669,9 @@ pub struct AnalogMux {
     pub channels: Vec<usize>,
 }
 
-/// The SH7058's peripherals as far as they are modelled: interrupt priorities, compare-match
-/// timers, the ATU0 free-running counter, serial channels, A/D converters and port inputs;
+/// The SH7058's peripherals as far as they are modelled: interrupt priorities, the NMI pin's
+/// level, compare-match timers, the ATU0 free-running counter, serial channels, A/D
+/// converters, auto-requested DMA and port inputs;
 /// every other register is plain storage ([`Io`]). The CPU clock is one instruction per
 /// cycle; peripherals run at half of it.
 #[derive(Debug, Default, Clone)]
@@ -722,6 +727,11 @@ pub struct Sh7058 {
     irq_until: u64,
     /// The watchdog timer, counting: since (cycle, count), cycles per count.
     wdt: Option<(u64, u8, u64)>,
+    /// The level on the NMI pin, as ICR bit 15 reads it. High from [`Sh7058::new`]: nothing on
+    /// a board pulls it low until something requests a non-maskable interrupt [I].
+    pub nmi_high: bool,
+    /// DMA transfers started and not yet taken by the machine ([`Device::take_transfer`]).
+    transfers: std::collections::VecDeque<Transfer>,
 }
 
 /// The watchdog timer's registers: WTCSR / WTCNT written as one word at 0xFFFFEC10 (high byte
@@ -733,6 +743,22 @@ pub mod wdt {
     pub const RSTCSR: u32 = 0xffff_ec12;
     /// Peripheral-clock divisors by WTCSR's CKS bits [I].
     pub(crate) const DIV: [u64; 8] = [2, 64, 128, 256, 512, 1024, 4096, 8192];
+}
+
+/// The direct memory access controller [M: SH7058S / SH7059 hardware manual REJ09B0177 §10.2]:
+/// DMAOR (16-bit: bit 0 DME, 1 NMIF, 2 AE), and four channels 0x10 apart, each SAR, DAR,
+/// DMATCR (24-bit count, 0 meaning 2^24) and CHCR (32-bit: RS4–0 bits 20–16, SM bits 13–12,
+/// DM bits 9–8 — 0 fixed, 1 increment, 2 decrement —, TS bits 5–4 — byte, word, longword —,
+/// TM bit 3, IE bit 2, TE bit 1, DE bit 0).
+pub mod dmac {
+    pub const DMAOR: u32 = 0xffff_ecb0;
+    pub const CHANNELS: [u32; 4] = [0xffff_ecc0, 0xffff_ecd0, 0xffff_ece0, 0xffff_ecf0];
+    pub(crate) const SAR: u32 = 0;
+    pub(crate) const DAR: u32 = 4;
+    pub(crate) const DMATCR: u32 = 8;
+    pub(crate) const CHCR: u32 = 0xc;
+    /// RS4–0 for an auto-request: the transfer starts once enabled.
+    pub(crate) const AUTO_REQUEST: u32 = 0x1f;
 }
 
 const PCLK_DIV: u64 = 2;
@@ -775,7 +801,7 @@ impl Sh7058 {
     }
 
     pub fn new() -> Sh7058 {
-        let mut c = Sh7058 { analog: [0x200; 32], ..Default::default() };
+        let mut c = Sh7058 { analog: [0x200; 32], nmi_high: true, ..Default::default() };
         for &b in &sh7058::SCI {
             c.io.set(b + 4, 1, 0x84); // SSR: TDRE, TEND
             c.io.set(b + 1, 1, 0xff); // BRR
@@ -1139,6 +1165,21 @@ impl Device for Sh7058 {
             }
         }
         self.io.uses.entry(addr).or_default().reads += 1;
+        if (wdt::WTCSR..wdt::WTCSR + 2).contains(&addr) {
+            self.wdt_interval(cycle);
+            let (csr, count) = (self.io.get(wdt::WTCSR, 1), u32::from(self.wdt_count(cycle)));
+            return match (addr, size) {
+                (wdt::WTCSR, 1) => csr,
+                (wdt::WTCNT, 1) => count,
+                _ => (csr << 8) | count,
+            };
+        }
+        if (addr..addr + u32::from(size)).contains(&sh7058::ICR) {
+            // NMIL (bit 15, the high byte's bit 7) reads the pin; the rest is as written.
+            let shift = 8 * (addr + u32::from(size) - 1 - sh7058::ICR);
+            let v = self.io.get(addr, size) & !(0x80 << shift);
+            return v | (u32::from(self.nmi_high) << 7 << shift);
+        }
         for k in 0..2 {
             if addr == sh7058::CMT[k] + 2 && size == 2 {
                 return self.cmt_state(k, cycle).map_or(self.io.get(addr, 2), |s| s.0);
@@ -1391,6 +1432,21 @@ impl Device for Sh7058 {
                 return;
             }
         }
+        // DMA: TE, NMIF and AE clear when written 0 and are never set by a write; a write that
+        // leaves a channel enabled starts it.
+        let chcr = dmac::CHANNELS.iter().map(|&b| b + dmac::CHCR).find(|&r| (r..r + 4).contains(&addr));
+        let held = match chcr {
+            Some(r) => Some((r, 4, 0x2)),
+            None => (dmac::DMAOR..dmac::DMAOR + 2).contains(&addr).then_some((dmac::DMAOR, 2, 0x6)),
+        };
+        if let Some((r, n, flags)) = held {
+            let set = self.io.get(r, n) & flags;
+            self.io.write(addr, size, value, cycle);
+            let now = self.io.get(r, n);
+            self.io.set(r, n, (now & !flags) | (now & set));
+            self.start_dma();
+            return;
+        }
         let before: Vec<u32> = self.outputs.iter().map(|&(r, _)| self.io.get(r, 2)).collect();
         self.io.write(addr, size, value, cycle);
         for (k, &(r, mask)) in self.outputs.clone().iter().enumerate() {
@@ -1439,6 +1495,10 @@ impl Device for Sh7058 {
         });
         (0..2).filter_map(|k| self.cmt_state(k, cycle).map(|s| s.1)).chain(timers).chain(edges).chain(oneshots).chain(frames).min()
     }
+
+    fn take_transfer(&mut self) -> Option<Transfer> {
+        self.transfers.pop_front()
+    }
 }
 
 impl Sh7058 {
@@ -1449,8 +1509,11 @@ impl Sh7058 {
         u.last = Some(value);
         match (addr, key) {
             (wdt::WTCSR, 0xa5) => {
+                self.wdt_interval(cycle);
                 let count = self.wdt_count(cycle);
-                self.io.set(wdt::WTCSR, 1, u32::from(v));
+                // OVF (bit 7) clears when written 0; a write never sets it.
+                let ovf = self.io.get(wdt::WTCSR, 1) & u32::from(v) & 0x80;
+                self.io.set(wdt::WTCSR, 1, u32::from(v & 0x7f) | ovf);
                 self.wdt = (v & 0x20 != 0).then(|| (cycle, count, wdt::DIV[usize::from(v & 7)] * PCLK_DIV));
             }
             (wdt::WTCSR, 0x5a) => {
@@ -1465,6 +1528,49 @@ impl Sh7058 {
         }
     }
 
+    /// Start each channel an auto-request enables (DE set, TE clear, DMAOR's DME set and NMIF
+    /// and AE clear): its whole count moves at once, carried out by the machine
+    /// ([`Device::take_transfer`]), and its registers are left as the finished transfer leaves
+    /// them (SAR and DAR moved on, DMATCR 0, TE set). Channels in channel order [I: the
+    /// manual's fixed priority, 0 first]. Not modelled: other request sources (serial, A/D,
+    /// ATU, HCAN, SSU: a channel waiting on one never starts), the end interrupt (IE), indirect
+    /// addressing (DI) and source reload (RO).
+    fn start_dma(&mut self) {
+        use dmac::*;
+        let or = self.io.get(DMAOR, 2);
+        if or & 1 == 0 || or & 6 != 0 {
+            return;
+        }
+        for &b in &CHANNELS {
+            let chcr = self.io.get(b + CHCR, 4);
+            if chcr & 3 != 1 || (chcr >> 16) & 0x1f != AUTO_REQUEST {
+                continue;
+            }
+            let size: u8 = match (chcr >> 4) & 3 {
+                0 => 1,
+                1 => 2,
+                2 => 4,
+                _ => continue,
+            };
+            let step = |mode: u32| match mode {
+                0 => Some(0),
+                1 => Some(i32::from(size)),
+                2 => Some(-i32::from(size)),
+                _ => None,
+            };
+            let (Some(src_step), Some(dst_step)) = (step((chcr >> 12) & 3), step((chcr >> 8) & 3)) else { continue };
+            let n = self.io.get(b + DMATCR, 4) & 0xff_ffff;
+            let count = if n == 0 { 1 << 24 } else { n };
+            let (src, dst) = (self.io.get(b + SAR, 4), self.io.get(b + DAR, 4));
+            self.transfers.push_back(Transfer { src, dst, size, count, src_step, dst_step });
+            let moved = |step: i32| step.wrapping_mul(count as i32);
+            self.io.set(b + SAR, 4, src.wrapping_add_signed(moved(src_step)));
+            self.io.set(b + DAR, 4, dst.wrapping_add_signed(moved(dst_step)));
+            self.io.set(b + DMATCR, 4, 0);
+            self.io.set(b + CHCR, 4, chcr | 2);
+        }
+    }
+
     /// The unit of the chip model that gives the register at `addr` its behaviour, or `None`
     /// where the model keeps it as plain storage (a register the firmware reads back as it
     /// wrote it: a status bit it waits for never changes). Only as far as this model goes:
@@ -1474,6 +1580,15 @@ impl Sh7058 {
         let ipr_end = IPR + 2 * PRIORITIES.iter().map(|p| p.2 + 1).max().unwrap_or(0);
         if (IPR..ipr_end).contains(&addr) {
             return Some("interrupt priorities".into());
+        }
+        if (ICR..ICR + 2).contains(&addr) {
+            return Some("interrupt control (NMI pin level)".into());
+        }
+        if (dmac::DMAOR..dmac::DMAOR + 2).contains(&addr) {
+            return Some("DMA controller".into());
+        }
+        if let Some(k) = dmac::CHANNELS.iter().position(|&b| (b..b + 0x10).contains(&addr)) {
+            return Some(format!("DMA channel {k}"));
         }
         for t in &self.timers {
             let regs = [t.tcnt, t.tcnt + 1, t.tsr, t.tsr + 1, t.tier, t.tier + 1, t.start.0]
@@ -1524,6 +1639,23 @@ impl Sh7058 {
     }
 
     /// The watchdog's count at `cycle`.
+    /// In interval timer mode (WTCSR WT/IT clear, TME set) the counter wraps from 0xFF to 0
+    /// and each wrap sets OVF (WTCSR bit 7) [M: SH7058S / SH7059 hardware manual REJ09B0177
+    /// §13.2.2, §13.3.2]: brought up to `cycle`. Its interrupt (ITI) is not modelled: firmware
+    /// seen so far polls the flag (the 5EAT TCU's boot block counts seven overflows, 0x820).
+    fn wdt_interval(&mut self, cycle: u64) {
+        let Some((from, c, per)) = self.wdt else { return };
+        if self.io.get(wdt::WTCSR, 1) & 0x40 != 0 {
+            return;
+        }
+        let ticks = cycle.saturating_sub(from) / per;
+        let total = u64::from(c) + ticks;
+        if total >= 0x100 {
+            self.io.set(wdt::WTCSR, 1, self.io.get(wdt::WTCSR, 1) | 0x80);
+            self.wdt = Some((from + ticks * per, (total % 0x100) as u8, per));
+        }
+    }
+
     fn wdt_count(&self, cycle: u64) -> u8 {
         match self.wdt {
             Some((from, c, per)) => (u64::from(c) + (cycle - from) / per).min(0xff) as u8,

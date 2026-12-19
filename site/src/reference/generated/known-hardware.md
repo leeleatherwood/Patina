@@ -12,6 +12,7 @@
 | `nissan-tcu-jr913e-legacy` | Nissan 9AT TCU (JR913E), reflashed for the legacy protocol | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–9 | — |
 | `nissan-tcu-re5r05a` | Nissan TCU, RE5R05A 5AT | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–5 | — |
 | `nissan-tcu-re7r01b` | Nissan TCU, RE7R01B 7AT (legacy protocol) | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–7 | — |
+| `subaru-tcu-5eat-denso` | Subaru 5EAT TCU, Denso (SH7058S) | tcu | SH7058S | — | runs its firmware | — |
 | `zf-8hp70-tcu-1034420267` | ZF 8HP70 Gen 1 TCU, FCA (Bosch 1034420267) | tcu | SH7254R | none: identifies images only | — | — |
 | `zf-8hp70-tcu-nissan` | ZF 8HP70 Gen 1 TCU, open firmware, Nissan profile | tcu | SH7254R | — | behaviour model `nissan-legacy-tcu`, gears 1–8 | — |
 

@@ -80,6 +80,7 @@
 - [Nissan enhanced (Consult) data](kb/nissan-enhanced-data.md)
 - [GM P59 PCM](kb/gm-p59-pcm.md)
 - [ZF 8HP Gen 1 TCU](kb/zf-8hp-tcu.md)
+- [Subaru 5EAT TCU (Denso)](kb/subaru-5eat-tcu.md)
 - [Tools and ecosystem](kb/tools.md)
 - [Sources](kb/sources.md)
 

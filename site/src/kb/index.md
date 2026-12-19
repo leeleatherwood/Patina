@@ -31,6 +31,7 @@ as …". See [Evidence grades](../concepts/evidence-grades.md).
 | [Nissan enhanced (Consult) data](nissan-enhanced-data.md) | the maker's diagnostic values and how each is named |
 | [GM P59 PCM](gm-p59-pcm.md) | the 2004 LQ4 truck controller with its 4L80E, run on an emulated MC68336 |
 | [ZF 8HP Gen 1 TCU](zf-8hp-tcu.md) | the 8-speed's controller, from community research only |
+| [Subaru 5EAT TCU (Denso)](subaru-5eat-tcu.md) | a Jatco 5-speed's controller on an SH7058S, booted in the emulator |
 | [Tools and ecosystem](tools.md) | other open and commercial tools for these controllers |
 | [Sources](sources.md) | where the [W] and [M] facts come from |
 

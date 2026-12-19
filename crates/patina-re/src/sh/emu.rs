@@ -50,6 +50,24 @@ pub trait Device {
     fn next_event(&self, _cycle: u64) -> Option<u64> {
         None
     }
+    /// A transfer the device started on its last write (a DMA channel enabled), for the
+    /// machine to carry out on its bus right after that write. The device has already left
+    /// its own registers as the finished transfer leaves them.
+    fn take_transfer(&mut self) -> Option<Transfer> {
+        None
+    }
+}
+
+/// A memory-to-memory transfer a device starts (a DMA channel): `count` units of `size` bytes
+/// read at `src` and written at `dst`, each address moving by its step after every unit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Transfer {
+    pub src: u32,
+    pub dst: u32,
+    pub size: u8,
+    pub count: u32,
+    pub src_step: i32,
+    pub dst_step: i32,
 }
 
 /// A device shared with the caller, who reads its state after the run.
@@ -71,6 +89,9 @@ impl<D: Device> Device for std::rc::Rc<std::cell::RefCell<D>> {
     }
     fn next_event(&self, cycle: u64) -> Option<u64> {
         self.borrow().next_event(cycle)
+    }
+    fn take_transfer(&mut self) -> Option<Transfer> {
+        self.borrow_mut().take_transfer()
     }
 }
 
@@ -884,8 +905,15 @@ impl Machine {
             && let Some(d) = self.devices.iter_mut().find(|d| d.holds(addr))
         {
             d.write(addr, size, value, self.cycle);
+            let mut started = Vec::new();
+            while let Some(t) = d.take_transfer() {
+                started.push(t);
+            }
             self.irq_until = 0;
             self.wrote_device = true;
+            for t in started {
+                self.transfer(pc, t)?;
+            }
             return Ok(());
         }
         if self.rom.holds(u64::from(addr)) {
@@ -901,6 +929,19 @@ impl Machine {
         let own_stack = addr >= self.r[15].min(self.sp0) && addr < self.sp0;
         if !own_stack && self.writes.len() < MAX_RECORDS {
             self.writes.push(a);
+        }
+        Ok(())
+    }
+
+    /// Carry out a device's transfer on the bus, all at once (no cycles counted), as the
+    /// instruction at `pc` that started it.
+    fn transfer(&mut self, pc: u32, t: Transfer) -> Result<(), Stop> {
+        let (mut src, mut dst) = (t.src, t.dst);
+        for _ in 0..t.count {
+            let v = self.read(pc, src, t.size)?;
+            self.write(pc, dst, t.size, v)?;
+            src = src.wrapping_add_signed(t.src_step);
+            dst = dst.wrapping_add_signed(t.dst_step);
         }
         Ok(())
     }

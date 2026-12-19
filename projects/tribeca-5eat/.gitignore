@@ -1,0 +1,10 @@
+# The controller images: Subaru's firmware, read and shared by RomRaider forum members and
+# collected in github.com/TomFLV/5eat-tcu-reverse-engineering (rom-denso/). Not Patina's to
+# publish: copy them in from there (README.md).
+images/
+# Patina's state for this project.
+.patina/
+# Upstream repositories, cloned for reference: they keep their own history.
+reference/
+# Notes on the owner's work: kept on this machine, never published.
+notes/

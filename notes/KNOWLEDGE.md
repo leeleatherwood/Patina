@@ -2180,6 +2180,64 @@ GPL-3.0 [W]) found again by its code and data; the patched image run in the emul
   [O, emulator]. `eight_hp.rs` `the_patched_9gc4b_pulls_in_sixth`. On the level at 110 km/h the
   simulated TCU holds 7th: its invented shift schedule (`zf-8hp70` `upshift_rpm`), not the ECM.
 
+## 3b. Subaru 5EAT TCU (Denso, SH7058S)
+
+Added 2026-12-19. Patina's first separate transmission controller run in the emulator
+(`defs/controllers/subaru-tcu-5eat-denso.toml`, `projects/tribeca-5eat/BRING-UP.md`).
+
+**The gearbox.** The 5EAT (TG5C) is Jatco's design on its RE5R05A, made all-wheel drive for
+Subaru; many parts interchange, the valve body and solenoids do not [W: Gears Magazine "Ring,
+Ring, RE5R05A Calling" (2016), go4trans.com]. Wikipedia's list of Subaru transmissions names the
+JR505 as its base instead, uncited [W]. Fitted 2003–2014; the 2014 Tribeca and Legacy /
+Outback 3.6R were the last [W].
+
+**Images.** `github.com/TomFLV/5eat-tcu-reverse-engineering` (cloned 2026-12-19, commit
+44b5e8b) collects 25 community reads: 16 of an earlier Hitachi M32R unit, 9 of the Denso unit
+[W]. Its README says RomRaider forum members dumped and shared them; they are Subaru's firmware,
+not Patina's to publish (the project keeps them out of git).
+- The nine Denso images are 1 MB each and match the repository's SHA-256 manifest. Each has a
+  reset vector of 0xBF8, a stack of 0xFFFFBFA0 (just under the top of the SH7058's 48 KB RAM)
+  and its calibration ID in 8 characters at 0x2000 [O]. They are SH-2 code; the chip is an
+  SH7058S by the community's board photos and file names [W].
+- The 2010 Legacy GT EDM image (EZAE2WB1) and the 2014 Tribeca USDM image (08FB2WA0, ROM ID
+  8EFB206000) have identical boot vector tables, down to handlers 0x9DA46 and 0xB6EF6 [O]: one
+  program build, likely, with calibrations apart [I].
+- 08FB2WA0: SHA-256 `2511711aa897d4eab99a9179bc81869a87f0ed40ae5fa951a3df4cf80a7deb3e`.
+
+**The boot of 08FB2WA0** [O, emulated unless marked; register names M: SH7058S / SH7059
+hardware manual REJ09B0177]:
+- 0xC0C sets the bus controller (BCR1 0x000F, BCR2 0, WCR 0x7777, RAMER 0), writes 0x3C04 to
+  SYSCR2 (0xFFFFF70A), writes ICR 0 and waits at 0xC2E for ICR bit 15 (NMIL, the NMI pin's
+  level) to read 1. `main` is 0x650.
+- 0x81B4 clears RAM by DMA. Channel 0 is set to source 0xFFFF6000 (holding 0, fixed),
+  destination 0xFFFF6004 (incrementing) and 0x7FF longwords. CHCR0 is written 0x001F0128, then
+  0x001F0129: an auto-request, burst-mode transfer, enabled. The boot waits at 0x81D8 for TE
+  (CHCR0 bit 1) and then writes 0x001F0128 to clear it. 0x81F0 starts the same from
+  0xFFFF3000.
+- The reprogramming check. 0x67C compares the word at 0xFFFFBFFC with 0x5AA5A55A, and 0x746
+  writes that value there [O]; a request to reprogram that survives a reset, likely [I].
+  0xEC8 returns 2 or not, and the boot reads its application words at 0x17FFF8 / 0x17FFFC or
+  at 0xFFFF8 / 0xFFFFC accordingly: the SH7059's 1.5 MB or the SH7058's 1 MB [I]. A word
+  of 0xFFFFFFFF there means no application [I].
+- The listening window, 0x7D4 called with 7 [O]. Each pass tests a byte at 0xFFFFBFEC for 0x55
+  (0x880), polls HCAN0 mailbox 0 for a frame (0x4CC → 0x344: RXPR, 0xFFFFD042 bit 0) and reads
+  WTCSR. The watchdog runs as an interval timer, and each overflow (OVF, WTCSR bit 7) counts
+  one; after seven the window closes (0x820–0x832). Without a frame it then goes on to the
+  application.
+- The application: the ROM checksum loop at 0x8D28 (the repository's §76a [W], seen running
+  [O]). A second vector table follows, with handlers of its own at 0x3CAC–0x75DC. The
+  compare-match timer 0 interrupt (vector 188) comes about once a millisecond: 1,853 in two
+  seconds. Every pass of the main loop writes the peripheral configuration again (DMA
+  channels, interrupt priorities, port registers, about 80,000 times a second emulated); a
+  guard against corrupted registers, likely [I].
+- On a bare board it requests no CAN transmission (HCAN TXPR never written) in two seconds;
+  why is not known yet.
+
+**Correction to the repository's reading** (its FINDINGS.md §76, which infers from the
+spacing that they are serial channels): 0xFFFFF818 / 0xFFFFF838 / 0xFFFFF858 are the A/D
+units' ADCSR0–2, and bit 7 is ADF, conversion end [M]. Its own [I] grade was right to doubt
+them.
+
 ## 4. Nissan 9AT
 
 - Jatco **JR913E**, built under licence from Daimler (Mercedes 9G-Tronic, 725.0) since 2019;

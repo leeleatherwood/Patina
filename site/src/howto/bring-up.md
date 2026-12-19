@@ -105,6 +105,7 @@ These are the causes found so far. Check them before tracing.
 | Symptom | Causes seen |
 |---|---|
 | Resets a few seconds after start | the ignition voltage input reads 0 V; the watchdog is not fed |
+| Never leaves its reset code: a loop polls one bit of a chip register | a piece of the chip not yet modelled. On the SH7058 a Denso boot waited on the NMI pin's level (ICR bit 15), a DMA RAM clear's transfer end, and watchdog overflows counted as an interval timer, now all modelled; the next one is read the same way, in the chip's manual |
 | Speed reads wrong by a constant factor | a clock not fitted |
 | Synced, but cam codes are pending | a cam edge that syncs but falls in the wrong tooth for the cam test |
 | Synced, but no fuel | immobilizer state; a fault flag the injection routine tests; the start phase ended early, on the battery voltage or a switch read at the wrong level |
