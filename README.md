@@ -36,7 +36,8 @@ The [tutorials](site/src/tutorials/build-and-run.md) walk through each of these.
 ## Documentation (the wiki)
 
 The documentation is an mdBook site in [`site/`](site/src/introduction.md), published at
-<https://leeleatherwood.github.io/Patina/> on every push to `main`. To read it locally:
+<https://leeleatherwood.github.io/Patina/>: `python -X utf8 site/publish.py` builds it and pushes
+the static files to the `gh-pages` branch, which GitHub Pages serves. To read it locally:
 
 ```sh
 cargo install --locked mdbook

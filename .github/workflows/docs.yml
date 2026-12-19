@@ -1,6 +1,5 @@
-# Builds the documentation site (site/) on every change and checks its links. On a push to
-# main it publishes the site to GitHub Pages: https://leeleatherwood.github.io/Patina/
-# (repository Settings > Pages > Source: GitHub Actions).
+# Builds the documentation site (site/) on every change and checks its links. It does not
+# publish it: the site is built locally and pushed to the gh-pages branch by site/publish.py.
 #
 # The reference pages under site/src/reference/generated/ come from the code and defs/, so
 # a change there runs this workflow too, and the build fails if they were not regenerated
@@ -20,12 +19,10 @@ permissions:
 
 concurrency:
   group: docs-${{ github.ref }}
-  # A deploy in progress is left to finish; pull request builds are replaced.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 env:
   MDBOOK_VERSION: 0.5.4
-  SITE_URL: https://leeleatherwood.github.io/Patina/
 
 jobs:
   generated:
@@ -63,7 +60,7 @@ jobs:
         run: mdbook build site
 
       - name: Add llms.txt and llms-full.txt
-        run: python3 site/llms.py --base-url "$SITE_URL"
+        run: python3 site/llms.py
 
       # Internal links and #anchors only; external sites are not fetched, so a site that is
       # down does not fail the build.
@@ -72,25 +69,4 @@ jobs:
         with:
           args: --offline --include-fragments --no-progress 'site/book/html/**/*.html'
           fail: true
-
-      - name: Keep the site for the deploy
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/book/html
-
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [generated, build]
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
 

@@ -31,6 +31,13 @@ To preview it while you write:
    mdbook build site
    ```
 
+4. After your change is merged, publish the site. The script builds it and pushes the static
+   files to the `gh-pages` branch, which GitHub Pages serves as they are:
+
+   ```sh
+   python -X utf8 site/publish.py
+   ```
+
 Every page follows the [documentation style guide](style-guide.md). The most important rule:
 **the code is the source of truth.** A page that disagrees with the code is wrong, however old
 or careful it is.

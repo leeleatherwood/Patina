@@ -113,6 +113,7 @@ cargo run -p patina-cli -- sim --trans jr913e    # simulated drive; --true-gears
                                               # --plausibility, --vehicle ID, --trace FILE
 cargo run -p patina-gui -- --demo             # the desktop app, with demo tables (MCP on 7878)
 cargo run -p patina-gui -- --project DIR      # open a tune project
+python -X utf8 site/publish.py                # build the docs site, push it to gh-pages (Pages)
 PATINA_BLESS=1 cargo test -p patina-cal       # regenerate projects/demo/images/demo-ecm.bin after changing
                                               # the demo tables or demo-ecm.toml
 cargo run -p patina-cli -- patch nissan-9gc4b-8gear --file 9GC4B.bin --out OUT.bin   # apply a patch
