@@ -94,6 +94,16 @@ probes were kept.
 Either way the probe is done after this: it has told us whether the door is `27` + upload, or
 the boot loader, and we stop probing the live truck.
 
+**Done (2026-12-19), at the truck** (owner's QX56, CANable on COM3, key on / engine off).
+`identify` listed the ECM (`11LS2E`, `GH0572`, `V1LA1A`); the TCM does not answer mode 09 but was
+confirmed live on its 0x560 broadcast throughout the power-on capture. `flash probe --module 7E9`
+gave the **top row of the table above**: security access is the door, in **session 85**, a
+**4-byte seed** (`8A C9 99 AE`) to `27 81` — `27 01` there is code 12, and sessions 81 / 86 / C0
+refuse `27` (code 11); no `33`, no delay. A 60 s power-on log (`captures/power-on-1.mf4`) shows no
+`27` at key-on, only a `10 81` → `50 81` session-enter burst on 71D–71F / 72D–72F. Full transcript
+in `captures/tcm-security-1.txt`. The seed shape matches the NCS loader `ncs.rs` already drives
+(Step 3), so the live truck has given all it safely can — on to Step 3, off-vehicle.
+
 ## Step 3 — off-vehicle, using only what we have
 
 Whatever Step 2 shows, the live truck has given all it safely can. The rest is work on the

@@ -1914,6 +1914,43 @@ The TCM (RE7R01B; Jatco JR711E [W]):
   byte.
 - So its image comes out another way: security access (27), an upload (34–37) or boot-loader
   entry [I]. None is found safely by probing the vehicle without a reference.
+- Security access (service 27), probed read-only 2026-12-19 (seed requested, no key sent):
+  offered in **session 85 alone** — `27 81` → `67 81` + a 4-byte seed (`8A C9 99 AE`, one
+  sample); `27 01` there is code 12, and both are code 11 in sessions 81 / 86 / C0. No `33`,
+  no delay. Transcript `projects/vk56vd-re7r01b/captures/tcm-security-1.txt`.
+  [I] The `27 81` / session-85 / 4-byte-seed shape matches the NCS loader `ncs.rs` drives for the
+  VK56DE ECM, so the TCM most likely speaks that loader. That loader takes any `27 82` key while
+  its key slots are factory-erased and only punishes a wrong key once a slot is programmed;
+  whether this TCM's are erased cannot be known without reading it, so a blind key is unsafe. Next
+  is off-vehicle: prove an erased-slot unlock + the SH705x read kernel (`patina_re::sh::read_kernel`)
+  in the emulator, or capture a commercial-tool trace.
+- A 60 s power-on capture (`projects/vk56vd-re7r01b/captures/power-on-1.mf4`, 2026-12-19) shows
+  no `27` at key-on, only a `10 81` → `50 81` session-enter burst on 71D–71F / 72D–72F.
+- The NCS CAN loader's command surface and wrong-key behaviour, from running the VK56DE ECM's own
+  loader (software 9GC4B) in the emulator, 2026-12-19 [O emulator] (examples
+  `patina-virtual/examples/loader_sids.rs`, `loader_key.rs`):
+  - **Unlocked**, the loader answers `34` / `34 80` (requestDownload) with `74 0A`, but rejects
+    `36` (transferData), `37`, `BF` (RAM-jump check) and `23` (read memory) with `7F .. 11`
+    service-not-supported. So it can only write flash its own way (`34 82`, §2c): it has **no
+    transferData, no RAM-jump and no read over CAN**, so the npkern `34 80`→`36`→`37`→`BF`-jump
+    kernel-upload chain is **not present**. That chain is the older K-line Nissan generation; this
+    CAN-era loader is a different animal, and the CAN-era read is the ECM application's open `23`
+    (§2d) — which the TCM omits.
+  - **Wrong key**: with the key slots erased (FF, this image) the loader accepts *any* `27 82`
+    key → `67 82`. With a slot poked to a non-FF value (programmed), the first wrong key returns
+    `7F 27 35` (invalidKey); every further `27 81` / `27 82` then returns `7F 27 22`
+    (conditionsNotCorrect) — security access latches off — while `10 85` still returns `50 85`. So
+    a wrong key is a **volatile security-access lockout, not a brick**: the module stays live,
+    nothing is written or erased, and (standard UDS) a key/power cycle clears it. The one unverified
+    tail for the TCM is whether its Jatco firmware keeps a *non-volatile* attempt counter; the ECM
+    loader shows none. This bounds the risk of a single `27 82` test, and is why the probe below
+    caps at one key.
+- One-shot unlock probe `patina flash unlock-probe <URI> --module <ID>` (added 2026-12-19):
+  read-only by default (`10 85` → `27 81` seed, no key); with `--confirm one-key` it sends exactly
+  one `27 82 00 00 00 00` and stops — if the slot is erased it unlocks and probes the loader's read
+  services (`23` / `BD` / `34 80` / `BF`), if programmed it reports `35` and stops, never a second
+  key, never a write. Verified end-to-end against the emulated 9GC4B over the bench wire. At-truck
+  runbook: `projects/vk56vd-re7r01b/TCM-UNLOCK-PROBE-RUNBOOK.md`.
 
 ## 3. Transmissions
 

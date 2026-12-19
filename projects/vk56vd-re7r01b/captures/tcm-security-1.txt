@@ -1,0 +1,9 @@
+Mapping module 7E9: service 10 (enter session), then 23 (read) and 27 (request a security seed) per session.
+  codes: ok/seed = accepted; 11 service-not-supported; 12 sub-function/format; 7F not-in-this-session; 33 security; - no answer
+  27 requests a seed only; it never sends a key, reads no memory and changes nothing.
+  session 81: entered; read 23 -> 7F; 27 01 -> 11; 27 81 -> 11
+  session 85: entered; read 23 -> 11; 27 01 -> 12; 27 81 -> seed 4 bytes: 8A C9 99 AE
+  session 86: entered; read 23 -> -; 27 01 -> 11; 27 81 -> 11
+  session C0: entered; read 23 -> 12; 27 01 -> 11; 27 81 -> 11
+No session let service 23 read. The dump path is an upload (35) or boot loader, gated by security access (27).
+Security access (27 81) returns a 4-byte seed in session 85: find its key algorithm off-vehicle; do not send a key blind.

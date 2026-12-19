@@ -153,6 +153,7 @@ the engine stopped. Nothing was written to it.
 | The ECM (software `11LS2E`) reads with the same boot-loader read as the VQ40DE's and the VK56DE's, with no security access, all 1.5 MB | [O] |
 | The ECM is an SH7059 (`SH705927N` in its image), with its checksums of the same kinds and in the same places as the 9GC4B's | [O], chip [I] |
 | The TCU refuses that read (service `23`) in every diagnostic session it enters without security access: 81, 85, 86 and C0 | [O] |
+| Probed read-only, the TCU offers security access (service `27`) in **session 85 alone**: `27 81` returns a 4-byte seed; `27 01` and the other sessions refuse it. The seed's shape matches the Nissan NCS loader Patina drives for the VK56DE ECM | [O], loader match [I] |
 | In Patina's emulator, on the VK56DE ECM's board, the 11LS2E boots, feeds its watchdog and sends its messages at the truck's periods and lengths | [O], simulator |
 | On that board it reads the crank (the same 36-1-1 wheel and input). With its own board worked out it starts and idles in the virtual car (the bring-up's log in `projects/vk56vd-re7r01b/BRING-UP.md`) | [O], simulator |
 | Its analog multiplexers share the VK56DE ECM's select pins but sit in front of other inputs: AN0, AN1, AN12, AN13 and AN23 | [O], simulator |
@@ -175,7 +176,10 @@ Its shaft speeds, forward gear codes and torque cut were not seen with the engin
 - The exchange on the Armada's own VK56DE ECM with its 5AT, on a vehicle (a bus capture).
 - The 7AT's exchange while driving: its forward, neutral and reverse gear codes, shaft speeds
   and torque cut.
-- How the RE7R01B TCU's image is read (security access, an upload service, or its boot loader).
+- How the RE7R01B TCU's image is read. The door is now known — security access (`27 81`) in
+  session 85 — but not the path behind it: whether the loader's key slots are factory-erased (the
+  NCS loader takes any key when they are), and which upload or boot-loader sequence carries a read
+  kernel in.
 - What the ECM's other uses of the gear (the ratio-based speed logic, the gear window, the
   top-gear test, the torque cut's gate) do with a gear above 5.
 - The 9AT's controller and protocol.

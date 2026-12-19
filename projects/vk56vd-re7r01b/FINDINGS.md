@@ -32,6 +32,10 @@ HS-CAN at 500 kbit/s, key on and engine stopped. Every read below erases and wri
 - [O] With the engine stopped, 0x160 and 0x180 decode as 234 Nm demanded and 201.5 Nm actual:
   [I] the 5-speed's torque scaling (or its offset) is not yet right for this ECM.
 - Not yet characterised (engine was off): shaft speeds, forward gear codes, torque-cut handshake.
+- [O] A 60 s power-on capture (key off → on, `captures/power-on-1.mf4`, 2026-12-19): 75k frames,
+  57 ids. **No `27` seed/key exchange at key-on** — security access is a diagnostic-tool
+  interaction, not runtime traffic. The one non-periodic exchange is a diagnostic session-enter:
+  `10 81` on 71D–71F answered `50 81` on 72D–72F, a short burst as the modules wake.
 
 ## Modules (OBD-II, mode 09)
 
@@ -96,15 +100,30 @@ had to match before the piece was kept, so a late or shifted answer could not go
 
   Tried 4/3/2-byte addresses with 1/2-byte lengths, plain and with a UDS addressAndLengthFormat
   byte. None read.
+- [O] Security access (service `27`), probed read-only on 2026-12-19 (`patina flash probe
+  --module 7E9`, seed requested only, **no key ever sent**): offered in **session 85 alone**.
+  There `27 81` (the Nissan loader-style request-seed) returns a 6-byte reply `67 81` + a
+  **4-byte seed** (`8A C9 99 AE`, one sample), and `27 01` (UDS) answers code 12
+  (sub-function/format). In sessions 81, 86 and C0 both `27 01` and `27 81` answer code 11
+  (service not supported). No session answered `33` (security denied) or imposed a delay.
+  Transcript: `captures/tcm-security-1.txt`.
 - [I] So the TCM does not expose the Nissan ECM's memory read on any session reachable without
-  security access. Its ROM comes out only via another path — **security access** (service 27, seed
-  and key unknown), an **upload service** (34/35/36/37), or **boot-loader entry**. None is
-  derivable safely by probing the live module without a reference, and none was pursued on it.
+  security access; its ROM comes out only via an **upload** (34–37) or **boot-loader entry**,
+  both gated by that service-27 access. The `27 81` / session-85 / 4-byte-seed shape is exactly
+  what the Nissan NCS loader (`vendors/patina-nissan/src/ncs.rs`, which drives the VK56DE ECM)
+  expects, so the TCM most likely speaks that loader. That loader accepts **any** key in `27 82`
+  while its key slots are factory-erased (`W = 0xFFFF`) and punishes a wrong key with a lockout
+  only when a slot is programmed — and whether *this* TCM's slots are erased cannot be known
+  without reading it (its image is the thing we are after), so a blind `27 82` is unsafe. The
+  next step is therefore off-vehicle: prove an erased-slot unlock plus the SH705x read kernel
+  (`patina_re::sh::read_kernel`) in the emulator, or capture a commercial-tool trace — not more
+  live probing.
 
 ## Published
 
-`images/ecm-11LS2E.bin` (the ECM ROM) and the files in `captures/` (the candump log `key-on-1.*`
-and the request/response transcripts) are in the repository, and so on GitHub.
+`images/ecm-11LS2E.bin` (the ECM ROM) and the files in `captures/` (the candump log `key-on-1.*`,
+the power-on log `power-on-1.mf4`, and the request/response transcripts, including the TCM
+security probe `tcm-security-1.txt`) are in the repository, and so on GitHub.
 
 ## Patina capabilities built for this work
 

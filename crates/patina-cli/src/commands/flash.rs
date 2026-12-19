@@ -72,6 +72,11 @@ pub(crate) fn cmd_flash(args: &[String], vendors: &[&dyn Vendor]) -> ExitCode {
         let _ = (candidates, address, size, params, out, &methods);
         return probe_sessions(ch, module);
     }
+    if verb == "unlock-probe" {
+        let Some(module) = module else { return usage_error("unlock-probe: name the module, --module <ID> (e.g. 71F)") };
+        let _ = (&candidates, address, size, &params, out, &methods, backup, file);
+        return unlock_probe(ch, module, confirm == Some("one-key"));
+    }
     if verb == "memory" {
         let ([c], Some(address), Some(_)) = (candidates.as_slice(), address, controller) else {
             return usage_error("memory: name the controller to read as and the address: --controller <ID> --address <A>");
@@ -183,7 +188,7 @@ pub(crate) fn cmd_flash(args: &[String], vendors: &[&dyn Vendor]) -> ExitCode {
                 Err(e) => fail(e),
             }
         }
-        other => usage_error(&format!("flash {other}: read, memory, probe, write or recover")),
+        other => usage_error(&format!("flash {other}: read, memory, probe, unlock-probe, write or recover")),
     };
     let _ = ch.close();
     code
@@ -252,6 +257,79 @@ fn probe_sessions(ch: Box<dyn patina_transport::CanChannel>, module: patina_obd:
     } else {
         println!("No session returned a security seed to 27 01 / 27 81: security access is not offered where service 10 reached.");
     }
+    ExitCode::SUCCESS
+}
+
+/// Read-only one-shot unlock probe. Enters the loader session (service 10) and requests a
+/// security seed (27 81) — both read-only. Only with `--confirm one-key` does it then send a
+/// SINGLE security-access key (all zeros, 27 82) and stop, whatever answers: it never sends a
+/// second key, and never writes, erases or programs anything.
+///
+/// A factory-erased key slot accepts any key (the loader is meant to be reflashed), so the one
+/// key unlocks it; the probe then reads which READ services the unlocked loader offers — 23
+/// (read memory), BD (fast dump), 34 80 (request download), BF 00 (RAM-jump check) — reading a
+/// few bytes and writing nothing. A programmed slot returns 35 (invalidKey): the probe stops,
+/// the module stays live, and a key cycle clears the volatile security lockout. Verified against
+/// the real NCS loader firmware in the emulator (examples loader_sids, loader_key).
+fn unlock_probe(ch: Box<dyn patina_transport::CanChannel>, module: patina_obd::Module, send_key: bool) -> ExitCode {
+    use patina_obd::Error;
+    let mut obd = patina_obd::Obd::new(ch);
+    obd.set_target(Some(module));
+    obd.set_timeout(std::time::Duration::from_millis(500));
+    let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02X}")).collect::<Vec<_>>().join(" ");
+    let show = |r: &Result<Vec<u8>, Error>| match r {
+        Ok(v) => format!("{} (positive)", hex(v)),
+        Err(Error::Negative { code, .. }) => format!("7F .. {code:02X}"),
+        Err(Error::Timeout) => "- (no answer)".to_string(),
+        Err(e) => format!("{e}"),
+    };
+
+    println!("Module {module}: one-shot unlock probe. Read-only; sends at most one key, then stops.");
+    let s10 = obd.request(0x10, &[0x85]);
+    println!("  10 85 (enter session) -> {}", show(&s10));
+    if s10.is_err() {
+        let _ = obd.close();
+        return fail("the module did not enter session 85: its loader is not reachable here.");
+    }
+    let seed = obd.request(0x27, &[0x81]);
+    println!("  27 81 (request seed)  -> {}", show(&seed));
+    let Ok(sv) = &seed else {
+        let _ = obd.close();
+        return fail("no seed from 27 81: security access is not offered where service 10 reached.");
+    };
+    if !send_key {
+        println!("\nSeed in hand ({} bytes). No key was sent: this run is read-only.", sv.len().saturating_sub(1));
+        println!("To send ONE key (all zeros) and probe the unlocked loader, repeat the command with:  --confirm one-key");
+        println!("A factory-erased key slot accepts any key; a programmed slot returns 35 (invalidKey), the probe stops, and a key cycle clears the lockout.");
+        let _ = obd.close();
+        return ExitCode::SUCCESS;
+    }
+    // EXACTLY ONE key. Never a second, whatever happens below.
+    println!("\nSending ONE key: 27 82 00 00 00 00");
+    let key = obd.request(0x27, &[0x82, 0, 0, 0, 0]);
+    println!("  27 82 00 00 00 00     -> {}", show(&key));
+    match &key {
+        Ok(_) => {
+            println!("\nUNLOCKED: a factory-erased key slot accepted the key. Probing the loader's READ services (reads only, no writes):");
+            for (name, sid, data) in [
+                ("23 readMemoryByAddress", 0x23u8, vec![0x00u8, 0x00, 0x00, 0x00, 0x00, 0x04]),
+                ("BD fast-dump", 0xBD, vec![0x01, 0x00, 0x01, 0x00, 0x00]),
+                ("34 80 requestDownload", 0x34, vec![0x80]),
+                ("BF 00 RAMjumpCheck", 0xBF, vec![0x00]),
+            ] {
+                println!("    {name:26} -> {}", show(&obd.request(sid, &data)));
+            }
+            println!("\nIf 23 answered positive, the ROM reads directly:  patina flash memory <URI> --controller <ID> --module {module} --address 0 --size <N>");
+        }
+        Err(Error::Negative { code: 0x35, .. }) => {
+            println!("\nKey slot is PROGRAMMED (35 invalidKey). Stopping: no second key is sent.");
+            println!("Cycle the ignition to clear the security lockout. The CAN unlock needs the real key, which cannot be computed without the ROM. The module is unharmed.");
+        }
+        _ => {
+            println!("\nThe key did not unlock the loader. Stopping: no second key is sent. Cycle the ignition if security access is now refused.");
+        }
+    }
+    let _ = obd.close();
     ExitCode::SUCCESS
 }
 
