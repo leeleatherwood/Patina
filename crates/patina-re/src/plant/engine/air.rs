@@ -21,11 +21,16 @@ impl Engine {
         swept * self.ve(m) * m
     }
 
-    /// The volumetric efficiency now, with the manifold at `m`.
+    /// The volumetric efficiency now, with the manifold at `m` (and the intake valves at
+    /// their lift).
     fn ve(&self, m: f64) -> f64 {
-        match &self.spec.volumetric_map {
+        let ve = match &self.spec.volumetric_map {
             Some(map) => map.at(self.rpm, m),
             None => self.spec.volumetric_efficiency,
+        };
+        match &self.spec.valve_lift {
+            Some(v) if !v.breathing.is_empty() => ve * super::by_first(&v.breathing, self.lift, 1),
+            _ => ve,
         }
     }
 

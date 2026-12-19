@@ -20,7 +20,7 @@ mod sensors;
 mod spec;
 mod wheel;
 
-pub use actuators::{CamPhaser, OutputDrive, PinShare, ThrottleMotor};
+pub use actuators::{CamPhaser, OutputDrive, PinShare, ThrottleMotor, ValveLift};
 pub use catalyst::Catalyst;
 pub use evap::{Evap, orifice_gps};
 pub use fuel::Rail;
@@ -162,6 +162,11 @@ pub struct Engine {
     /// Load from controllers on the bus (a transmission's converter), N·m, besides
     /// `controls.load_nm`.
     pub peer_load_nm: f64,
+    /// The intake valve lift a module on the bus commands, 0–1 of full lift
+    /// ([`EngineSpec::valve_lift`]); None while none does.
+    pub lift_command: Option<f64>,
+    /// The intake valves' lift now, 0–1 of full lift.
+    lift: f64,
     /// Manifold pressure over the outside air's, with a manifold volume.
     manifold: f64,
     pub log: EngineLog,
@@ -263,6 +268,8 @@ impl Engine {
             rpm,
             controls,
             peer_load_nm: 0.0,
+            lift_command: None,
+            lift: 1.0,
             manifold: 1.0,
             plate,
             driven_plate: None,
@@ -302,6 +309,18 @@ impl Engine {
         self.angle
     }
 
+    /// The intake valves' lift now, 0–1 of full lift, on an engine with variable lift.
+    pub fn intake_lift(&self) -> Option<f64> {
+        self.spec.valve_lift.as_ref().map(|_| self.lift)
+    }
+
+    /// Move the intake valve lift toward its command.
+    fn move_lift(&mut self, dt_ms: f64) {
+        if let (Some(v), Some(c)) = (&self.spec.valve_lift, self.lift_command) {
+            self.lift = v.step(self.lift, c, dt_ms);
+        }
+    }
+
     /// Turn the engine on to cycle `until`, giving the chip the edges on the way and taking
     /// in what the firmware did.
     pub fn turn(&mut self, chip: &mut (impl EngineIo + ?Sized), until: u64) {
@@ -311,6 +330,7 @@ impl Engine {
         self.read_outputs(&*chip);
         let duty = self.spec.throttle_motor.as_ref().map(|m| m.duty(&*chip));
         self.turn_phasers(&*chip, (until - self.at) as f64 / self.cpu_hz * 1000.0);
+        self.move_lift((until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.vent_evap(Some(&*chip), until);
         self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, duty);
@@ -339,6 +359,7 @@ impl Engine {
         if until <= self.at {
             return 0.0;
         }
+        self.move_lift((until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.vent_evap(None::<&dyn ChipView>, until);
         self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, None);

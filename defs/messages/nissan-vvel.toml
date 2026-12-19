@@ -10,15 +10,41 @@
 # 2026-12-19]. The module is probably the one whose calibration id V1LA1A the ECM reports in
 # mode 09 [I].
 #
-# What the module sends is not decoded: the messages go through the ECM's generic HCAN receive
-# routine (0x142340), not followed yet. `data` is zeros [I]; the periods are guesses [I], the
-# same as the ECM's own 0x22B.
+# What the module sends is mostly not decoded: the messages go through the ECM's generic HCAN
+# receive routine (0x142340). 0x22A carries the lift reached and the challenge's answer; the
+# rest is zeros [I]; the periods are guesses [I], the same as the ECM's own 0x22B. The ECM's
+# 0x22B is in the set so that the module (a replay node omitting it) hears the lift asked for.
 
-name = "Nissan VVEL CAN: the VVEL control module to the ECM"
+name = "Nissan VVEL CAN: the ECM and its VVEL control module"
 bitrate = 500_000
 note = """
-Messages the VK56VD ECM (11LS2E) receives on its private CAN (HCAN0) from the VVEL control
-module. Contents not decoded: zeros, as a stand-in that keeps the ECM's link timeouts quiet."""
+The VK56VD ECM's (11LS2E) private CAN (HCAN0) to its VVEL control module: the lift the ECM
+asks for (0x22B), the lift reached and the answer to its challenge (0x22A), and messages not
+decoded (zeros), which keep the ECM's link timeouts quiet."""
+
+# The ECM's command to the module [O, simulator, 2026-12-19]: bytes 0-1 the intake valve lift
+# it asks for, twice a float (0xFFFF1A3C, rate-limited at 0x6E5EE, stored at 0x6DCE6) held at
+# most 0x1387; 0x025D with the engine stopped, about 0x0590 at a warm idle a few seconds after
+# the start, 0x1387 at once with the pedal pressed [O]. That 0x1387 is full lift and the scale
+# linear are [I]. Byte 6 the challenge (below), byte 4's high nibble a counter.
+[[message]]
+name = "VVEL_22B"
+id = 0x22B
+sender = "ecm"
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 1, the ECM to the module: the lift asked for (bytes 0-1), a counter (byte 4), the challenge (byte 6) [O]."
+
+[[message.signal]]
+name = "lift_target"
+sig = "intake_lift_target"
+byte = 0
+msb = 7
+len = 16
+scale = 0.02
+evidence = "I"
+note = "0x1387 (the most the ECM asks for) taken as full lift, linear [I]"
 
 [[message]]
 name = "VVEL_22A"
@@ -26,7 +52,37 @@ id = 0x22A
 dlc = 8
 period_ms = 10
 evidence = "O"
-note = "HCAN0 mailbox 2 [O]. Contents and period not decoded [I]."
+note = "HCAN0 mailbox 2 [O]: the lift each bank's shaft has reached (bytes 0-1, 2-3) and the answer to the ECM's challenge (byte 6) [O]; the rest and the period not decoded [I]."
+# The ECM checks the module by challenge and response [O, simulator, 2026-12-19]: it sends a
+# challenge in 0x22B byte 6 (0xFFFED027, 0x55 first), and the receive routine (0x147374) puts
+# this message's byte 6 (from HCAN0 mailbox 2's record: 0xFFFECAA8 + 10 × mailbox, two status
+# bytes then the data) in 0xFFFECFD4, which 0x108AC8 compares with 0xFFFECFEF (0xAA first, the
+# challenge's complement). On a match both flip; 50 checks without one (0xFFFED7CA) set P1606
+# (record 311, 0x108A86).
+# Bytes 0-1 and 2-3: two 16-bit values the ECM keeps in 0xFFFECE84 / 0xFFFECE86 (0x147374), its
+# VVEL's actual positions (copied on to 0xFFFEA62A at 0x146B2C) [O], in the target's units [I].
+# Which word is which bank is not known [I]; both carry the engine model's one lift.
+answers = [{ id = 0x22B, byte = 6, at = 6, complement = true }]
+
+[[message.signal]]
+name = "lift_bank1"
+sig = "intake_lift"
+byte = 0
+msb = 7
+len = 16
+scale = 0.02
+evidence = "I"
+note = "the target's scale [I]; bank 1 assumed"
+
+[[message.signal]]
+name = "lift_bank2"
+sig = "intake_lift"
+byte = 2
+msb = 7
+len = 16
+scale = 0.02
+evidence = "I"
+note = "the target's scale [I]; bank 2 assumed"
 
 [[message]]
 name = "VVEL_22C"

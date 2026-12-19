@@ -1833,6 +1833,52 @@ unless marked]:
 - Still reported after 90 s: P1606 stored; P0075, P0081, P062B and P0603 pending (devices not
   yet modelled).
 
+The 11LS2E's partners and valve timing (2026-12-19, nissan-qx56-2011) [O, simulator unless
+marked]; with these, a minute of idle stores no code and leaves only P0603 pending:
+- P0075 / P0081: its intake valve timing solenoids are read back on port J bits 6 / 7 (low
+  while on; 0x4DD6E copies them to 0xFFFEA5C9 bits 0 / 1), not bits 9 / 8 as the 9GC4B's board
+  had it (correction). The check (0xF4DCC, per bank) counts while a solenoid is commanded off
+  (0xFFFEBB95) but reads on, or fully on (0xFFFEBB94) but reads off; 100 counts (cal 0x8B4E)
+  set P0075 / P0081 (records 54 / 55).
+- P062B: its two direct-injector driver chips sit on SCI3, selected by 0xFFFFF74E bits 2 / 3.
+  The table at 0x286EC sends each 0x3F and 0x2F; 0x5DB9C checks even parity and keeps each
+  reply, which answers the command before (0x2F's lands in 0xFFFECFBC / BE, 0x3F's in
+  0xFFFECFC0 / C2). 0xFF (nothing answering) sets P062B (records 86, 361); low-bit fault codes
+  set P062B (85, 87) or an injector's circuit code (0x03 in 0xFFFECFC0 gave P0201 and P0208).
+  Replies 0x03 to 0x2F and 0x00 to 0x3F pass every check [I: what the real chips answer].
+- P1606: the ECM checks its VVEL module by challenge and response. It sends a challenge in
+  0x22B byte 6 (0xFFFED027, 0x55 first); 0x22A's byte 6 lands in 0xFFFECFD4 (receive
+  0x147374), compared at 0x108AC8 with 0xFFFECFEF (the challenge's complement, 0xAA first); on a
+  match both flip, and 50 checks without one (0xFFFED7CA) set P1606 (record 311). The module
+  answering the complement clears it; holding the answer at 0 mid-idle stopped the engine
+  within 2 s.
+- VVEL lift: 0x22B bytes 0-1 carry twice the float at 0xFFFF1A3C (rate limiters 0x6E5EE /
+  0x6E66E, stored at 0x6DCE6), at most 0x1387: 0x025D stopped, 0x20A9 then 0 cranking, about
+  0x0510 at a warm idle, 0x1387 at once with the pedal. 0x22A bytes 0-1 / 2-3 go to 0xFFFECE84
+  / 86 and on to 0xFFFEA62A / 2C (0x146B2C), the module's lift reached [I: which bank]. The
+  target is picked by a mode, 0xFFFEA6F2 (1-15, written at 0x68A88; 0x6F6D0 switches among
+  candidates at 0xFFFF19BC-19F4): 2 cranking, 5 running, 6 / 1 stopped. Mode 7 asks for 0, and
+  the output then ramps to its clamp (0x1387). That 0x1387 is full lift is [I].
+- Valve timing: at each crank gap (every 180° of crank, 0x37934) it clears its cam edge counts
+  (0xFFFE851F TI4B, 0xFFFE8520 TI4A). On the first cam edge after it (0x38086) it measures the
+  crank angle from its reference tooth (cal 0x83D2) in 1/512° into 0xFFFE9D3A (TI4B) /
+  0xFFFE9D3C (TI4A), each shifted into a history. P0011 / P0021 (records 228 / 229, 0x10025E)
+  compare the high byte with cal 0x8326 (200: 100° of crank) and fail beyond cal 0x8934 /
+  0x8706 (26). With the simulated cam wheels at 45° / 135° of cam it read 0x31 (25°): P0011 /
+  P0021 were stored at 14 s, the VVEL mode went from 5 to 7, the lift target ran to its clamp,
+  manifold pressure fell to 17-22 kPa, the ECM's air model (0xFFFEA31C) swung against the
+  meter about every 0.5 s and the idle stalled near 28 s. Moving one edge moved only its
+  window's reading, so every window's first edge must sit 100° after the reference: the wheels
+  at 82.5° / 172.5° (37.5° of cam later) read 0xC8 everywhere, the mode stays 5, the lift
+  target about 0x050D, and the engine idles at 710 rpm, λ 1.01, through a pedal blip and back.
+  Where the real wheels' teeth are is not known [I].
+- With the timing read right the ECM fuels its start for more air: after the first fires the
+  plant's air per cylinder fell 60 % in 0.2 s while the ECM's model fell 35 %, λ reached 0.4
+  and the engine died. The plant's manifold, 4 L [I], was refitted to 8 L [I]; it stumbles once
+  (about 400 rpm) and runs.
+- P0603 (record 137, 0xF3230) still pending: the session's keep-alive memory starts blank
+  [I: not traced further].
+
 The TCM (RE7R01B; Jatco JR711E [W]):
 - Hardware Hitachi `ETC94-110N` [W: a parts seller, maktrans.net].
 - Enters diagnostic sessions 81, 85, 86 (86 only from 85) and C0 (only as the first request

@@ -171,6 +171,7 @@ dated `Correction` comment beside the value, not a silent edit.
 | `wheels` | array of tables | no | The toothed wheels. See [`[[sim.wheels]]`](#simwheels). |
 | `throttle_body` | table | no | The electronic throttle's mechanics. See [`[sim.throttle_body]`](#simthrottle_body). |
 | `cam_phaser` | table | no | The cam phasers' mechanics. See [`[sim.cam_phaser]`](#simcam_phaser). |
+| `valve_lift` | table | no | Variable intake valve lift (Nissan's VVEL). See [`[sim.valve_lift]`](#simvalve_lift). |
 | `catalysts` | array of tables | no | The catalytic converters. See [`[[sim.catalysts]]`](#simcatalysts). |
 | `evap` | table | no | The evaporative emission system. See [`[sim.evap]`](#simevap). |
 | `rail` | table | no | A direct-injection fuel rail. See [`[sim.rail]`](#simrail). |
@@ -251,6 +252,20 @@ when the wiring has them.
 | `rate` | float | yes | Crank degrees a second per unit of duty away from `hold_duty`. |
 | `min_rpm` | float | no (default 0) | Below this engine speed the oil pressure cannot hold the cam, and it returns to rest, rpm. |
 | `direction` | float | yes | How far the wheel's teeth move, in its own degrees, per crank degree of advance: ±0.5 for a cam, the sign by where the controller measures. |
+
+### `[sim.valve_lift]`
+
+Variable intake valve lift: a control shaft that a motor turns sets how far the intake valves
+open, and with it how much air the cylinders take. The lift asked for reaches the engine from
+the vehicle bus: the canonical signal `intake_lift_target`, which a module's message set
+decodes from what the controller sends it (the QX56's VVEL module hears `0x22B`). The lift
+reached goes back as `intake_lift`, which the module's replies carry. Without a command the
+shaft stays where it is: full lift at start-up.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `rate` | float | yes | How fast the shaft moves, full lift a second. |
+| `breathing` | array of `[lift, factor]` | no (default none) | The volumetric efficiency's factor by lift, 0–1 of full lift, ascending and interpolated: full lift is 1.0. Empty: lift does not change the air. |
 
 ### `[[sim.catalysts]]`
 

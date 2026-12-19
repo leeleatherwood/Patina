@@ -197,6 +197,7 @@ Every key is optional; an empty board is the chip alone. No key in this table ta
 | `shift_registers` | array of [integer, integer, integer] | Shift-register chips on a clock-synchronous serial channel: [serial channel, select port data register, select mask], selected while low. While selected, one clocks out what it was sent the previous time. |
 | `pulses` | array of [string, float] | Square waves on timer inputs: [input name such as `"TI3D"`, period in ms]. |
 | `repeaters` | array of [integer, array of integers] | Chips on a clock-synchronous serial channel with no select pin that answer each byte with the next of a repeating pattern: [serial channel, pattern bytes]. |
+| `responders` | array of tables | Chips on a clock-synchronous serial channel that answer each command with a fixed reply (driver chips' status). See [`responders`](#responders). |
 | `eeprom` | table | The board's 25-series serial EEPROM. See [`eeprom`](#eeprom). |
 | `pwm_senses` | array of tables | Port inputs reading back loads driven by PWM outputs. See [`pwm_senses`](#pwm_senses). |
 | `key` | [integer, integer] | The key (ignition switch) input: [port data register, pin mask], high with the key on, held high from reset. |
@@ -258,6 +259,27 @@ half the cycle register), else high.
 | `mask` | integer | yes | Its bit. |
 | `duty` | integer | yes | The PWM output's duty register. |
 | `cycle` | integer | yes | The PWM output's cycle register. |
+
+#### `responders`
+
+A chip selected by a port pin (while low) that answers commands with fixed replies. It can only
+answer a command after hearing it: the reply to the last byte of one selection is clocked out
+first in the next. Later bytes, and the reply to a command not listed, read `0xFF`, as nothing
+answering does.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `channel` | integer | yes | The serial channel it is on. |
+| `select` | [integer, integer] | yes | Its select pin: [port data register, pin mask]. |
+| `answers` | array of [integer, integer] | yes | [command, reply] pairs. |
+
+```toml
+# The QX56 ECM's injector driver chips, on SCI3 (the replies [I]).
+[[sim.board.responders]]
+channel = 3
+select = [0xffff_f74e, 0x04]
+answers = [[0x3f, 0x00], [0x2f, 0x03]]
+```
 
 #### `watchdog`
 

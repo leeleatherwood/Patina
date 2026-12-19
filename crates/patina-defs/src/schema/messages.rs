@@ -1,6 +1,6 @@
 //! Message sets: the CAN message and signal layouts a controller sends and reads.
 
-use patina_core::{BitField, MessageSet, MessageSpec, Sig, SignalSpec};
+use patina_core::{Answer, BitField, MessageSet, MessageSpec, Sig, SignalSpec};
 use serde::Deserialize;
 
 use super::{RawField, evidence, parse};
@@ -43,10 +43,22 @@ struct RawMessage {
     counter: Option<RawField>,
     /// The byte holding a CRC-8 SAE J1850 over the bytes before it.
     crc8: Option<u8>,
+    /// Bytes answering bytes of messages the sender hears.
+    #[serde(default)]
+    answers: Vec<RawAnswer>,
     /// Bytes outside the signals, as hex text ("00 80 00 ..."), for a simulated sender.
     data: Option<String>,
     #[serde(rename = "signal", default)]
     signals: Vec<RawSignal>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawAnswer {
+    id: u32,
+    byte: u8,
+    at: u8,
+    complement: bool,
 }
 
 #[derive(Deserialize)]
@@ -104,6 +116,7 @@ pub(crate) fn parse_message_set(id: &str, text: &str) -> Result<MessageSet, Stri
             signals,
             counter: m.counter.as_ref().map(RawField::field),
             crc8: m.crc8,
+            answers: m.answers.iter().map(|a| Answer { id: a.id, byte: a.byte, at: a.at, complement: a.complement }).collect(),
             data,
             note: m.note,
         });

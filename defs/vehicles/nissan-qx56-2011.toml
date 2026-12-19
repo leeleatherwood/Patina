@@ -66,11 +66,13 @@ kind = "replay"
 message_set = "nissan-qx56-body"
 bus = "can"
 
-# The VVEL control module: its messages replayed with fixed data (not decoded), so the ECM does
-# not time its link out (U1001 / U1003) [I: a stand-in; no valve-lift model runs, the engine's
-# air is its throttle's].
+# The VVEL control module: its messages replayed (so the ECM does not time its link out, U1001 /
+# U1003), the ECM's challenge answered, the lift the ECM asks for (0x22B, which it hears, not
+# sends) passed to the engine's valve lift ([sim.valve_lift] of vk56vd) and the lift reached
+# reported back [O: the messages; I: the module's own behaviour, a stand-in].
 [[sim.nodes]]
 name = "VVEL"
 kind = "replay"
 message_set = "nissan-vvel"
 bus = "vvel"
+omit = [0x22B]

@@ -378,6 +378,59 @@ The result, `sim_open` with its defaults, then `sim_run` 90 s and `sim_obd` [O, 
 | Trims (01 06–09) | short-term −3 % / +4 %, long-term 0 / 0 |
 | Codes | stored P1606; pending P0075, P0081, P062B, P0603 (devices not yet modelled) |
 
+### 13. Its partners and its valve timing: no code left (2026-12-19)
+
+Each code left in step 12 came from a device the virtual car did not have. Each was found by
+its fault record's report site (`find_references`, `disassemble`), then by watching what the
+check reads (`sim_probe` `writes`, `stops`, `watch`) [O, emulated]:
+
+- **P0075 / P0081** (intake valve timing solenoid circuits): the solenoids' outputs are read
+  back on port J bits 6 / 7, not bits 9 / 8, which came with the 9GC4B's board. Rewired
+  (`pwm_senses`), neither sets.
+- **P062B** (injector driver): the direct injectors' two driver chips answer serial commands
+  on SCI3. With nothing answering, every reply read 0xFF. A board device that answers fixed
+  commands with fixed replies (`[[sim.board.responders]]`) stands in for them: 0x00 to 0x3F,
+  0x03 to 0x2F, the plainest replies its checks pass [I: what the real chips say]. A reply
+  swapped between the two commands gave P0201 and P0208, which is how the "reply comes one
+  command late" order was found.
+- **P1606** (VVEL module): the ECM checks the module by challenge and response, a byte in
+  0x22B byte 6 whose complement it expects back in 0x22A byte 6. Message sets gained
+  `answers`, so the replayed module echoes it. Holding the answer at 0 mid-idle stops the
+  engine within 2 s.
+
+With the module answering, the ECM began to steer its valve lift, and the idle hunted and
+stalled at about 30 s. So the engine gained **VVEL**: `[sim.valve_lift]` (a shaft moving
+toward the lift asked for at a rate, the cylinders' air scaled by lift [I]). The module's
+replay now hears the ECM's 0x22B (`omit`), decodes the lift asked for (`intake_lift_target`)
+and reports the lift reached (`intake_lift`) in 0x22A bytes 0–3. The lift followed within 1 %
+and the codes stayed clear, but the stall stayed. It was not the lift.
+
+The stall came from **P0011 / P0021** (intake valve timing), stored at 14 s. At that moment
+the VVEL mode (0xFFFEA6F2) went from 5 to 7, a fail-safe whose lift target runs to its clamp.
+Manifold pressure fell to about 20 kPa, the air model swung against the meter every 0.5 s
+and the engine died. The check (0x10025E) compares the ECM's measured timing (0xFFFE9D3A,
+high byte) with its calibration's 200: 100° of crank from its reference tooth to the first
+cam edge after each crank gap. The simulated wheels' first edges came at 25°. Moving one
+edge moved only its own window's reading. Moving a whole wheel kept the cylinder pattern, so
+both wheels were turned 37.5° of cam later (offsets 82.5° / 172.5°) [I: where the real teeth
+are]. Every window then reads 0xC8.
+
+Read right, the timing changed the ECM's start fuel. After the first fires it ran λ 0.4 and
+died, because the 4 L manifold [I] emptied faster than the ECM's model of it. At 8 L [I] it
+stumbles once and runs.
+
+The result, `sim_open` with its defaults, then `sim_run` 68 s with a pedal blip (25 % for
+2 s at 48 s), and `sim_obd` [O, emulated]:
+
+| | |
+|---|---|
+| Start | caught at once, one stumble to about 400 rpm in the first half second |
+| Idle | about 710 rpm, λ 1.01, no misfire; VVEL mode 5, lift asked for 0x050D |
+| Blip | up and back to idle, no misfire |
+| Codes | none stored; pending P0603 only (the keep-alive memory starts blank [I]) |
+
+`crates/patina-virtual/tests/qx56.rs` checks this: a minute of idle, the timing read right,
+mode 5, no stored code.
 
 ## Scripts, and what became of them
 
@@ -420,3 +473,8 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
   flags in the emulator (step 11).
 - A board's `starter` switch follows the engine model's starter (step 12).
 - `sim_open` starts the engine after 2 s of key-on, not from reset (step 12).
+- `[[sim.board.responders]]`: chips on a serial channel that answer fixed commands (step 13).
+- Message sets' `answers`: a replayed module answers a controller's challenge; a replay node
+  hears the set's messages it omits and gives their signals to the vehicle (step 13).
+- `[sim.valve_lift]` and the canonical signals `intake_lift_target` / `intake_lift`: the
+  engine's intake valve lift, commanded over the bus (step 13).

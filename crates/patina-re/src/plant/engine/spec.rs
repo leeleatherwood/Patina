@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{CamPhaser, Catalyst, Evap, Rail, Sensor, ThrottleMotor, Wheel};
+use super::{CamPhaser, Catalyst, Evap, Rail, Sensor, ThrottleMotor, ValveLift, Wheel};
 
 /// The engine's build, wired to its controller: built from definitions by [`crate::rig`]
 /// (the engine's `[sim]` and the controller's `[sim.wiring]`).
@@ -118,6 +118,9 @@ pub struct EngineSpec {
     /// Cam phasers: a cam wheel turned against the crank by a solenoid's duty.
     #[serde(default)]
     pub phasers: Vec<CamPhaser>,
+    /// Variable intake valve lift, commanded by a module on a bus. Absent: full lift always.
+    #[serde(default)]
+    pub valve_lift: Option<ValveLift>,
     /// Catalytic converters, one a bank: oxygen storage between the exhaust and the sensors
     /// after them.
     #[serde(default)]

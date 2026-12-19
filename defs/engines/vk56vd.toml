@@ -67,11 +67,15 @@ inertia = 0.25            # rotating inertia, kg·m²
 # 1000–1900 rpm.
 friction = [39.0, 0.0146]  # friction torque, N·m: a + b·rpm
 pumping = true            # the pistons also lose the manifold's depression
-# The volume behind the throttle, litres: a plenum smaller than the engine's displacement [I].
-# It was 8 L, then 5 L, chosen while the ECM was ignoring its air flow meter after a start (see
-# injector_gps), so the lean pedal tip-ins those volumes were set against are to be measured
-# again with the meter in use.
-manifold_l = 4.0
+# The volume behind the throttle, litres [I]: about the engine's displacement, as the VK56DE's.
+# It was 8 L, then 5 L, then 4 L, chosen while the ECM was ignoring its air flow meter after a
+# start (see injector_gps) and later while it read its intake cam timing 75° of crank off (see
+# the cam wheels). With the timing read right the ECM fuels its start for more air, and its
+# model of the manifold empties slower than a 4 L one: the plant's air per cylinder fell 60 %
+# in the 0.2 s after the first fires while the ECM's model (0xFFFEA31C) fell 35 %, the mixture
+# reached λ 0.4 and the engine died. At 8 L it stumbles once (to about 400 rpm) and runs
+# [O, simulator, 2026-12-19].
+manifold_l = 8.0
 starter = [150.0, 220.0]  # starter torque, N·m, and the speed it can turn the engine to
 # The starter's current while cranking [I]: a V8's draws 150–250 A, pulling a healthy battery
 # (12.6 V, about 12 mΩ with its cables: `Controls`) to about 10 V. The ECM needs that sag: it
@@ -128,8 +132,16 @@ ratio = 1.0
 # names the cylinder from the sizes of the last two groups ((1,1) 1, (1,2) 2, (2,1) 3, (2,2)
 # 4: 0x37D18, 0x38EB6, kept at 0xFFFE8276); against the crank's cylinder (0xFFFE8586 via
 # 0x27838) it must agree, else 0xFFFF8049 bit 7 and no sync (0xFFFF802A bit 7, at 0x38C28)
-# [O, simulator]. Pattern and offsets (bank 1 45°, bank 2 135° of cam) are what agrees, not
-# the real wheels [I].
+# [O, simulator]. Pattern and offsets are what agrees, not the real wheels [I].
+# The valve timing: at each crank gap (every 180° of crank, 0x37934) the ECM clears its edge
+# counts (0xFFFE851F, 0xFFFE8520), and on the first cam edge after it (0x38086) measures the
+# crank angle from its reference tooth (cal 0x83D2) in 1/512° units into 0xFFFE9D3A (TI4B) /
+# 0xFFFE9D3C (TI4A); P0011 / P0021 (0x10025E) compare the high byte with cal 0x8326 (200,
+# 100°) and fail beyond cal 0x8934 / 0x8706 (26). With the offsets at 45° / 135° every window's
+# first edge came 25° after the reference (0x31FB), P0011 / P0021 were stored at 14 s, the
+# VVEL control went to mode 7 (0xFFFEA6F2), its lift target ran to its clamp and the idle
+# hunted and stalled; moving one edge moved only its window's reading. At 82.5° / 172.5°
+# (37.5° of cam, 75° of crank, later) every window reads 0xC8 [O, simulator, 2026-12-19].
 [[sim.wheels]]
 name = "intake_cam_bank1"
 positions = 0
@@ -137,7 +149,7 @@ at = [0.0, 180.0, 270.0]
 width = 10.0
 widths = [90.0, 10.0, 10.0]
 ratio = 0.5
-offset = 45.0
+offset = 82.5
 
 [[sim.wheels]]
 name = "intake_cam_bank2"
@@ -146,7 +158,7 @@ at = [0.0, 180.0, 270.0]
 width = 10.0
 widths = [90.0, 10.0, 10.0]
 ratio = 0.5
-offset = 135.0
+offset = 172.5
 
 # The intake cam phasers (CVTC), one a bank: oil through each solenoid's spool valve turns the
 # cam against its sprocket. The spool holds the cam at hold_duty, advances it above, retards
@@ -162,6 +174,18 @@ hold_duty = 0.4
 rate = 200.0
 min_rpm = 900.0
 direction = -0.5
+
+# VVEL: the intake valves' lift and duration set by a control shaft a motor turns, commanded by
+# the VVEL control module over the ECM's private CAN (defs/messages/nissan-vvel.toml). The ECM
+# asks for a small lift at idle and full lift at once with the pedal pressed [O, simulator,
+# 2026-12-19]; with the engine breathing at full lift whatever it asked for, it ran lean at
+# each tip-in and return to idle, its idle hunted and the engine stalled within 30 s [O]. How
+# much air each lift lets in and how fast the shaft moves are invented [I], not read from the
+# engine or its calibration. (The stall turned out to come from the cam timing above: with it
+# read right the ECM holds mode 5 and about 26 % lift at idle.)
+[sim.valve_lift]
+rate = 5.0
+breathing = [[0.0, 0.6], [0.3, 0.9], [0.6, 1.0], [1.0, 1.0]]
 
 # The catalytic converters, one a bank, as oxygen stores: lean exhaust fills them, rich empties
 # them, and while they can do either the gas after them stays near stoichiometric (the rear

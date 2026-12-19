@@ -168,21 +168,50 @@ select = [0xffff_f73e, 0x10]
 size = 4096
 address_bytes = 2
 
-# Port J bits 9 / 8: the bank 1 / bank 2 intake valve timing solenoids' outputs read back
-# (0x3AED6), low while a solenoid is on. Their drives are ATU7 PWM channels B and A (duty from
-# 0xFFFF265A / B, 0xE06D4): the firmware checks the read-back against fully off and fully on
-# (P0075 / P0081, 0x9DF4E / 0x9DFC6) — fully on in its after-run [O].
+# Port J bits 6 / 7: the bank 1 / bank 2 intake valve timing solenoids' outputs read back, low
+# while a solenoid is on [O, simulator, 2026-12-19; correction: bits 9 / 8 before, taken from
+# the 9GC4B's board, which nothing here reads]. 0x4DD6E copies them to 0xFFFEA5C9 bits 0 / 1.
+# Their drives are ATU7 PWM channels B and A (0xE06D4). The check (0xF4DCC, per bank) counts
+# while a solenoid is commanded off (0xFFFEBB95) but reads as on, or commanded fully on
+# (0xFFFEBB94) but reads as off; at 100 counts (cal 0x8B4E) it sets 0xFFFEBC80 and P0075 / P0081
+# (records 54 / 55, 0xF547A / 0xF549E). Read back on bits 9 / 8, both codes set within 1.4 s of
+# key-on; on bits 6 / 7 neither does [O].
 [[sim.board.pwm_senses]]
 register = 0xffff_f76c
-mask = 0x200
+mask = 0x40
 duty = 0xffff_f592
 cycle = 0xffff_f58a
 
 [[sim.board.pwm_senses]]
 register = 0xffff_f76c
-mask = 0x100
+mask = 0x80
 duty = 0xffff_f590
 cycle = 0xffff_f588
+
+# The direct injectors' two driver chips, one a bank [I: which bank each drives], on SCI3 with
+# the shift registers, selected by 0xFFFFF74E bits 2 and 3 [O, simulator, 2026-12-19]. The
+# serial table at 0x286EC (20 bytes an entry: select register and mask, command, parity, receive
+# buffer, destination) sends each command 0x3F and 0x2F; 0x5DB9C checks each reply for even
+# parity over 8 bits (else stores 0) and keeps what comes back during each in 0xFFFECFBC / BE
+# (sending 0x3F) and 0xFFFECFC0 / C2 (sending 0x2F): the reply to the command before, so
+# 0x2F's reply lands in 0xFFFECFBC and 0x3F's in 0xFFFECFC0 [O: replies swapped set P0201 and
+# P0208]. With nothing answering they read 0xFF and P062B sets (records 86 and 361, 0x1356C2,
+# 0x135AC4): 0xFF is no answer, and while the injectors' enable (0xFFFED3ED bit 7) is off one of
+# the two must have bit 0 set. Their low bits are fault codes: 0xFFFECFBC's & 0x1F of 1, 5,
+# 9 … 0x1D or & 7 of 7 set P062B (records 85, 87); 0xFFFECFC0's & 0x3F of 3, 5, 9, 0xB, 0x13 …
+# set an injector's circuit code (0x03 there gave P0201 and P0208). The replies here, 0x03 to
+# 0x2F and 0x00 to 0x3F, are the plainest that pass every check [I: what the real chips
+# answer is not known].
+# (channel, select, (command, reply))
+[[sim.board.responders]]
+channel = 3
+select = [0xffff_f74e, 0x04]
+answers = [[0x3f, 0x00], [0x2f, 0x03]]
+
+[[sim.board.responders]]
+channel = 3
+select = [0xffff_f74e, 0x08]
+answers = [[0x3f, 0x00], [0x2f, 0x03]]
 
 # Port L bit 5 feeds a watchdog outside the processor: toggled at least every 4 ms (2 ms in the
 # after-run's last loop, 0x29592). The after-run's last check (0xBC550, P0605 record 95) stops

@@ -115,6 +115,9 @@ These are the causes found so far. Check them before tracing.
 | The idle hunts | the model breathes better than the calibration expects |
 | Fires and catches after a key-on crank, then leans out and stalls; started straight from reset it runs | no start signal: the controller never sees the start, so it keeps the air flow meter out of its air model. Wire the input to the board's `starter` switch. Do not fit the model's injectors to make up for it |
 | Stalls when cranked within a second or so of key-on, starts later | the controller's key-on routines not finished (the 11LS2E: its throttle's check, about 1.5 s); `sim_open` waits 2 s |
+| Cam timing codes (P0011 / P0021) with the phasers at rest, then the idle hunts and stalls | the cam wheel's edges syncing but not where the controller measures its valve timing: find the angle it expects (the 11LS2E: 100° of crank from its reference tooth to the first cam edge after each gap) and move the whole wheel, which keeps the cylinder pattern. A fault-driven fail-safe (its VVEL's) can be what stalls it |
+| A partner on a private bus timed out or failing its check (P1606) although its messages are replayed | the controller challenges it: give the message set's reply an `answers` entry (the byte it echoes, complemented or not) |
+| A device code (P062B) for chips on a serial channel | nothing answering on that channel: `[[sim.board.responders]]` with the replies the checks accept |
 | Lean on tip-in, stall on a pedal step | injection read at the wrong time; port film vapour dropped; volumetric efficiency flat across load; an injector offset missing |
 | Dies when the pedal is released in gear | a port film larger than the controller's own tip-out correction expects |
 | Fuel trims drift apart between banks | each bank's sensor reading every cylinder instead of its own |

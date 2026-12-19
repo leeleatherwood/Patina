@@ -498,6 +498,45 @@ impl SyncSerialDevice for Repeater {
     }
 }
 
+/// A device that answers commands with fixed replies (a driver chip's status registers): the
+/// reply to the last byte of one selection is clocked out at the start of the next, as an SPI
+/// device can only answer a command after it has heard it. Bytes past the first, and the reply
+/// to a command it does not know, read 0xff.
+#[derive(Debug, Clone, Default)]
+pub struct Responder {
+    /// (command, reply).
+    pub answers: Vec<(u8, u8)>,
+    /// What it clocks out next: the reply to the last command.
+    reply: Option<u8>,
+    /// The bytes clocked out in this selection, and the last byte heard.
+    sent: usize,
+    heard: Option<u8>,
+}
+
+impl Responder {
+    pub fn new(answers: Vec<(u8, u8)>) -> Responder {
+        Responder { answers, ..Responder::default() }
+    }
+}
+
+impl SyncSerialDevice for Responder {
+    fn exchange(&mut self, out: u8) -> u8 {
+        let back = if self.sent == 0 { self.reply.unwrap_or(0xff) } else { 0xff };
+        self.sent += 1;
+        self.heard = Some(out);
+        back
+    }
+    fn deselect(&mut self) {
+        if let Some(c) = self.heard.take() {
+            self.reply = self.answers.iter().find(|a| a.0 == c).map(|a| a.1);
+        }
+        self.sent = 0;
+    }
+    fn fork(&self) -> Option<Box<dyn SyncSerialDevice>> {
+        Some(Box::new(self.clone()))
+    }
+}
+
 /// A shift-register SPI device (an output driver's control register, for instance): while
 /// selected it clocks out the bytes it was sent in the previous selection, so the firmware
 /// reads back what it last wrote.

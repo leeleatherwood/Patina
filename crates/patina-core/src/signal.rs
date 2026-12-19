@@ -70,6 +70,10 @@ signals! {
     CoolantTemperature = "coolant_temperature",
     /// Engine operating state (stopped / cranking / running …), as the message codes it.
     EngineState = "engine_state",
+    /// Intake valve lift asked for (variable valve lift), % of full lift.
+    IntakeLiftTarget = "intake_lift_target",
+    /// Intake valve lift, % of full lift.
+    IntakeLift = "intake_lift",
 }
 
 impl fmt::Display for Sig {
@@ -92,7 +96,7 @@ impl Sig {
         match self {
             Sig::EngineSpeed | Sig::OutputShaftSpeed | Sig::TurbineSpeed => "rpm",
             Sig::EngineTorqueActual | Sig::EngineTorqueDemand => "N·m",
-            Sig::PedalPosition | Sig::PedalPositionComplement => "%",
+            Sig::PedalPosition | Sig::PedalPositionComplement | Sig::IntakeLiftTarget | Sig::IntakeLift => "%",
             Sig::VehicleSpeed => "km/h",
             Sig::AtfTemperature | Sig::CoolantTemperature => "°C",
             _ => "",

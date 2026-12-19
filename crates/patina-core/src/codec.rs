@@ -159,11 +159,35 @@ pub struct MessageSpec {
     /// The byte holding a CRC-8 (SAE J1850: polynomial 0x1D, initial 0xFF, final xor 0xFF)
     /// over every byte before it, if the message carries one.
     pub crc8: Option<u8>,
+    /// Bytes answering bytes of messages its sender hears.
+    pub answers: Vec<Answer>,
     /// The bytes it carries outside its signals and counter (zeros where not given): what a
     /// simulated sender puts there.
     pub data: Vec<u8>,
     pub evidence: Evidence,
     pub note: String,
+}
+
+/// A byte of a message that answers a byte of another message its sender hears: one
+/// controller checking another by challenge and response, or a module reporting back what it
+/// was told.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Answer {
+    /// The message heard.
+    pub id: u32,
+    /// Its byte answered.
+    pub byte: u8,
+    /// This message's byte holding the answer.
+    pub at: u8,
+    /// The answer is the byte's complement (else the byte itself).
+    pub complement: bool,
+}
+
+impl Answer {
+    /// The answer to `heard`.
+    pub fn to(&self, heard: u8) -> u8 {
+        if self.complement { !heard } else { heard }
+    }
 }
 
 /// A decoded message.
@@ -252,7 +276,11 @@ impl MessageSpec {
             .iter()
             .map(|s| (s.name.as_str(), s.field))
             .chain(self.counter.map(|c| ("counter", c)))
-            .chain(self.crc8.map(|k| ("crc8", BitField::new(k, 7, 8))));
+            .chain(self.crc8.map(|k| ("crc8", BitField::new(k, 7, 8))))
+            .chain(self.answers.iter().map(|a| ("answer", BitField::new(a.at, 7, 8))));
+        if let Some(a) = self.answers.iter().find(|a| a.byte > 7) {
+            return Err(format!("{}: answer: byte {} of a CAN message", self.name, a.byte));
+        }
         let mut used = 0u64;
         for (name, f) in fields {
             if f.len == 0 || f.len > 32 || f.msb > 7 {
@@ -362,6 +390,7 @@ mod tests {
             signals,
             counter: None,
             crc8: None,
+            answers: Vec::new(),
             data: Vec::new(),
             evidence: Evidence::Inferred,
             note: String::new(),

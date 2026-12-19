@@ -114,6 +114,7 @@ The set has no `evidence` of its own: every message and every signal carries one
 | `counter` | inline table | no | A rolling counter field: `{ byte, msb, len }` as in [Bit fields](#bit-fields). |
 | `crc8` | integer | no | The byte that holds a CRC-8 over every byte before it. |
 | `data` | string | no | The bytes outside the signals, as hex text (`"00 80 00"`, spaces allowed), for a simulated sender. |
+| `answers` | array of inline tables | no (default none) | Bytes a simulated sender copies from another message it hears: a partner's answer to a controller's challenge. See below. |
 | `signal` | array of tables | no (default none) | The signals, one `[[message.signal]]` table each. |
 
 `counter` takes exactly these keys:
@@ -131,6 +132,22 @@ one gets the CRC computed after every other byte is in place.
 `data` gives the bytes a simulated sender puts in a frame before it writes the signals,
 counter and CRC over them. Bytes it does not give are zero. A message that is only decoded
 never needs it.
+
+`answers` takes one inline table per byte, with exactly these keys. Each frame the sender
+sends carries the answer to the byte it last heard; until it has heard one, the byte is
+`data`'s.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | integer | yes | The message heard. |
+| `byte` | integer | yes | Its byte to answer, 0 to 7. |
+| `at` | integer | yes | Where the answer goes in this message, 0 to 7. |
+| `complement` | boolean | yes | `true` to send the byte with every bit flipped, `false` to send it as heard. |
+
+```toml
+# The QX56's VVEL module answers the ECM's challenge (0x22B byte 6) with its complement.
+answers = [{ id = 0x22B, byte = 6, at = 6, complement = true }]
+```
 
 ### `[[message.signal]]`
 
@@ -174,6 +191,8 @@ The physical value is in the canonical signal's unit:
 | `selector_lever` | selector lever position, as the message codes it |
 | `coolant_temperature` | engine coolant temperature, °C |
 | `engine_state` | engine operating state (stopped, cranking, running …), as the message codes it |
+| `intake_lift_target` | intake valve lift asked for (variable valve lift), % of full lift |
+| `intake_lift` | intake valve lift reached, % of full lift |
 
 A gear code is turned into a gear by the receiving controller's gear coding, in its
 definition's `[profile]` (see [Controllers](controllers.md)).
@@ -193,6 +212,9 @@ A message set's messages are sent in the simulator in two ways:
   the simulated vehicle has a value for (such as `vehicle_speed`), the others at their
   `invalid` value, the counter at 0 and the CRC computed. That is often enough for a
   controller that only checks it still hears its neighbours. See [Vehicles](vehicles.md).
+  A message with `answers` carries them. The set's messages the node omits it hears instead:
+  their signals, decoded from the last frame of each, it gives to the vehicle (the QX56's
+  VVEL module hears the lift the ECM asks for in `0x22B` and passes it to the engine).
 
 ## What is checked
 

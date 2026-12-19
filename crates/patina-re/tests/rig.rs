@@ -167,6 +167,22 @@ fn a_cam_phaser_holds_advances_and_retards_by_its_duty() {
 }
 
 #[test]
+fn a_valve_lift_shaft_follows_its_command_at_its_rate() {
+    let lib = lib();
+    let e = Rig::load(&lib, "nissan-ecm-vk56vd-qx56-2011", None).unwrap().engine.unwrap();
+    let v = e.valve_lift.expect("the VK56VD's VVEL");
+    // A step at most rate × time, reaching the command and stopping there, within 0–1.
+    let most = v.rate * 0.01;
+    assert!((v.step(1.0, 0.0, 10.0) - (1.0 - most)).abs() < 1e-12);
+    assert_eq!(v.step(0.3, 0.3 + most / 2.0, 10.0), 0.3 + most / 2.0);
+    assert_eq!(v.step(0.99, 1.7, 1000.0), 1.0);
+    assert_eq!(v.step(0.01, -0.5, 1000.0), 0.0);
+    // More lift breathes more, full lift as the engine's own volumetric efficiency.
+    assert!(v.breathing.windows(2).all(|w| w[0][0] < w[1][0] && w[0][1] <= w[1][1]), "{:?}", v.breathing);
+    assert_eq!(v.breathing.last(), Some(&[1.0, 1.0]));
+}
+
+#[test]
 fn a_named_switch_drives_its_port_input() {
     use patina_re::sh::sh7058::board::{Board, Sim, Switch};
     let board = Board { switches: vec![Switch { name: "park_neutral".into(), pin: (0xffff_f72c, 0x04), on_high: true }], ..Board::bare() };

@@ -196,7 +196,7 @@ marker, or 0 without one.
 | `kind` | string | yes | `"replay"`. |
 | `message_set` | string | yes | The id of the message set to replay. |
 | `bus` | string | yes | The bus it is on. |
-| `omit` | array of integers | no (default none) | Message identifiers to leave out. |
+| `omit` | array of integers | no (default none) | Message identifiers to leave out. The node hears them instead: their signals, decoded, go to the vehicle. |
 | `note` | string | no | What the node stands for. |
 
 Messages with 29-bit identifiers are never replayed.

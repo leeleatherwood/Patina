@@ -1,4 +1,5 @@
-//! The loads a controller drives: its outputs read as drive levels, the cam phasers, the electronic throttle.
+//! The loads a controller drives: its outputs read as drive levels, the cam phasers, the
+//! intake valve lift, the electronic throttle.
 
 use serde::{Deserialize, Serialize};
 
@@ -125,6 +126,30 @@ impl CamPhaser {
     pub fn step(&self, phase: f64, duty: f64, rpm: f64, dt_ms: f64) -> f64 {
         let push = if rpm < self.min_rpm { -1.0 } else { duty - self.hold_duty };
         (phase + self.rate * push * dt_ms / 1000.0).clamp(0.0, self.max_deg)
+    }
+}
+
+/// Variable intake valve lift (Nissan's VVEL, BMW's Valvetronic): a motor turns a control
+/// shaft that sets how far and how long the intake valves open, so at a small lift the
+/// cylinders breathe less whatever the manifold's pressure, and the engine's air is set by
+/// the lift as well as by the throttle. A module on a bus commands it
+/// ([`Engine::lift_command`](super::Engine::lift_command)); the shaft moves toward the command at `rate`, from full
+/// lift, and holds where it is while nothing commands it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValveLift {
+    /// Travel a second, as a share of full lift (0 to 1 in `1 / rate` seconds).
+    pub rate: f64,
+    /// The volumetric efficiency's factor by lift: `[lift 0–1, factor]` rows, ascending in
+    /// lift.
+    pub breathing: Vec<[f64; 2]>,
+}
+
+impl ValveLift {
+    /// The lift after `dt_ms` from `lift` toward `command`.
+    pub fn step(&self, lift: f64, command: f64, dt_ms: f64) -> f64 {
+        let most = self.rate * dt_ms / 1000.0;
+        lift + (command.clamp(0.0, 1.0) - lift).clamp(-most, most)
     }
 }
 

@@ -14,7 +14,7 @@ pub mod quantity;
 pub mod signal;
 
 pub use can::CanFrame;
-pub use codec::{BitField, Decoded, MessageSet, MessageSpec, SignalSpec};
+pub use codec::{Answer, BitField, Decoded, MessageSet, MessageSpec, SignalSpec};
 pub use evidence::Evidence;
 pub use gear::{GearCoding, GearReport, GearState};
 pub use quantity::{Quantity, Unit};

@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::Image;
 use crate::plant::engine::Engine;
 use crate::sh::emu::{Machine, Stop};
-use crate::sh::sh7058::chip::{AnalogMux, CanFrame, Eeprom25, Input, Loopback, PinWave, PwmSense, Repeater, Sh7058, ShiftRegister, SpiWiring};
+use crate::sh::sh7058::chip::{AnalogMux, CanFrame, Eeprom25, Input, Loopback, PinWave, PwmSense, Repeater, Responder, Sh7058, ShiftRegister, SpiWiring};
 use crate::sh::sh7058::flash::{self, FlashCtl, FlashOp, Routine};
 
 /// How far ahead the engine's edges are given to the chip.
@@ -38,6 +38,14 @@ pub trait CanPeer {
     fn load_nm(&self) -> f64 {
         0.0
     }
+    /// The intake valve lift it commands the engine to, 0–1 of full lift (a valve lift
+    /// module): None if it commands none.
+    fn lift_command(&self) -> Option<f64> {
+        None
+    }
+    /// The engine's intake valve lift now, 0–1, given before each `tick` on an engine with
+    /// variable lift (for a module that reports it).
+    fn engine_lift(&mut self, _lift: f64) {}
 }
 
 impl<P: CanPeer> CanPeer for Rc<RefCell<P>> {
@@ -46,6 +54,12 @@ impl<P: CanPeer> CanPeer for Rc<RefCell<P>> {
     }
     fn load_nm(&self) -> f64 {
         self.borrow().load_nm()
+    }
+    fn lift_command(&self) -> Option<f64> {
+        self.borrow().lift_command()
+    }
+    fn engine_lift(&mut self, lift: f64) {
+        self.borrow_mut().engine_lift(lift);
     }
 }
 
@@ -85,6 +99,8 @@ pub struct Board {
     /// Devices on clock-synchronous serial channels with no select pin, answering each byte
     /// with the next of a repeating pattern: (channel, pattern).
     pub repeaters: Vec<(usize, Vec<u8>)>,
+    /// Devices on a select pin answering commands with fixed replies (driver chips' status).
+    pub responders: Vec<ResponderWiring>,
     pub eeprom: Option<EepromWiring>,
     /// CAN frames to receive: controller, first cycle, repeat period in cycles (0: once), id,
     /// data. Set for a run, not part of a board's data.
@@ -164,6 +180,7 @@ impl Board {
             shift_registers: Vec::new(),
             pulses: Vec::new(),
             repeaters: Vec::new(),
+            responders: Vec::new(),
             eeprom: None,
             can_in: Vec::new(),
             key: None,
@@ -175,6 +192,19 @@ impl Board {
             switches: Vec::new(),
         }
     }
+}
+
+/// A chip on a serial channel and select pin that answers each command with a fixed reply
+/// ([`Responder`]).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResponderWiring {
+    /// The serial channel it is on.
+    pub channel: usize,
+    /// Its select pin: port data register and bit mask (selected while low).
+    pub select: (u32, u16),
+    /// (command, reply): the reply is clocked out in the selection after the command's.
+    pub answers: Vec<(u8, u8)>,
 }
 
 /// The board's serial EEPROM.
@@ -293,6 +323,9 @@ impl Sim {
         }
         for (channel, pattern) in &board.repeaters {
             chip.spi.push(SpiWiring::new(*channel, (0, 0), Box::new(Repeater::new(pattern.clone()))));
+        }
+        for r in &board.responders {
+            chip.spi.push(SpiWiring::new(r.channel, r.select, Box::new(Responder::new(r.answers.clone()))));
         }
         for &(channel, dr, mask) in &board.shift_registers {
             chip.spi.push(SpiWiring::new(channel, (dr, mask), Box::<ShiftRegister>::default()));
@@ -634,10 +667,14 @@ impl Sim {
             self.peer_seen[k] = c.sent.len();
         }
         let rpm = self.engine.as_ref().map(|e| e.rpm);
+        let lift = self.engine.as_ref().and_then(|e| e.intake_lift());
         let mut out = Vec::new();
         // The other controllers are on the ignition feed.
         if self.ignition {
             for p in &mut self.peers {
+                if let Some(l) = lift {
+                    p.engine_lift(l);
+                }
                 p.tick(self.ms, &sent, rpm, &mut out);
             }
         }
@@ -650,6 +687,7 @@ impl Sim {
         }
         if let Some(e) = &mut self.engine {
             e.peer_load_nm = self.peers.iter().map(|p| p.load_nm()).sum();
+            e.lift_command = if self.ignition { self.peers.iter().find_map(|p| p.lift_command()) } else { None };
         }
     }
 

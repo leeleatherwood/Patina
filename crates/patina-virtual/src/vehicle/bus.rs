@@ -96,6 +96,12 @@ pub struct Bus {
     /// Every frame on the bus since the last [`Bus::take_tapped`], while tapped: (ms, id,
     /// data).
     tap: Option<Vec<(u64, u16, Vec<u8>)>>,
+    /// The engine's intake valve lift, 0–1, on an engine with variable lift: the nodes see
+    /// it as `intake_lift`.
+    lift: Option<f64>,
+    /// The intake valve lift a node publishes as `intake_lift_target`, 0–1: the engine's
+    /// command.
+    lift_command: Option<f64>,
 }
 
 impl fmt::Debug for Bus {
@@ -126,6 +132,8 @@ impl Bus {
             traffic: self.traffic.clone(),
             // A copy is not logged.
             tap: None,
+            lift: self.lift,
+            lift_command: self.lift_command,
         })
     }
 
@@ -142,6 +150,8 @@ impl Bus {
             wire_out: Vec::new(),
             traffic: BTreeMap::new(),
             tap: None,
+            lift: None,
+            lift_command: None,
         }
     }
 
@@ -278,9 +288,13 @@ impl CanPeer for Bus {
         if let Some(rpm) = engine_rpm {
             vehicle.insert(Sig::EngineSpeed, rpm);
         }
+        if let Some(l) = self.lift {
+            vehicle.insert(Sig::IntakeLift, l * 100.0);
+        }
         for m in self.members.iter().filter(|m| m.connected) {
             m.node.publish(&mut vehicle);
         }
+        self.lift_command = vehicle.get(&Sig::IntakeLiftTarget).map(|p| p / 100.0);
         for m in self.members.iter_mut().filter(|m| m.connected) {
             m.node.observe(&vehicle);
         }
@@ -308,6 +322,14 @@ impl CanPeer for Bus {
 
     fn load_nm(&self) -> f64 {
         self.members.iter().map(|m| m.node.load_nm()).sum()
+    }
+
+    fn lift_command(&self) -> Option<f64> {
+        self.lift_command
+    }
+
+    fn engine_lift(&mut self, lift: f64) {
+        self.lift = Some(lift);
     }
 }
 

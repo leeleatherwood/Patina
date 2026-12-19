@@ -330,7 +330,7 @@ instructions. `ONCHIP_BASE`: where the family's on-chip RAM and registers begin.
   the emulated clock, raises `Irq`s and starts `Transfer`s (DMA) the machine carries out on
   its bus; `pin_byte` holds RAM bits for a run.
 - `sh::sh7058::chip` — SH7058 peripherals: `Sh7058`, the `Io` register file, `Timer16`,
-  the DMA controller (`dmac`), the watchdog (`wdt`, both modes), `Hcan`, clock-synchronous serial `SyncSerialDevice`s such as `Eeprom25`, `ShiftRegister` and `Repeater`, `AnalogMux`.
+  the DMA controller (`dmac`), the watchdog (`wdt`, both modes), `Hcan`, clock-synchronous serial `SyncSerialDevice`s such as `Eeprom25`, `ShiftRegister`, `Repeater` and `Responder`, `AnalogMux`.
 - `sh::sh7058::flash` — the SH7058's on-chip flash controller (`FlashCtl`), for reflashing
   through a boot loader.
 - `sh::sh7058::board` — a whole SH7058 image run from reset on its `Board` (`Sim`,
@@ -353,7 +353,7 @@ instructions. `ONCHIP_BASE`: where the family's on-chip RAM and registers begin.
 `plant` — the machine a controller drives:
 
 - `engine` — the digital engine a controller runs: `Engine`, `EngineSpec`, `Wheel`, `Sensor`,
-  `Controls` (`Controls::warm`), `ThrottleMotor`, `CamPhaser`, `Catalyst`, `Evap`. It reads and
+  `Controls` (`Controls::warm`), `ThrottleMotor`, `CamPhaser`, `ValveLift`, `Catalyst`, `Evap`. It reads and
   drives the controller's chip through `ChipView` and `EngineIo` (`io.rs`; the SH7058 implements
   them; a CPU32 board, whose own crank decoder makes the teeth, uses `Engine::detached`). One
   file per part: `spec`, `wheel`, `sensors`, `actuators`, `air`, `fuel`, `combustion`, `evap`,
