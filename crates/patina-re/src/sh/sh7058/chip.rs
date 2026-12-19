@@ -1421,6 +1421,10 @@ impl Device for Sh7058 {
         self.irq
     }
 
+    fn interrupt_until(&self, _cycle: u64) -> u64 {
+        self.irq_until
+    }
+
     fn next_event(&self, cycle: u64) -> Option<u64> {
         let timers = self.timers.iter().filter_map(|t| t.next(&self.io, cycle));
         let edges = self.edges.keys().next().copied();

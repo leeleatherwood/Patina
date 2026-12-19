@@ -29,6 +29,8 @@ pub const RETURN: u32 = 0x0f00_0000;
 /// Hardware mapped into the address space (a timer unit, a CAN controller, an engine model
 /// behind them). It sees every access to the addresses it holds.
 pub trait Device {
+    /// Whether the address is the device's: the same answer for the device's life (the SH-2
+    /// machine remembers which memory no device holds).
     fn holds(&self, addr: u32) -> bool;
     fn read(&mut self, addr: u32, size: u8, cycle: u64) -> u32;
     fn write(&mut self, addr: u32, size: u8, value: u32, cycle: u64);
@@ -36,6 +38,12 @@ pub trait Device {
     /// until the code clears its cause in the device, as on the chip.
     fn interrupt(&mut self, _cycle: u64) -> Option<Irq> {
         None
+    }
+    /// Asked right after [`Device::interrupt`] at `cycle`: until which cycle it would answer
+    /// the same, unless it is read or written (or its owner changes it between runs). The SH-2
+    /// machine asks again no sooner. The default asks every cycle.
+    fn interrupt_until(&self, cycle: u64) -> u64 {
+        cycle + 1
     }
     /// The next cycle anything happens in it (a timer reaching its compare value): a sleeping
     /// CPU skips to the earliest.
@@ -57,6 +65,9 @@ impl<D: Device> Device for std::rc::Rc<std::cell::RefCell<D>> {
     }
     fn interrupt(&mut self, cycle: u64) -> Option<Irq> {
         self.borrow_mut().interrupt(cycle)
+    }
+    fn interrupt_until(&self, cycle: u64) -> u64 {
+        self.borrow().interrupt_until(cycle)
     }
     fn next_event(&self, cycle: u64) -> Option<u64> {
         self.borrow().next_event(cycle)
@@ -225,6 +236,15 @@ pub struct Machine {
     /// vector table (else they end the run, as for a single routine).
     pub exceptions: bool,
     sleeping: bool,
+    /// The devices' highest interrupt request when last asked, and the cycle to ask again
+    /// (0: at once). Asking every instruction was most of the time an instruction took.
+    irq: Option<Irq>,
+    irq_until: u64,
+    /// A device was written since [`Machine::run_to`] began.
+    wrote_device: bool,
+    /// Which 256-byte pages of the image and of the flat area no device holds, learnt on first
+    /// use: their reads and writes skip asking the devices.
+    plain: Plain,
     /// Interrupts and traps taken: vector → count.
     pub taken: BTreeMap<u8, u64>,
     /// Addresses whose every write is kept in [`Machine::watched`], however long the run.
@@ -298,6 +318,21 @@ impl std::ops::DerefMut for Devices {
     }
 }
 
+/// Pages no device holds, by page: 0 not known yet, 1 none, 2 a device holds some of it.
+#[derive(Clone)]
+struct Plain {
+    rom: Vec<u8>,
+    flat: Vec<u8>,
+}
+
+const PAGE: u32 = 256;
+
+impl Plain {
+    fn new(rom: usize, flat: usize) -> Plain {
+        Plain { rom: vec![0; rom.div_ceil(PAGE as usize)], flat: vec![0; flat.div_ceil(PAGE as usize)] }
+    }
+}
+
 const MAX_RECORDS: usize = 20_000;
 /// Most writes of watched addresses kept: watching is asked for, and long runs need it.
 const MAX_WATCHED: usize = 1_000_000;
@@ -361,6 +396,10 @@ impl Machine {
             devices: Devices::default(),
             exceptions: false,
             sleeping: false,
+            irq: None,
+            irq_until: 0,
+            wrote_device: false,
+            plain: Plain::new(image.bytes.len(), ONCHIP_LEN),
             taken: BTreeMap::new(),
             watch: BTreeSet::new(),
             watched: Vec::new(),
@@ -391,6 +430,8 @@ impl Machine {
     }
 
     pub fn add_device(&mut self, d: Box<dyn Device>) {
+        self.irq_until = 0;
+        self.plain = Plain::new(self.rom.bytes.len(), self.mem.flat_len());
         self.devices.push(d);
     }
 
@@ -420,8 +461,11 @@ impl Machine {
     /// Accept the highest interrupt requested above the current mask, between instructions.
     fn accept_interrupt(&mut self) -> Result<bool, Stop> {
         let cycle = self.cycle;
-        let best = self.devices.iter_mut().filter_map(|d| d.interrupt(cycle)).max_by_key(|i| i.level);
-        let Some(irq) = best.filter(|i| u32::from(i.level) > (self.sr >> 4) & 0xf) else { return Ok(false) };
+        if cycle >= self.irq_until {
+            self.irq = self.devices.iter_mut().filter_map(|d| d.interrupt(cycle)).max_by_key(|i| i.level);
+            self.irq_until = self.devices.iter().map(|d| d.interrupt_until(cycle)).min().unwrap_or(u64::MAX);
+        }
+        let Some(irq) = self.irq.filter(|i| u32::from(i.level) > (self.sr >> 4) & 0xf) else { return Ok(false) };
         let pc = self.pc;
         if self.cpu == Cpu::Sh2a && self.banks.levels >> irq.level & 1 == 1 {
             self.bank_save(pc, irq.vector)?;
@@ -578,11 +622,12 @@ impl Machine {
 
     /// Run until the routine returns, stops, or `max_steps` instructions have run.
     pub fn run(&mut self, max_steps: u64) -> Stop {
+        self.irq_until = 0;
         for k in 0..max_steps {
             if k > 0 && self.delayed.is_none() && self.stop_at.contains(&self.pc) {
                 return Stop::StopAddress { at: self.pc };
             }
-            if let Err(s) = self.step() {
+            if let Err(s) = self.step_on() {
                 return s;
             }
             if self.pc == RETURN {
@@ -597,8 +642,28 @@ impl Machine {
         !self.stop_at.is_empty() && self.delayed.is_none() && self.stop_at.contains(&self.pc)
     }
 
+    /// Run at least one instruction, then on until cycle `until`, stopping early before a
+    /// [`Machine::stop_at`] address or after a write to a device (its owner may have to act on
+    /// it). Nothing but the code may change the devices meanwhile.
+    pub fn run_to(&mut self, until: u64) -> Result<(), Stop> {
+        self.irq_until = 0;
+        self.wrote_device = false;
+        loop {
+            self.step_on()?;
+            if self.cycle >= until || self.wrote_device || self.at_stop() {
+                return Ok(());
+            }
+        }
+    }
+
     /// Run one instruction.
     pub fn step(&mut self) -> Result<(), Stop> {
+        // Its devices may have changed since the last step.
+        self.irq_until = 0;
+        self.step_on()
+    }
+
+    fn step_on(&mut self) -> Result<(), Stop> {
         if self.exceptions && self.delayed.is_none() && self.accept_interrupt()? {
             self.cycle += 1;
             return Ok(());
@@ -632,7 +697,9 @@ impl Machine {
                 _ => return Err(Stop::Fetch { at: pc }),
             },
         };
-        let before = (self.trace.len() < self.trace_limit).then_some((self.r, self.sr & T, self.macl, self.fr, self.fpul));
+        // Built only while tracing: `then_some` would copy the registers on every instruction
+        // (measured: about a third of a bare instruction's time).
+        let before = if self.trace.len() < self.trace_limit { Some((self.r, self.sr & T, self.macl, self.fr, self.fpul)) } else { None };
         let pending = self.delayed.take();
         let mut size = 2;
         let flow = if self.cpu == Cpu::Sh2a {
@@ -710,29 +777,73 @@ impl Machine {
 
     // ------------------------------------------------------------ memory
 
+    /// Whether no device holds any of the `size` bytes at `addr`: they are in one page of the
+    /// image or of the flat area, and no device holds any of that page.
+    fn plain(&mut self, addr: u32, size: u8) -> bool {
+        let (rom, offset) = if self.rom.holds(u64::from(addr)) {
+            (true, (u64::from(addr) - self.rom.base) as usize)
+        } else {
+            match self.mem.flat_index(addr) {
+                Some(k) => (false, k),
+                None => return false,
+            }
+        };
+        let (k, within) = (offset / PAGE as usize, (offset % PAGE as usize) as u32);
+        if within + u32::from(size) > PAGE {
+            return false;
+        }
+        let known = if rom { self.plain.rom[k] } else { self.plain.flat[k] };
+        if known != 0 {
+            return known == 1;
+        }
+        let start = addr - within;
+        let none = (0..PAGE).all(|i| !self.devices.iter().any(|d| d.holds(start.wrapping_add(i))));
+        let v = if none { 1 } else { 2 };
+        if rom {
+            self.plain.rom[k] = v
+        } else {
+            self.plain.flat[k] = v
+        }
+        none
+    }
+
     fn read(&mut self, pc: u32, addr: u32, size: u8) -> Result<u32, Stop> {
         if addr % u32::from(size) != 0 {
             return Err(Stop::AddressError { at: pc, addr });
         }
-        if let Some(d) = self.devices.iter_mut().find(|d| d.holds(addr)) {
+        if !self.plain(addr, size)
+            && let Some(d) = self.devices.iter_mut().find(|d| d.holds(addr))
+        {
             let v = d.read(addr, size, self.cycle);
+            self.irq_until = 0;
             self.note_read(pc, addr, size, v);
             return Ok(v);
         }
         if self.rom.holds(u64::from(addr)) {
-            return self.peek(addr, size).ok_or(Stop::AddressError { at: pc, addr });
+            let a = u64::from(addr);
+            let v = match size {
+                1 => self.rom.u8(a).map(u32::from),
+                2 => self.rom.u16(a).map(u32::from),
+                4 => self.rom.u32(a),
+                _ => None,
+            };
+            return v.or_else(|| self.peek(addr, size)).ok_or(Stop::AddressError { at: pc, addr });
         }
         let mut v = 0u32;
         let mut unset = false;
-        for i in 0..u32::from(size) {
-            let b = match self.mem.byte(addr.wrapping_add(i)) {
-                Some(b) => b,
-                None => {
-                    unset = true;
-                    self.fill
-                }
-            };
-            v = (v << 8) | u32::from(b);
+        if let Some(x) = self.mem.flat_value(addr, size) {
+            v = x;
+        } else {
+            for i in 0..u32::from(size) {
+                let b = match self.mem.byte(addr.wrapping_add(i)) {
+                    Some(b) => b,
+                    None => {
+                        unset = true;
+                        self.fill
+                    }
+                };
+                v = (v << 8) | u32::from(b);
+            }
         }
         if unset && self.seen_inputs.insert(addr) && self.inputs.len() < MAX_RECORDS {
             self.inputs.push(Access { pc, addr, size, value: v, cycle: self.cycle });
@@ -769,8 +880,12 @@ impl Machine {
         if !self.watch.is_empty() && (addr..addr + u32::from(size)).any(|x| self.watch.contains(&x)) && self.watched.len() < MAX_WATCHED {
             self.watched.push(a.clone());
         }
-        if let Some(d) = self.devices.iter_mut().find(|d| d.holds(addr)) {
+        if !self.plain(addr, size)
+            && let Some(d) = self.devices.iter_mut().find(|d| d.holds(addr))
+        {
             d.write(addr, size, value, self.cycle);
+            self.irq_until = 0;
+            self.wrote_device = true;
             return Ok(());
         }
         if self.rom.holds(u64::from(addr)) {
@@ -865,6 +980,9 @@ impl Machine {
         fin(self.fr[i])
     }
 
+    // Inlined into `step`: returned through memory, its result cost more than most
+    // instructions take (measured).
+    #[inline(always)]
     fn exec(&mut self, op: u16, pc: u32) -> Result<Flow, Stop> {
         let n = usize::from((op >> 8) & 15);
         let m = usize::from((op >> 4) & 15);

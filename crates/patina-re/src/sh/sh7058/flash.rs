@@ -147,6 +147,11 @@ impl Device for FlashCtl {
         (FCCS..END).contains(&addr)
     }
 
+    /// It never interrupts.
+    fn interrupt_until(&self, _cycle: u64) -> u64 {
+        u64::MAX
+    }
+
     fn read(&mut self, addr: u32, size: u8, _cycle: u64) -> u32 {
         (0..u32::from(size)).fold(0, |v, i| {
             let a = addr + i;
