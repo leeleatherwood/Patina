@@ -138,7 +138,8 @@ network family, never to a particular adapter. CAN channels open listen-only unl
 says `mode=normal`.
 
 - `can`, `kline`, `j1850` — the channel traits `CanChannel`, `KLineChannel`, `J1850Channel`
-  and their configurations.
+  and their configurations. `CanChannel::now` is the clock a channel's timeouts count: the
+  computer's for an adapter, the controller's emulated time for `lockstep:`.
 - `network` — `Network` and `NetworkFamily`: what the wire is.
 - `uri` — `ChannelUri`, an adapter and its settings in one string.
 - `adapter` — `AdapterKind`, `AdapterStatus` and `Registry`. Planned adapters are listed but
@@ -397,7 +398,8 @@ it would reach a real car.
   asked over OBD, copied whole with `fork`.
 - `check` — technician checks (`run`) with limits from the controller definition (`Limits`).
 - `lockstep` — `Lockstep`, the controller alone on its wire, where emulated time passes only
-  while the tester waits; opened as `lockstep:` for reading and reflashing.
+  while the tester waits and is the channel's clock; opened as `lockstep:` for reading and
+  reflashing.
 - `pidmap` — `map`: each OBD-II mode 01 PID's RAM variable and scale (`PidMap`), found by
   asking the image on its rig with variables held.
 - `channel` — a running car's connector in process: `CarCan`, `CarJ1850`.

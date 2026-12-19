@@ -21,7 +21,7 @@
 //! with a slot programmed it wants a key from a random word Patina cannot know, so the method
 //! refuses such an ECM rather than guess.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use patina_flash::method::{Method, Target};
 use patina_obd::isotp;
@@ -217,12 +217,12 @@ impl Params {
 // ---------------------------------------------------------------- talking to it
 
 /// One request and its answer, waiting through "response pending" (7F xx 78). A negative
-/// answer is an error naming the service and code.
+/// answer is an error naming the service and code. Waits are on the channel's clock.
 fn ask(ch: &mut dyn CanChannel, p: &Params, req: &[u8], timeout: Duration) -> Result<Vec<u8>, String> {
     isotp::send_with_flow(ch, p.request, p.response, req, Duration::from_secs(1)).map_err(|e| format!("sending {:02X}: {e}", req[0]))?;
-    let deadline = Instant::now() + timeout;
+    let deadline = ch.now() + timeout;
     loop {
-        let left = deadline.saturating_duration_since(Instant::now());
+        let left = deadline.saturating_duration_since(ch.now());
         if left.is_zero() {
             return Err(format!("no answer to {}", head(req)));
         }
@@ -246,14 +246,14 @@ fn head(b: &[u8]) -> String {
 
 /// Poll a routine (`31 81 01` erase, `31 82 01` verify) until it stops answering busy (01).
 fn poll(ch: &mut dyn CanChannel, p: &Params, req: &[u8], limit: Duration) -> Result<u8, String> {
-    let start = Instant::now();
+    let start = ch.now();
     loop {
         let r = ask(ch, p, req, Duration::from_secs(5))?;
         let last = *r.last().unwrap_or(&0);
         if last != 0x01 {
             return Ok(last);
         }
-        if start.elapsed() > limit {
+        if ch.now().saturating_duration_since(start) > limit {
             return Err(format!("{} still busy after {} s", head(req), limit.as_secs()));
         }
         patina_flash::method::listen(ch, Duration::from_millis(100));
