@@ -35,8 +35,8 @@ The [tutorials](site/src/tutorials/build-and-run.md) walk through each of these.
 
 ## Documentation (the wiki)
 
-The documentation is an mdBook site in [`site/`](site/src/introduction.md). To read it
-locally:
+The documentation is an mdBook site in [`site/`](site/src/introduction.md), published at
+<https://leeleatherwood.github.io/Patina/> on every push to `main`. To read it locally:
 
 ```sh
 cargo install --locked mdbook

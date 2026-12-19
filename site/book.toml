@@ -16,6 +16,8 @@ preferred-dark-theme = "navy"
 # No "8.1." chapter numbers in the menu: this is a reference site, not a book read in order.
 no-section-label = true
 additional-css = ["theme/custom.css"]
+# Where the site is served (GitHub Pages), so the 404 page's links work from any depth.
+site-url = "/Patina/"
 git-repository-url = "https://github.com/leeleatherwood/Patina"
 edit-url-template = "https://github.com/leeleatherwood/Patina/edit/main/site/{path}"
 

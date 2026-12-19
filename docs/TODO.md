@@ -133,8 +133,3 @@ Proposed after the VK56DE and P59 bring-ups; none exists yet:
   OBD-II / J1850 / ISO-TP / UDS timing, monitor enable conditions, converter K-factors).
 - [ ] A distinct marker for facts seen only in the emulator ("[O, emulated]" today), so they
   are never taken for a vehicle observation.
-
-## Publishing the site
-
-- [ ] Publish the site (for example GitHub Pages from this repository, deployed by the docs
-  workflow).
