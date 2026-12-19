@@ -22,18 +22,18 @@ impl App {
                     if ui.add_enabled(has_project, egui::Button::new("New variant…")).clicked() {
                         self.new_variant = Some(String::new());
                     }
-                    if let Some(p) = &self.project {
-                        if ui.button("Show project folder").clicked() {
-                            let _ = std::process::Command::new(if cfg!(windows) {
-                                "explorer"
-                            } else if cfg!(target_os = "macos") {
-                                "open"
-                            } else {
-                                "xdg-open"
-                            })
-                            .arg(p.root())
-                            .spawn();
-                        }
+                    if let Some(p) = &self.project
+                        && ui.button("Show project folder").clicked()
+                    {
+                        let _ = std::process::Command::new(if cfg!(windows) {
+                            "explorer"
+                        } else if cfg!(target_os = "macos") {
+                            "open"
+                        } else {
+                            "xdg-open"
+                        })
+                        .arg(p.root())
+                        .spawn();
                     }
                     ui.separator();
                     if ui.add_enabled(!has_project, egui::Button::new("Load tables (JSON)…")).clicked() {

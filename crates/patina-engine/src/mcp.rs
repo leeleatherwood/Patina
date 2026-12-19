@@ -142,7 +142,7 @@ fn initialize(engine: &Engine, conn: &mut Connection, id: &Value, params: &Value
         id,
         json!({
             "protocolVersion": version,
-            "capabilities": { "tools": { "listChanged": false } },
+            "capabilities": { "tools": { "listChanged": true } },
             "serverInfo": {
                 "name": "patina",
                 "title": "Patina",

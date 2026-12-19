@@ -93,9 +93,35 @@ fn rpc_error(msg: &Value, code: i64, text: &str) -> Option<Value> {
     Some(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": text } }))
 }
 
+/// POST one JSON-RPC message to the engine's `/mcp`, in `session` if there is one.
+fn post(addr: &str, session: Option<&str>, body: &[u8]) -> io::Result<HttpResponse> {
+    let mut headers = vec![("Content-Type", "application/json"), ("Accept", "application/json, text/event-stream")];
+    if let Some(s) = session {
+        headers.push(("Mcp-Session-Id", s));
+    }
+    http_request(addr, "POST", "/mcp", &headers, body)
+}
+
+/// Open a new MCP session on the engine with the client's own `initialize` (its answer is the
+/// client's already), and tell it the client is initialized.
+fn reinitialize(addr: &str, init: &[u8]) -> Option<String> {
+    let r = post(addr, None, init).ok().filter(|r| r.status == 200)?;
+    let session = r.header("Mcp-Session-Id")?.to_string();
+    post(addr, Some(&session), br#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).ok()?;
+    Some(session)
+}
+
 /// Relay stdin to the engine at `addr` until stdin closes, then close the MCP session.
-pub fn run(addr: &str, input: impl BufRead, mut output: impl Write) -> io::Result<()> {
+///
+/// When the engine restarts (it no longer knows the session: a new build, the GUI closed and
+/// opened again), the relay opens a new session with the client's own `initialize`, sends the
+/// request again, and tells the client its tools may have changed
+/// (`notifications/tools/list_changed`): the client goes on without being restarted. With
+/// `start`, an engine that cannot be reached is started (`start` says whether one now runs)
+/// and the request goes to it the same way.
+pub fn run(addr: &str, mut start: Option<&mut dyn FnMut() -> bool>, input: impl BufRead, mut output: impl Write) -> io::Result<()> {
     let mut session: Option<String> = None;
+    let mut init: Option<String> = None;
     for line in input.lines() {
         let line = line?;
         if line.trim().is_empty() {
@@ -110,11 +136,34 @@ pub fn run(addr: &str, input: impl BufRead, mut output: impl Write) -> io::Resul
                 continue;
             }
         };
-        let mut headers = vec![("Content-Type", "application/json"), ("Accept", "application/json, text/event-stream")];
-        if let Some(s) = &session {
-            headers.push(("Mcp-Session-Id", s.as_str()));
+        let initialize = msg.get("method").and_then(Value::as_str) == Some("initialize");
+        if initialize {
+            init = Some(line.clone());
         }
-        let reply = match http_request(addr, "POST", "/mcp", &headers, line.as_bytes()) {
+        let mut answer = post(addr, session.as_deref(), line.as_bytes());
+        // No engine there: start one, if this relay may.
+        if answer.is_err()
+            && let Some(start) = start.as_deref_mut()
+            && start()
+        {
+            session = None;
+            answer = post(addr, None, line.as_bytes());
+        }
+        // An engine that does not know the session (restarted, or just started): a new
+        // session, opened with the client's own initialize.
+        let lost = match &answer {
+            Ok(r) => r.status == 404 || (session.is_none() && !initialize && r.status == 400),
+            Err(_) => false,
+        };
+        if lost && let Some(i) = &init {
+            session = reinitialize(addr, i.as_bytes());
+            if session.is_some() {
+                writeln!(output, "{}", json!({ "jsonrpc": "2.0", "method": "notifications/tools/list_changed" }))?;
+                output.flush()?;
+                answer = post(addr, session.as_deref(), line.as_bytes());
+            }
+        }
+        let reply = match answer {
             Ok(r) => {
                 if let Some(id) = r.header("Mcp-Session-Id") {
                     session = Some(id.to_string());
@@ -124,7 +173,7 @@ pub fn run(addr: &str, input: impl BufRead, mut output: impl Write) -> io::Resul
                     202 => None,
                     404 => {
                         session = None;
-                        rpc_error(&msg, -32000, "the Patina engine restarted; reconnect this MCP server")
+                        rpc_error(&msg, -32000, "the Patina engine restarted and the session could not be opened again; reconnect this MCP server")
                     }
                     s => rpc_error(&msg, -32603, &format!("engine answered HTTP {s}: {}", String::from_utf8_lossy(&r.body))),
                 }

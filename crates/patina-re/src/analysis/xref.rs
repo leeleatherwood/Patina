@@ -297,7 +297,7 @@ impl Code32 {
     /// cleanly (tasks handed to a scheduler), until no more are found.
     pub fn walk(image: &Image) -> Code32 {
         let mut code = Code32::default();
-        let inside = |a: u32| a % 2 == 0 && image.holds(u64::from(a)) && a != 0;
+        let inside = |a: u32| a.is_multiple_of(2) && image.holds(u64::from(a)) && a != 0;
         let mut seeds: Vec<u32> = Vec::new();
         let vectors = |base: u32, seeds: &mut Vec<u32>| {
             for v in 1..256u32 {

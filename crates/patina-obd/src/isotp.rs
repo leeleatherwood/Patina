@@ -173,10 +173,10 @@ fn next_frame(ch: &mut dyn CanChannel, id: u32, deadline: Instant, others: &dyn 
                 d[..p.len().min(8)].copy_from_slice(&p[..p.len().min(8)]);
                 return Ok(d);
             }
-            if r.frame.payload().first().is_some_and(|b| b >> 4 == 1) {
-                if let Some(fc) = others(&r.frame) {
-                    ch.send(&frame(fc, &CLEAR_TO_SEND))?;
-                }
+            if r.frame.payload().first().is_some_and(|b| b >> 4 == 1)
+                && let Some(fc) = others(&r.frame)
+            {
+                ch.send(&frame(fc, &CLEAR_TO_SEND))?;
             }
         }
     }

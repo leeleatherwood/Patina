@@ -71,10 +71,10 @@ impl eframe::App for App {
             self.started = true;
             self.rebase();
             self.load_pages();
-            if self.all_panes().next().is_none() {
-                if let Some(first) = self.first_table() {
-                    self.open(&first, None);
-                }
+            if self.all_panes().next().is_none()
+                && let Some(first) = self.first_table()
+            {
+                self.open(&first, None);
             }
         }
         let mut actions = Vec::new();

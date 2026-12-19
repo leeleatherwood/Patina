@@ -26,10 +26,10 @@ impl Definitions {
     /// A table as Patina maps it: to a standard table when `std` says so and the shape fits,
     /// else to a vendor table.
     pub(crate) fn table(&self, t: &XTable, prefix: &str, size: u64, little: bool, std: &[Standard]) -> Result<Mapped, String> {
-        if let Some(std) = std.iter().find(|s| s.import.name == t.name) {
-            if let Ok(m) = self.table_as(t, prefix, size, little, Some(std)) {
-                return Ok(m);
-            }
+        if let Some(std) = std.iter().find(|s| s.import.name == t.name)
+            && let Ok(m) = self.table_as(t, prefix, size, little, Some(std))
+        {
+            return Ok(m);
         }
         self.table_vendor(t, prefix, size, little)
     }
@@ -52,10 +52,10 @@ impl Definitions {
                 return Err("flipped tables are not supported yet".into());
             }
         }
-        if let Some(e) = t.attr("endian") {
-            if e.eq_ignore_ascii_case("little") != little {
-                return Err("its byte order differs from the image's".into());
-            }
+        if let Some(e) = t.attr("endian")
+            && e.eq_ignore_ascii_case("little") != little
+        {
+            return Err("its byte order differs from the image's".into());
         }
         let at = t.attr("storageaddress").and_then(xml::hex).ok_or("its address is not a number")?;
         let storage = storage(t.attr("storagetype").ok_or("its storage type is not given")?)?;
@@ -115,10 +115,11 @@ impl Definitions {
         if at + n * width > size {
             return Err("it lies past the end of the image".into());
         }
-        if let Some(m) = mask {
-            if width < 8 && m >> (width * 8) != 0 {
-                return Err("its mask is wider than its storage".into());
-            }
+        if let Some(m) = mask
+            && width < 8
+            && m >> (width * 8) != 0
+        {
+            return Err("its mask is wider than its storage".into());
         }
         let shown_unit = units.trim();
         let mut cat_name = t.name.clone();

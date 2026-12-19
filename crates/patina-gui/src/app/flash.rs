@@ -191,11 +191,11 @@ fn setting_row(ui: &mut egui::Ui, info: &Info, setting: &mut String, pal: &crate
             ui.horizontal(|ui| {
                 // Typed or pasted, or chosen.
                 changed |= ui.add(TextEdit::singleline(setting).hint_text(format!("e.g. {}", s.example)).desired_width(250.0).text_color(pal.text)).changed();
-                if ui.button("Choose…").clicked() {
-                    if let Some(dir) = rfd::FileDialog::new().set_title(format!("{} — {}", info.name, s.label)).pick_folder() {
-                        *setting = dir.display().to_string();
-                        changed = true;
-                    }
+                if ui.button("Choose…").clicked()
+                    && let Some(dir) = rfd::FileDialog::new().set_title(format!("{} — {}", info.name, s.label)).pick_folder()
+                {
+                    *setting = dir.display().to_string();
+                    changed = true;
                 }
             });
         }
@@ -369,11 +369,11 @@ fn read_source_rows(
             ui.horizontal(|ui| {
                 let shown = rv.file.as_ref().and_then(|p| p.file_name()).map_or("—".into(), |n| n.to_string_lossy().into_owned());
                 ui.label(RichText::new(shown).color(pal.text));
-                if ui.button("Choose…").clicked() {
-                    if let Some(path) = rfd::FileDialog::new().set_title(format!("{} — {what}", info.name)).add_filter(what, exts).pick_file() {
-                        rv.file = Some(path);
-                        do_read = true;
-                    }
+                if ui.button("Choose…").clicked()
+                    && let Some(path) = rfd::FileDialog::new().set_title(format!("{} — {what}", info.name)).add_filter(what, exts).pick_file()
+                {
+                    rv.file = Some(path);
+                    do_read = true;
                 }
             });
         }
@@ -447,12 +447,12 @@ fn identified_rows(ui: &mut egui::Ui, rv: &mut ReadVehicle, pal: &crate::theme::
             });
         }
         ui.end_row();
-        if let Some(c) = candidates.get(rv.chosen) {
-            if !c.notes.is_empty() {
-                ui.label("");
-                ui.label(RichText::new(c.notes.join("\n")).color(pal.text_weak));
-                ui.end_row();
-            }
+        if let Some(c) = candidates.get(rv.chosen)
+            && !c.notes.is_empty()
+        {
+            ui.label("");
+            ui.label(RichText::new(c.notes.join("\n")).color(pal.text_weak));
+            ui.end_row();
         }
         ui.label("Project name");
         ui.add(TextEdit::singleline(&mut rv.name).desired_width(280.0));
@@ -468,10 +468,10 @@ fn identified_rows(ui: &mut egui::Ui, rv: &mut ReadVehicle, pal: &crate::theme::
             if ui.add(edit).changed() {
                 rv.parent = (!text.is_empty()).then(|| PathBuf::from(&text));
             }
-            if ui.button("Choose…").clicked() {
-                if let Some(dir) = rfd::FileDialog::new().set_title("Folder for the project").pick_folder() {
-                    rv.parent = Some(dir);
-                }
+            if ui.button("Choose…").clicked()
+                && let Some(dir) = rfd::FileDialog::new().set_title("Folder for the project").pick_folder()
+            {
+                rv.parent = Some(dir);
             }
         });
         ui.end_row();
@@ -487,12 +487,12 @@ fn read_status(ui: &mut egui::Ui, rv: &ReadVehicle, info: &Info, pal: &crate::th
     if let Some(job) = &rv.job {
         job.show(ui, pal);
     }
-    if let (Some(r), None) = (&rv.read, &rv.job) {
-        if info.medium == Medium::Hardware {
-            ui.label(
-                RichText::new(format!("Read {} bytes, {}; its software and every sum the controller checks hold.", r.image.len(), r.how)).color(pal.text_weak),
-            );
-        }
+    if let (Some(r), None) = (&rv.read, &rv.job)
+        && info.medium == Medium::Hardware
+    {
+        ui.label(
+            RichText::new(format!("Read {} bytes, {}; its software and every sum the controller checks hold.", r.image.len(), r.how)).color(pal.text_weak),
+        );
     }
     if let Some(e) = &rv.error {
         ui.add_space(4.0);
@@ -529,10 +529,10 @@ fn finish_write_jobs(wv: &mut WriteVehicle, p: &mut OpenProject, engine: &Engine
         // A job that stopped unexpectedly may have changed the controller.
         let r = r.unwrap_or_else(|e| Err(FlashError::Changed(e)));
         let planned = wv.planned.take();
-        if let Some(pl) = &planned {
-            if pl.opened {
-                let _ = engine.diagnostics().disconnect(me);
-            }
+        if let Some(pl) = &planned
+            && pl.opened
+        {
+            let _ = engine.diagnostics().disconnect(me);
         }
         let backup = planned.as_ref().and_then(|x| x.plan.image.as_ref()).map_or(String::new(), |i| i.backup.clone());
         // A refusal before anything was erased is not a flash; anything after is recorded.

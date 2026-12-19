@@ -58,11 +58,11 @@ impl Engine {
         let n = self.spec.firing_order.len();
         let window = 720.0 / n.max(1) as f64 * 1.5;
         let mut hit = None;
-        if let Some(c) = own {
-            if let Some(t) = self.tdc_of(c) {
-                let before = (t - a).rem_euclid(720.0);
-                hit = Some((c, if before > 360.0 { before - 720.0 } else { before }));
-            }
+        if let Some(c) = own
+            && let Some(t) = self.tdc_of(c)
+        {
+            let before = (t - a).rem_euclid(720.0);
+            hit = Some((c, if before > 360.0 { before - 720.0 } else { before }));
         }
         for &c in self.spec.firing_order.iter().filter(|_| own.is_none()) {
             if let Some(t) = self.tdc_of(c) {

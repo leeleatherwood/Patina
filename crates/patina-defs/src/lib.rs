@@ -510,10 +510,10 @@ impl Library {
             match self.controllers.get(&x.controller) {
                 None => p.push(format!("patches/{id}: {}", missing("controller", &x.controller, self.controller(&x.controller).map(|c| c.id.as_str())))),
                 Some(c) => {
-                    if let Some(map) = &c.calibration {
-                        if map.size != x.size {
-                            p.push(format!("patches/{id}: size {:#x}, the controller's images are {:#x}", x.size, map.size));
-                        }
+                    if let Some(map) = &c.calibration
+                        && map.size != x.size
+                    {
+                        p.push(format!("patches/{id}: size {:#x}, the controller's images are {:#x}", x.size, map.size));
                     }
                 }
             }

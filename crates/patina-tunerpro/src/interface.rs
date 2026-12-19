@@ -181,10 +181,10 @@ impl Interface for TunerPro {
 
     fn write(&self, req: &WriteRequest) -> Result<String, String> {
         let path = patina_flash::needs_file(req.file, "image file")?;
-        if let Some(m) = &req.definition.calibration {
-            if m.size != req.image.len() as u64 {
-                return Err(format!("the image is {} bytes, the definition {}; it was not written", req.image.len(), m.size));
-            }
+        if let Some(m) = &req.definition.calibration
+            && m.size != req.image.len() as u64
+        {
+            return Err(format!("the image is {} bytes, the definition {}; it was not written", req.image.len(), m.size));
         }
         patina_flash::write_file(path, req.image)?;
         Ok(format!("Wrote {} bytes to {}: open it in TunerPro, or flash it with the tool you use for TunerPro images.", req.image.len(), path.display()))

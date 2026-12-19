@@ -11,7 +11,7 @@ An AI client reaches these tools through the Patina engine. The desktop app runs
 claude mcp add --transport http patina http://127.0.0.1:7878/mcp
 ```
 
-Clients that can only start a server themselves (Claude Desktop) run `patina mcp` instead.
+Clients that start a server themselves (Claude Desktop, or Claude Code configured with a command) run `patina mcp` instead: it relays to the engine at the port, starting one when none is there.
 
 ## Tiers
 

@@ -348,7 +348,7 @@ fn table_bases(image: &Image, t: &IdTable) -> Vec<u64> {
         *count.entry(c.value).or_default() += 1;
     }
     let mut out = vec![main];
-    out.extend(count.into_iter().filter(|&(v, n)| n >= 2 && (u64::from(v) - main) % stride == 0).map(|(v, _)| u64::from(v)));
+    out.extend(count.into_iter().filter(|&(v, n)| n >= 2 && (u64::from(v) - main).is_multiple_of(stride)).map(|(v, _)| u64::from(v)));
     out
 }
 
@@ -359,7 +359,7 @@ fn main_base(image: &Image, t: &IdTable) -> u64 {
     for c in code::constants_in(image, lo, first as u32) {
         *count.entry(c.value).or_default() += 1;
     }
-    count.into_iter().filter(|(v, _)| (first - u64::from(*v)) % 2 == 0).max_by_key(|(v, n)| (*n, *v)).map_or(first, |(v, _)| u64::from(v))
+    count.into_iter().filter(|(v, _)| (first - u64::from(*v)).is_multiple_of(2)).max_by_key(|(v, n)| (*n, *v)).map_or(first, |(v, _)| u64::from(v))
 }
 
 /// RAM constants the code loads close to where it loads the table's base: arrays indexed by

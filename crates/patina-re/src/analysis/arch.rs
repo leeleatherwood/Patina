@@ -97,7 +97,7 @@ fn clean_run(arch: Arch, image: &Image, pc: u64, n: usize) -> usize {
 pub fn detect(image: &Image) -> Option<(Arch, String)> {
     let b = image.base;
     let (w0, w1) = (image.u32(b)?, image.u32(b + 4)?);
-    let code_at = |pc: u32| pc % 2 == 0 && image.holds(u64::from(pc)) && u64::from(pc) >= b + 8;
+    let code_at = |pc: u32| pc.is_multiple_of(2) && image.holds(u64::from(pc)) && u64::from(pc) >= b + 8;
     let sh = code_at(w0) && w1 >= 0xffff_0000;
     let m68 = code_at(w1 & crate::cpu32::ADDR_MASK) && w0 <= crate::cpu32::ADDR_MASK && w0 != 0 && !image.holds(u64::from(w0));
     let sh_run = if sh { clean_run(Arch::Sh2, image, u64::from(w0), 32) } else { 0 };
@@ -256,7 +256,7 @@ impl Code32 {
     /// can decode as a few instructions: hence the run and the return.
     /// Returns (routine entries, code inside routines).
     fn pointer_seeds(&self, image: &Image, low: u64) -> (Vec<u64>, Vec<u64>) {
-        let fresh = |t: u64| t % 2 == 0 && t >= low && image.holds(t) && !self.ops.contains_key(&t) && !self.inside(t);
+        let fresh = |t: u64| t.is_multiple_of(2) && t >= low && image.holds(t) && !self.ops.contains_key(&t) && !self.inside(t);
         let mut out = BTreeSet::new();
         let mut inside = BTreeSet::new();
         let end = image.base + image.len() as u64;

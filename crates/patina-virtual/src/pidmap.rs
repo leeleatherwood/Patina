@@ -103,11 +103,11 @@ impl Asker<'_> {
             Some(a) => Some(a.windows(2).any(|w| w[0] != w[1])),
             None => {
                 // Unheld, it should answer again; if it cannot, start a fresh car.
-                if self.ask(pid).is_none() {
-                    if let Ok(b) = (self.make)() {
-                        self.bench = b;
-                        self.restarts += 1;
-                    }
+                if self.ask(pid).is_none()
+                    && let Ok(b) = (self.make)()
+                {
+                    self.bench = b;
+                    self.restarts += 1;
                 }
                 None
             }

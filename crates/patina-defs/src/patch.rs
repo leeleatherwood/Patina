@@ -104,8 +104,9 @@ struct RawEdit {
 
 fn hex(s: &str, what: &str) -> Result<Vec<u8>, String> {
     let h: String = s.chars().filter(|c| !c.is_whitespace()).collect();
-    let bytes: Option<Vec<u8>> =
-        (h.len() % 2 == 0 && !h.is_empty()).then(|| (0..h.len()).step_by(2).map(|i| u8::from_str_radix(h.get(i..i + 2)?, 16).ok()).collect()).flatten();
+    let bytes: Option<Vec<u8>> = (h.len().is_multiple_of(2) && !h.is_empty())
+        .then(|| (0..h.len()).step_by(2).map(|i| u8::from_str_radix(h.get(i..i + 2)?, 16).ok()).collect())
+        .flatten();
     bytes.ok_or_else(|| format!("{what}: hex digits, two per byte"))
 }
 

@@ -1740,6 +1740,23 @@ The ECM:
 - Program to ~0x15CB00, blank FF after, but for the boot start magic `4E4855F9` at 0x17FF84 (as
   on the 9GC4B).
 
+The 11LS2E in Patina's emulator (2026-12-18, projects/vk56vd-re7r01b/BRING-UP.md) [O, simulator
+unless marked]:
+- It runs on the SH7058's model with the 9GC4B's board (`check_board`): no reset in a minute,
+  the board watchdog fed every 2.05 ms (median), the application waiting for the key on port L
+  bit 4 (0xFFFFF75E) as the 9GC4B does.
+- It sends 0x160, 0x180, 0x182, 0x1F9 every 10.24 ms and 0x551, 0x580, 0x6E2 every 102.4 ms on
+  HCAN1, with the lengths the truck's bus shows; the truck: 10.24 / 102.43 ms [O, capture].
+  Bytes held constant in both but different: 0x1F9 byte 1 (0x20 emulated, 0x00 on the truck)
+  and 0x580 byte 4 (0x36, 0x37); 0x160 bytes 4 and 6 differ by a bit each. It also sends
+  0x22B on HCAN0 and 0x512 a few times, neither on the truck's diagnostic bus.
+- Through the 9GC4B's wiring it reads the crank: `01 0C` while cranking gives 212 rpm against
+  the model's 220, so its crank wheel (36-1-1) and input (ATU0 capture A) are the 9GC4B's [O].
+  Nothing fires with the VK56DE's other wheels and outputs.
+- On that board it reports P0605 (×3), P2128, P2138, P0643, P1606 stored, P0075, P0081, P0603
+  pending, and U0101 without the TCU's messages: each a lead to where its board differs from
+  the 9GC4B's [I].
+
 The TCM (RE7R01B; Jatco JR711E [W]):
 - Hardware Hitachi `ETC94-110N` [W: a parts seller, maktrans.net].
 - Enters diagnostic sessions 81, 85, 86 (86 only from 85) and C0 (only as the first request

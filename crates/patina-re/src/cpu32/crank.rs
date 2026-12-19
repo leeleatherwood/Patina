@@ -460,18 +460,18 @@ impl Crank {
             self.teeth += 1;
             self.tooth.set((self.teeth % u64::from(self.spec.teeth)) as u32);
             let high = self.cam_at(self.teeth);
-            if let Some(cam) = &self.spec.cam {
-                if let Some(t) = &cam.tpu {
-                    let mut c = self.chip.borrow_mut();
-                    if let Some(w) = c.tpu.params.get_mut(t.channel) {
-                        let v = &mut w[t.level_word & 7];
-                        *v = if high { *v | t.level_mask } else { *v & !t.level_mask };
-                    }
-                    // A rising edge: low on the tooth before (not merely high when the wheel starts).
-                    if high && !self.cam_at(self.teeth - 1) && !self.cam_seen {
-                        self.cam_seen = true;
-                        c.tpu.regs[0x10] |= 1 << (t.channel & 15);
-                    }
+            if let Some(cam) = &self.spec.cam
+                && let Some(t) = &cam.tpu
+            {
+                let mut c = self.chip.borrow_mut();
+                if let Some(w) = c.tpu.params.get_mut(t.channel) {
+                    let v = &mut w[t.level_word & 7];
+                    *v = if high { *v | t.level_mask } else { *v & !t.level_mask };
+                }
+                // A rising edge: low on the tooth before (not merely high when the wheel starts).
+                if high && !self.cam_at(self.teeth - 1) && !self.cam_seen {
+                    self.cam_seen = true;
+                    c.tpu.regs[0x10] |= 1 << (t.channel & 15);
                 }
             }
             if self.teeth > 1 && high != self.cam_at(self.teeth - 1) {
@@ -494,7 +494,7 @@ impl Crank {
                 }
             }
             let r = &self.spec.reference;
-            if r.every > 0 && (self.teeth + u64::from(r.every) - u64::from(r.tooth % r.every)) % u64::from(r.every) == 0 {
+            if r.every > 0 && (self.teeth + u64::from(r.every) - u64::from(r.tooth % r.every)).is_multiple_of(u64::from(r.every)) {
                 self.pending = true;
                 self.references += 1;
                 if let Some(ch) = r.tpu_channel {

@@ -85,7 +85,7 @@ impl LegacyEcm {
         v.insert(Sig::EngineSpeed, inputs.rpm);
         let mut sent_counted = false;
         for m in [&self.tx_torque, &self.tx_pedal, &self.tx_engine] {
-            if m.period_ms > 0 && now % m.period_ms == 0 {
+            if m.period_ms > 0 && now.is_multiple_of(m.period_ms) {
                 tx.push(m.encode(&v, self.counter));
                 sent_counted |= m.counter.is_some();
             }
@@ -145,26 +145,28 @@ impl EcmBehavior for LegacyEcm {
 
         if let (Some(p), Some((GearState::Forward(t), GearState::Forward(e)))) = (&self.plausibility, decoded) {
             let idx = usize::from(e.max(1) - 1).min(self.ratio_table.len().saturating_sub(1));
-            if t == e && e >= p.min_gear && self.output_rpm > p.min_output_rpm {
-                if let Some(ratio) = self.ratio_table.get(idx) {
-                    let expected = self.output_rpm * ratio;
-                    if (inputs.rpm - expected).abs() / expected > p.tolerance {
-                        self.mismatch_run_ms += dt_ms;
-                        self.stats.ratio_mismatch_ms += dt_ms;
-                        if self.mismatch_run_ms > p.sustain_ms {
-                            self.dtcs.insert(p.dtc.clone());
-                        }
-                    } else {
-                        self.mismatch_run_ms = 0;
+            if t == e
+                && e >= p.min_gear
+                && self.output_rpm > p.min_output_rpm
+                && let Some(ratio) = self.ratio_table.get(idx)
+            {
+                let expected = self.output_rpm * ratio;
+                if (inputs.rpm - expected).abs() / expected > p.tolerance {
+                    self.mismatch_run_ms += dt_ms;
+                    self.stats.ratio_mismatch_ms += dt_ms;
+                    if self.mismatch_run_ms > p.sustain_ms {
+                        self.dtcs.insert(p.dtc.clone());
                     }
+                } else {
+                    self.mismatch_run_ms = 0;
                 }
             }
         }
 
-        if let Some((_, GearState::Reverse)) = decoded {
-            if self.output_rpm > 100.0 {
-                self.stats.reverse_while_moving_ms += dt_ms;
-            }
+        if let Some((_, GearState::Reverse)) = decoded
+            && self.output_rpm > 100.0
+        {
+            self.stats.reverse_while_moving_ms += dt_ms;
         }
 
         let torque_actual = inputs.torque_after(cut);

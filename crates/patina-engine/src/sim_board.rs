@@ -1485,11 +1485,12 @@ impl Runner {
             if u.name.is_none() == u.address.is_none() {
                 return Err("until: give address (with size) or name".into());
             }
-            if let Some(n) = &u.name {
-                if n != "rpm" && !self.rig.as_ref().is_some_and(|r| r.ram.iter().any(|x| &x.name == n)) {
-                    let names: Vec<String> = self.rig.iter().flat_map(|r| r.ram.iter().map(|x| x.name.clone())).collect();
-                    return Err(format!("until.name '{n}': \"rpm\" or one of the software's named RAM values ({})", names.join(", ")));
-                }
+            if let Some(n) = &u.name
+                && n != "rpm"
+                && !self.rig.as_ref().is_some_and(|r| r.ram.iter().any(|x| &x.name == n))
+            {
+                let names: Vec<String> = self.rig.iter().flat_map(|r| r.ram.iter().map(|x| x.name.clone())).collect();
+                return Err(format!("until.name '{n}': \"rpm\" or one of the software's named RAM values ({})", names.join(", ")));
             }
             if !u.size.is_none_or(|s| [1, 2, 4].contains(&s)) {
                 return Err("until.size: 1, 2 or 4".into());

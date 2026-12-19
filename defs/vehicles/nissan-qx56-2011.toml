@@ -1,0 +1,52 @@
+# The 2011 Infiniti QX56 as Nissan built it: the vehicle of the VK56VD ECM read in
+# projects/vk56vd-re7r01b/ (software 11LS2E) and its RE7R01B 7-speed automatic. Its chassis
+# figures are typical of the model, not taken from a source [I].
+
+name = "2011 Infiniti QX56, VK56VD, 7-speed automatic"
+engine = "vk56vd"
+ecm = "nissan-ecm-vk56vd-qx56-2011"
+transmission = "re7r01b"
+note = "Stock. Being brought up in the simulator (projects/vk56vd-re7r01b/BRING-UP.md); its simulated buses are the 2011 Armada's, assumed."
+
+[chassis]
+mass_kg = 2700
+tire_diameter_in = 33.0
+final_drive = 2.94
+driveline_efficiency = 0.85
+rolling_resistance = 0.012
+cd_a = 1.5
+evidence = "I"
+note = "typical figures for the model (275/60R20 tires), not checked against a source; mass and drag rough guesses"
+
+# ---- The vehicle as the simulator runs it ------------------------------------------------------
+#
+# The 2011 Armada's, assumed [I]: one CAN bus with the ECM, a behaviour TCU and replayed body
+# modules. The truck's own bus (captures/key-on-1.log) carries the legacy powertrain messages
+# (0x174, 0x176, 0x177, 0x560 from the TCU) and body modules of its own, not yet named.
+[sim]
+note = "One CAN bus: ECM firmware, a behaviour TCU (with the drivetrain and road load behind it) and replayed body modules. The Armada's, assumed."
+diagnostic_bus = "can"
+
+[[sim.buses]]
+name = "can"
+note = "the vehicle's CAN, 500 kbit/s, with the diagnostic connector"
+
+[[sim.nodes]]
+name = "ECM"
+kind = "firmware"
+can = { 1 = "can" }
+
+# The transmission: the RE7R01B's controller's behaviour (no TCU image runs [I]). The truck's
+# TCU answers OBD-II on 7E1 / 7E9 and refuses mode 09 [O, FINDINGS.md]; the name is the
+# Armada model's [I].
+[[sim.nodes]]
+name = "TCU"
+kind = "behavior"
+bus = "can"
+obd = { request = 0x7E1, response = 0x7E9, name = "TCM-TransmisCtrl" }
+
+[[sim.nodes]]
+name = "body"
+kind = "replay"
+message_set = "nissan-legacy-body"
+bus = "can"

@@ -78,10 +78,10 @@ pub fn check(lib: &Library, controller: &str) -> (Vec<String>, Vec<String>) {
     };
     let runs = std::iter::once(None).chain(s.software.iter().map(|x| Some(x.name.as_str())));
     for software in runs {
-        if let Err(e) = Rig::load(lib, &c.id, software) {
-            if !problems.contains(&e) {
-                problems.push(e);
-            }
+        if let Err(e) = Rig::load(lib, &c.id, software)
+            && !problems.contains(&e)
+        {
+            problems.push(e);
         }
     }
     if let Some((e, t)) = s.engine.as_deref().and_then(|e| lib.engine(e)).and_then(|e| e.sim.as_ref().map(|t| (e, t))) {
@@ -220,7 +220,7 @@ impl Signature {
         match (&self.bytes, &self.text) {
             (Some(h), None) => {
                 let h: String = h.chars().filter(|c| !c.is_whitespace()).collect();
-                if h.len() % 2 != 0 || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+                if !h.len().is_multiple_of(2) || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
                     return Err(format!("signature at {:#x}: bytes must be hex digits, two per byte", self.at));
                 }
                 Ok((0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16).unwrap_or(0)).collect())
@@ -449,10 +449,10 @@ fn engine_spec(lib: &Library, engine: &str, wiring: &toml::Table) -> Result<Engi
             }
         }
     }
-    if !wiring.contains_key("evap") {
-        if let Some(e) = evap {
-            t.insert("evap".into(), e);
-        }
+    if !wiring.contains_key("evap")
+        && let Some(e) = evap
+    {
+        t.insert("evap".into(), e);
     }
     let spec = toml::Value::Table(t).try_into::<EngineSpec>().map_err(|e| format!("engine '{}' wired: {e}", def.id))?;
     for s in &spec.sensors {

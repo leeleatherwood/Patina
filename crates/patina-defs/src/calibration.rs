@@ -715,10 +715,10 @@ fn mapped_table(t: RawMappedTable, catalogue: &BTreeMap<String, StandardTable>, 
         (Some(_), None) => return Err(format!("{what}: this standard table has no y axis")),
         (None, Some(_)) => return Err(format!("{what}: this standard table needs a y axis")),
     };
-    if let (Some(lo), Some(hi)) = (t.min, t.max) {
-        if lo > hi {
-            return Err(format!("{what}: min is above max"));
-        }
+    if let (Some(lo), Some(hi)) = (t.min, t.max)
+        && lo > hi
+    {
+        return Err(format!("{what}: min is above max"));
     }
     Ok(MappedTable {
         table: t.table,
@@ -776,7 +776,7 @@ pub(crate) fn calibration(raw: RawCalibration, catalogue: &BTreeMap<String, Stan
     let mut signature = Vec::new();
     for s in raw.signature {
         let hex: String = s.bytes.chars().filter(|c| !c.is_whitespace()).collect();
-        let bytes: Option<Vec<u8>> = (hex.len() % 2 == 0 && !hex.is_empty())
+        let bytes: Option<Vec<u8>> = (hex.len().is_multiple_of(2) && !hex.is_empty())
             .then(|| (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok()).collect())
             .flatten();
         let bytes = bytes.ok_or_else(|| format!("signature at {:#x}: bytes must be hex digits, two per byte", s.at))?;
@@ -805,10 +805,10 @@ pub(crate) fn calibration(raw: RawCalibration, catalogue: &BTreeMap<String, Stan
             return Err(format!("checksum at {:#x}: range ends past the image ({} bytes)", c.at, map.size).into());
         }
     }
-    if let Some(i) = &map.id {
-        if i.at + i.len > map.size {
-            return Err(TableError::from("calibration id: past the end of the image".to_string()));
-        }
+    if let Some(i) = &map.id
+        && i.at + i.len > map.size
+    {
+        return Err(TableError::from("calibration id: past the end of the image".to_string()));
     }
     for (i, a) in spans.iter().enumerate() {
         if a.end > map.size {
@@ -821,10 +821,11 @@ pub(crate) fn calibration(raw: RawCalibration, catalogue: &BTreeMap<String, Stan
                 continue;
             }
             // Or the same numbers, each holding different bits.
-            if let (Some(ma), Some(mb)) = (a.mask, b.mask) {
-                if same && ma & mb == 0 {
-                    continue;
-                }
+            if let (Some(ma), Some(mb)) = (a.mask, b.mask)
+                && same
+                && ma & mb == 0
+            {
+                continue;
             }
             // The later table is the one at fault (a checksum is not a table).
             return Err(TableError { table: b.table.clone().or_else(|| a.table.clone()), message: format!("{} overlaps {}", a.label, b.label) });

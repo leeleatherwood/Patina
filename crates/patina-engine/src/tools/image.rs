@@ -61,7 +61,7 @@ pub(super) static TOOLS: &[Tool] = &[
         name: "check_board",
         title: "Check a board",
         tier: Tier::Analyze,
-        description: "What a controller image is missing from its simulated board, in one run: boot it on its rig (any board the definitions describe, SH7058 or CPU32; or a bare SH7058) for an emulated time and report the loops the CPU spins in (with the instructions, the masks they test and each address they poll, marked when it is a peripheral register the chip model keeps as plain storage: hardware not modelled), the vectors with a handler of their own whose interrupt never came (a timer, capture or serial source not raised), the peripheral registers used that no model behaves for, the gaps between the board watchdog's feeds (and when it would reset the processor), the frames sent per identifier, and the OBD-II trouble codes it reports (modes 03 / 07 on its diagnostic wire). Give it frames on the way (e.g. a diagnostic request that hands it to its boot loader) and, on an SH7058, timers to take off the chip to see what depends on them. The first step of bringing a controller up (the bring-up guide, site/src/howto/bring-up.md). Reads the image file only; a fresh unit, nothing kept.",
+        description: "What a controller image is missing from its simulated board, in one run: boot it on its rig (any board the definitions describe, SH7058 or CPU32; or a bare SH7058) for an emulated time and report the loops the CPU spins in (with the instructions, the masks they test and each address they poll, marked when it is a peripheral register the chip model keeps as plain storage: hardware not modelled), the vectors with a handler of their own whose interrupt never came (a timer, capture or serial source not raised), the peripheral registers used that no model behaves for, the gaps between the board watchdog's feeds (and when it would reset the processor), the frames sent per identifier, and the OBD-II trouble codes it reports (modes 03 / 07 on its diagnostic wire). Give it frames on the way (e.g. a diagnostic request that hands it to its boot loader) and, on an SH7058, timers to take off the chip to see what depends on them. With a capture of the real vehicle's bus, compares the frames it sent with the real controller's. The first step of bringing a controller up (the bring-up guide, site/src/howto/bring-up.md). Reads the image file (and the capture) only; a fresh unit, nothing kept.",
         schema: schema_check_board,
         run: |e, _, a| discover::check_board(e, a),
     },
@@ -306,6 +306,7 @@ fn schema_check_board() -> Value {
             "frames": frames_schema(),
             "without_timers": { "type": "array", "items": { "type": "string" }, "description": "SH7058: timers (ATU channels by name: 1, 1B, 3, 4, 5, 11 …) taken off the chip for the run, to see what needs them." },
             "codes": { "type": "boolean", "description": "Ask for its trouble codes (modes 03 and 07) after the run (default true)." },
+            "capture": { "type": "string", "description": "A candump log (candump -l) of the real vehicle's bus: each identifier the run sent is compared with the log's (period, length, the bytes that hold one value), and the log's other identifiers listed. Checks the emulated controller against the real one." },
         }),
         &["image"],
     )

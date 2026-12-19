@@ -86,6 +86,49 @@ impl fmt::Display for CanFrame {
     }
 }
 
+/// Reads the candump style [`Display`](fmt::Display) writes: `174#FFE71C43`, an 8-digit
+/// identifier as extended, `ID#R` (with an optional length) as a remote frame.
+impl std::str::FromStr for CanFrame {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, String> {
+        let (id, data) = s.split_once('#').ok_or_else(|| format!("{s}: not ID#DATA"))?;
+        let extended = id.len() > 3;
+        let id = u32::from_str_radix(id, 16).map_err(|_| format!("{s}: identifier not hex"))?;
+        if id > if extended { MAX_EXTENDED_ID } else { MAX_STANDARD_ID } {
+            return Err(format!("{s}: identifier out of range"));
+        }
+        if let Some(len) = data.strip_prefix('R') {
+            let len = if len.is_empty() { 0 } else { len.parse::<u8>().map_err(|_| format!("{s}: remote length"))? };
+            if len > 8 {
+                return Err(format!("{s}: remote length above 8"));
+            }
+            return Ok(Self::remote(id, extended, len));
+        }
+        let bytes = crate::hex::parse(data).map_err(|e| format!("{s}: {e}"))?;
+        if bytes.len() > 8 {
+            return Err(format!("{s}: more than 8 data bytes"));
+        }
+        Ok(Self::build(id, extended, &bytes))
+    }
+}
+
+/// The frames of a candump log (`candump -l`: `(1797645918.199421) can0 1F9#0000000000000080`
+/// a line), with each one's time in seconds as the log gives it. Blank lines are skipped; a
+/// line that is not a frame is an error naming its number.
+pub fn read_candump(text: &str) -> Result<Vec<(f64, CanFrame)>, String> {
+    let mut out = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let mut parts = line.split_whitespace();
+        let Some(time) = parts.next() else { continue };
+        let what = || format!("line {}: not a candump log line ((time) interface ID#DATA)", n + 1);
+        let time: f64 = time.strip_prefix('(').and_then(|t| t.strip_suffix(')')).and_then(|t| t.parse().ok()).ok_or_else(what)?;
+        let frame = parts.nth(1).ok_or_else(what)?.parse::<CanFrame>().map_err(|e| format!("line {}: {e}", n + 1))?;
+        out.push((time, frame));
+    }
+    Ok(out)
+}
+
 impl fmt::Debug for CanFrame {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "CanFrame({self})")
@@ -111,6 +154,30 @@ mod tests {
         let r = CanFrame::remote(0x7DF, false, 8);
         assert_eq!(r.to_string(), "7DF#R8");
         assert!(r.payload().is_empty());
+    }
+
+    #[test]
+    fn parses_what_it_writes() {
+        for f in [
+            CanFrame::new(0x174, &[0xFF, 0xE7, 0x1C, 0x43]),
+            CanFrame::new(0x6E2, &[]),
+            CanFrame::new_extended(0x18DA_F110, &[0x02, 0x10, 0x03]),
+            CanFrame::remote(0x7DF, false, 8),
+        ] {
+            assert_eq!(f.to_string().parse::<CanFrame>(), Ok(f));
+        }
+        assert!("800#00".parse::<CanFrame>().is_err());
+        assert!("174#001122334455667788".parse::<CanFrame>().is_err());
+    }
+
+    #[test]
+    fn reads_a_candump_log() {
+        let log = "(1797645918.199421) can0 1F9#0000000000000080\n\n(1797645918.205334) can0 174#FFEFFEAA\n";
+        let frames = read_candump(log).unwrap();
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[1].1, CanFrame::new(0x174, &[0xFF, 0xEF, 0xFE, 0xAA]));
+        assert!((frames[1].0 - 1_797_645_918.205_334).abs() < 1e-6);
+        assert_eq!(read_candump("hello").unwrap_err(), "line 1: not a candump log line ((time) interface ID#DATA)");
     }
 
     #[test]

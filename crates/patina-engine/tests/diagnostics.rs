@@ -51,10 +51,11 @@ fn respond(ch: &mut dyn CanChannel, a: Addr, payload: &[u8]) {
     ch.send(&frame(a.resp, &ff)).unwrap();
     let deadline = std::time::Instant::now() + Duration::from_millis(500);
     loop {
-        if let Ok(Some(r)) = ch.recv(Duration::from_millis(20)) {
-            if is_on(&r.frame, a.req) && r.frame.payload().first() == Some(&0x30) {
-                break;
-            }
+        if let Ok(Some(r)) = ch.recv(Duration::from_millis(20))
+            && is_on(&r.frame, a.req)
+            && r.frame.payload().first() == Some(&0x30)
+        {
+            break;
         }
         if std::time::Instant::now() >= deadline {
             return;

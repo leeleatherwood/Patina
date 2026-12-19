@@ -36,11 +36,17 @@ pub struct Options {
 /// A program's command-line arguments, read one at a time.
 pub struct Args<'a> {
     it: std::slice::Iter<'a, String>,
+    len: usize,
 }
 
 impl<'a> Args<'a> {
     pub fn new(args: &'a [String]) -> Args<'a> {
-        Args { it: args.iter() }
+        Args { it: args.iter(), len: args.len() }
+    }
+
+    /// How many arguments have been read.
+    pub fn position(&self) -> usize {
+        self.len - self.it.len()
     }
 
     /// The next argument.

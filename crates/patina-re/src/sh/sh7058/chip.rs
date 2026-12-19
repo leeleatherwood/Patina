@@ -1197,7 +1197,7 @@ impl Device for Sh7058 {
             }
             if let Some((mask, level)) = driven {
                 let shift = 8 * (u32::from(size) - 1 - i);
-                let (m, l) = if (addr + i) % 2 == 0 { (mask >> 8, level >> 8) } else { (mask & 0xff, level & 0xff) };
+                let (m, l) = if (addr + i).is_multiple_of(2) { (mask >> 8, level >> 8) } else { (mask & 0xff, level & 0xff) };
                 v = (v & !(u32::from(m) << shift)) | (u32::from(l & m) << shift);
             }
         }

@@ -459,7 +459,8 @@ connection to a vehicle. Every front end, AI clients included, is its client.
   group: `session`, `image`, `project`, `diagnostics`.
 - `mcp` — the Model Context Protocol, independent of transport (`Connection`, `handle`).
 - `http` — the HTTP server on 127.0.0.1: `/mcp`, the `/events` stream, `/health`.
-- `bridge` — `patina mcp`: a stdio server that relays to a running engine.
+- `bridge` — `patina mcp`: a stdio server that relays to the engine at a port, opening a new
+  session when that engine restarts and starting one when given the means (`run`'s `start`).
 - `args` — what the tools share in reading arguments: `parse`, `Addr` (a number or hex text,
   with checked `u32` / `u16` / `u8`), `hex`, `round`, the address and image schemas.
 - `diag` — the shared diagnostic connection (`Engine::diagnostics`), with

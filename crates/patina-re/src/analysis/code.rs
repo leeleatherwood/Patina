@@ -291,7 +291,7 @@ pub fn references(image: &Image, addr: u32) -> Vec<Reference> {
     let short = (addr as i32 >= -0x8000 && (addr as i32) < 0x8000).then_some(addr as u16);
     let mut slot = image.base;
     while slot + 2 <= end {
-        let long = slot % 4 == 0 && image.u32(slot) == Some(addr);
+        let long = slot.is_multiple_of(4) && image.u32(slot) == Some(addr);
         let word = short.is_some() && image.u16(slot) == short;
         if long || word {
             let mut loads = Vec::new();

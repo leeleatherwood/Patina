@@ -84,7 +84,7 @@ impl LegacyTcu {
     }
 
     fn due(m: &MessageSpec, now: Millis) -> bool {
-        m.period_ms > 0 && now % m.period_ms == 0
+        m.period_ms > 0 && now.is_multiple_of(m.period_ms)
     }
 }
 
@@ -105,12 +105,11 @@ impl TcuBehavior for LegacyTcu {
             }
         } else if self.rx_pedal.matches(frame) {
             let d = self.rx_pedal.decode(frame);
-            if let (Some(p), Some(c)) = (d.values.get(&Sig::PedalPosition), d.values.get(&Sig::PedalPositionComplement)) {
-                if !self.pedal_pair.ok(*p, *c) {
-                    if let Some(f) = &self.pedal_fault {
-                        self.faults.insert(f.clone());
-                    }
-                }
+            if let (Some(p), Some(c)) = (d.values.get(&Sig::PedalPosition), d.values.get(&Sig::PedalPositionComplement))
+                && !self.pedal_pair.ok(*p, *c)
+                && let Some(f) = &self.pedal_fault
+            {
+                self.faults.insert(f.clone());
             }
         }
     }

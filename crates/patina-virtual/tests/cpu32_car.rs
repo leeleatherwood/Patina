@@ -42,10 +42,10 @@ fn the_car_runs_a_cpu32_rig_and_its_j1850_link_answers() {
     let end = Instant::now() + Duration::from_secs(3);
     let answer = loop {
         assert!(Instant::now() < end, "no answer");
-        if let Some(f) = car.from_ecm_j1850(Duration::from_millis(100)) {
-            if f.get(3..5) == Some(&[0x41, 0x0c]) {
-                break f;
-            }
+        if let Some(f) = car.from_ecm_j1850(Duration::from_millis(100))
+            && f.get(3..5) == Some(&[0x41, 0x0c])
+        {
+            break f;
         }
     };
     let rpm = f64::from(u16::from_be_bytes([answer[5], answer[6]])) / 4.0;

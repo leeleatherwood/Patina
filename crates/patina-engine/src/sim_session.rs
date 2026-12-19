@@ -181,7 +181,7 @@ fn range(s: &str) -> Result<Range, String> {
 
 fn bytes(text: &str) -> Result<Vec<u8>, String> {
     let h: String = text.chars().filter(|c| c.is_ascii_hexdigit()).collect();
-    if h.is_empty() || h.len() % 2 != 0 || text.chars().any(|c| !c.is_ascii_hexdigit() && !c.is_whitespace()) {
+    if h.is_empty() || !h.len().is_multiple_of(2) || text.chars().any(|c| !c.is_ascii_hexdigit() && !c.is_whitespace()) {
         return Err(format!("'{text}': hex bytes such as \"01 0d\""));
     }
     Ok((0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16).unwrap_or(0)).collect())
@@ -1217,11 +1217,11 @@ impl SimRunner for VehicleRunner {
                 out["faults"] =
                     json!(s.faults().iter().map(|f| json!({ "record": f.record, "code": f.code, "value": format!("{:06x}", f.to) })).collect::<Vec<_>>());
             }
-            if a.registers || a.mailboxes || a.interrupts {
-                if let Some(o) = sim_board::inside_sh(&s.sim, a.registers, a.mailboxes, a.interrupts).as_object() {
-                    for (k, x) in o {
-                        out[k] = x.clone();
-                    }
+            if (a.registers || a.mailboxes || a.interrupts)
+                && let Some(o) = sim_board::inside_sh(&s.sim, a.registers, a.mailboxes, a.interrupts).as_object()
+            {
+                for (k, x) in o {
+                    out[k] = x.clone();
                 }
             }
             if a.named {

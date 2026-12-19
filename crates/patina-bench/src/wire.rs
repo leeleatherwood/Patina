@@ -174,14 +174,14 @@ fn carry(mut end: End, car: Arc<Car>, view: Arc<Mutex<WireView>>, stop: Arc<Atom
             }
         }
         tick = tick.wrapping_add(1);
-        if tick % 50 == 0 {
-            if let Ok(mut v) = view.lock() {
-                v.frames_in = frames_in;
-                v.frames_out = frames_out;
-                v.error.clone_from(&error);
-                if let End::Served(s) = &end {
-                    v.server = Some(s.status());
-                }
+        if tick.is_multiple_of(50)
+            && let Ok(mut v) = view.lock()
+        {
+            v.frames_in = frames_in;
+            v.frames_out = frames_out;
+            v.error.clone_from(&error);
+            if let End::Served(s) = &end {
+                v.server = Some(s.status());
             }
         }
     }
@@ -210,14 +210,14 @@ fn carry_j1850(mut end: End1850, car: Arc<Car>, view: Arc<Mutex<WireView>>, stop
             }
         }
         tick = tick.wrapping_add(1);
-        if tick % 50 == 0 {
-            if let Ok(mut v) = view.lock() {
-                v.frames_in = frames_in;
-                v.frames_out = frames_out;
-                v.error.clone_from(&error);
-                if let End1850::Served(s) = &end {
-                    v.server = Some(s.status());
-                }
+        if tick.is_multiple_of(50)
+            && let Ok(mut v) = view.lock()
+        {
+            v.frames_in = frames_in;
+            v.frames_out = frames_out;
+            v.error.clone_from(&error);
+            if let End1850::Served(s) = &end {
+                v.server = Some(s.status());
             }
         }
     }

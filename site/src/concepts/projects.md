@@ -83,6 +83,7 @@ What Patina keeps between runs goes in the active project's `.patina/` folder:
 | In `.patina/` | What |
 |---|---|
 | `session.jsonl` | the session journal: the engine carries on from it when it starts again |
+| `session.jsonl.lock` | held by the engine keeping the journal, so a second one is refused |
 | `backups/` | the image a flash reads from the controller and keeps before writing |
 | `ecus/NAME/` | a simulated controller's EEPROM and RAM between runs |
 | `captures/` | the virtual car's saved captures |

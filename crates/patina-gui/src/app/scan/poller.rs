@@ -206,10 +206,10 @@ pub(super) fn poll(link: Link) {
         // Codes, monitors (and the freeze frame until it names its code) about once a second;
         // enhanced data while its session is open.
         if last_slow.elapsed() >= Duration::from_secs(1) {
-            if st.enhanced_open {
-                if let Ok((_, _, rows)) = d.read_enhanced() {
-                    live.lock().unwrap().enhanced = rows;
-                }
+            if st.enhanced_open
+                && let Ok((_, _, rows)) = d.read_enhanced()
+            {
+                live.lock().unwrap().enhanced = rows;
             }
             if !st.standard_blocked(cur) {
                 read_dtcs(&engine, cur, &live);
@@ -230,10 +230,10 @@ pub(super) fn poll(link: Link) {
                 break;
             }
             if let Ok(r) = d.read_pid(cur, pid) {
-                if r.value.is_finite() {
-                    if let Some(log) = log.lock().unwrap().as_mut() {
-                        log.record(pid, r.value);
-                    }
+                if r.value.is_finite()
+                    && let Some(log) = log.lock().unwrap().as_mut()
+                {
+                    log.record(pid, r.value);
                 }
                 let mut l = live.lock().unwrap();
                 if let Some(row) = l.rows.iter_mut().find(|row| row.pid == pid) {

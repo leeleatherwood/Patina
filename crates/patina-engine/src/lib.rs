@@ -30,7 +30,7 @@ pub mod tools;
 use std::{
     collections::HashMap,
     fs::{self, File, OpenOptions},
-    io::Write,
+    io::{Read, Write},
     path::{Path, PathBuf},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     thread,
@@ -91,9 +91,13 @@ impl Engine {
 
     /// Start an engine that keeps its state in `state`.
     pub fn with_state(library: Library, behaviors: Behaviors, journal: Option<PathBuf>, state: PathBuf) -> Result<Arc<Self>, String> {
-        let (session, already_written) = match &journal {
-            Some(path) if path.exists() => {
-                let text = fs::read_to_string(path).map_err(|e| format!("cannot read journal {}: {e}", path.display()))?;
+        // The journal is this engine's alone while it runs: a second engine appending to it
+        // (on another port, say) would interleave the two sessions' events.
+        let mut file = journal.as_deref().map(open_journal).transpose()?;
+        let (session, already_written) = match (&journal, &mut file) {
+            (Some(path), Some((file, _))) => {
+                let mut text = String::new();
+                file.read_to_string(&mut text).map_err(|e| format!("cannot read journal {}: {e}", path.display()))?;
                 let events = from_jsonl(&text).map_err(|e| format!("journal {}: {e}", path.display()))?;
                 let n = events.len();
                 let s = if n == 0 {
@@ -116,18 +120,14 @@ impl Engine {
             sims: sim_session::Sims::default(),
             flash: flash::FlashState::default(),
         });
-        if let Some(path) = journal {
-            engine.start_journal(&path, already_written)?;
+        if let (Some(path), Some((file, lock))) = (journal, file) {
+            engine.start_journal(file, lock, &path, already_written)?;
         }
         Ok(engine)
     }
 
     /// Append events not yet in the file, then every new event as it happens.
-    fn start_journal(&self, path: &Path, already_written: usize) -> Result<(), String> {
-        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
-            fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
-        }
-        let mut file: File = OpenOptions::new().create(true).append(true).open(path).map_err(|e| format!("cannot open journal {}: {e}", path.display()))?;
+    fn start_journal(&self, mut file: File, lock: File, path: &Path, already_written: usize) -> Result<(), String> {
         // Under the session lock, so no event falls between the backlog and the stream.
         let mut session = self.session();
         let backlog = to_jsonl(&session.events()[already_written..]);
@@ -136,6 +136,8 @@ impl Engine {
         drop(session);
         let shown = path.display().to_string();
         thread::spawn(move || {
+            // Held while the journal is written: the lock ends with the session.
+            let _lock = lock;
             for e in rx {
                 let line = to_jsonl(std::slice::from_ref(&e));
                 if let Err(err) = file.write_all(line.as_bytes()).and_then(|()| file.flush()) {
@@ -179,4 +181,30 @@ impl Engine {
         }
         Ok((loaded, kept))
     }
+}
+
+/// Open the journal (made if missing) for reading and appending, holding its lock file
+/// (`<journal>.lock` beside it) against every other engine until this one ends. The lock is
+/// on a file of its own so the journal stays readable while the engine runs (a lock on
+/// Windows keeps every other reader out).
+fn open_journal(path: &Path) -> Result<(File, File), String> {
+    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+        fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    }
+    let mut lock_path = path.as_os_str().to_owned();
+    lock_path.push(".lock");
+    let lock_path = PathBuf::from(lock_path);
+    let lock = OpenOptions::new().create(true).truncate(false).write(true).open(&lock_path).map_err(|e| format!("cannot open {}: {e}", lock_path.display()))?;
+    match lock.try_lock() {
+        Ok(()) => {}
+        Err(fs::TryLockError::WouldBlock) => {
+            return Err(format!(
+                "journal {} is in use by another Patina engine (one on another port, with the same project?): connect to that one, or give this one --journal or --no-journal",
+                path.display()
+            ));
+        }
+        Err(fs::TryLockError::Error(e)) => return Err(format!("cannot lock {}: {e}", lock_path.display())),
+    }
+    let file = OpenOptions::new().create(true).read(true).append(true).open(path).map_err(|e| format!("cannot open journal {}: {e}", path.display()))?;
+    Ok((file, lock))
 }

@@ -34,7 +34,7 @@ pub struct Sum {
 impl ChecksumAlgorithm for Sum {
     fn compute(&self, data: &[u8], endian: Endian, params: &toml::Table) -> Result<u64, String> {
         let n = (self.bits / 8) as usize;
-        if data.len() % n != 0 {
+        if !data.len().is_multiple_of(n) {
             return Err(format!("sum{}: the range is not a whole number of words", self.bits));
         }
         let mut sum = 0u64;
@@ -61,7 +61,7 @@ pub struct Xor {
 impl ChecksumAlgorithm for Xor {
     fn compute(&self, data: &[u8], endian: Endian, params: &toml::Table) -> Result<u64, String> {
         let n = (self.bits / 8) as usize;
-        if data.len() % n != 0 {
+        if !data.len().is_multiple_of(n) {
             return Err(format!("xor{}: the range is not a whole number of words", self.bits));
         }
         let mut x = 0u64;

@@ -305,10 +305,10 @@ impl ScanTab {
                     Source::Sim => {
                         ui.label("ROM:");
                         ui.add(egui::TextEdit::singleline(&mut self.rom_path).desired_width(260.0).hint_text("path to controller image"));
-                        if ui.button("Browse…").clicked() {
-                            if let Some(p) = rfd::FileDialog::new().set_title("Open controller image").pick_file() {
-                                self.rom_path = p.display().to_string();
-                            }
+                        if ui.button("Browse…").clicked()
+                            && let Some(p) = rfd::FileDialog::new().set_title("Open controller image").pick_file()
+                        {
+                            self.rom_path = p.display().to_string();
                         }
                     }
                     Source::Slcan => {

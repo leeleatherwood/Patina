@@ -153,6 +153,8 @@ the engine stopped. Nothing was written to it.
 | The ECM (software `11LS2E`) reads with the same boot-loader read as the VQ40DE's and the VK56DE's, with no security access, all 1.5 MB | [O] |
 | The ECM is an SH7059 (`SH705927N` in its image), with its checksums of the same kinds and in the same places as the 9GC4B's | [O], chip [I] |
 | The TCU refuses that read (service `23`) in every diagnostic session it enters without security access: 81, 85, 86 and C0 | [O] |
+| In Patina's emulator, on the VK56DE ECM's board, the 11LS2E boots, feeds its watchdog and sends its messages at the truck's periods and lengths | [O], simulator |
+| On that board it reads the crank (the same 36-1-1 wheel and input), but nothing fires yet: its own board is being worked out (the bring-up's log in `projects/vk56vd-re7r01b/BRING-UP.md`) | [O], simulator |
 
 Its shaft speeds, forward gear codes and torque cut were not seen with the engine off.
 

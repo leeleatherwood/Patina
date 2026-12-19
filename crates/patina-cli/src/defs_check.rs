@@ -30,10 +30,10 @@ pub fn check(lib: &Library, vendors: &[&dyn patina_vendor::Vendor]) -> Findings 
 
     for (id, c) in lib.controllers() {
         let place = format!("controllers/{id}");
-        if let Some(b) = &c.behavior {
-            if !known.contains(&b.as_str()) {
-                f.problems.push(format!("{place}: behavior '{b}' is not part of this build (it has: {})", known.join(", ")));
-            }
+        if let Some(b) = &c.behavior
+            && !known.contains(&b.as_str())
+        {
+            f.problems.push(format!("{place}: behavior '{b}' is not part of this build (it has: {})", known.join(", ")));
         }
         if let Some(map) = &c.calibration {
             f.problems.extend(cal.check_map(map).iter().map(|p| format!("{place}: [calibration] {p}")));

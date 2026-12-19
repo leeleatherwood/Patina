@@ -20,9 +20,12 @@ adapter, so the vehicle connection lives here, not in a front end.
 - **The desktop app** runs an engine inside itself. Starting the app is usually all you need:
   it also serves the engine's MCP server on `127.0.0.1:7878` for AI clients.
 - **`patina engine`** runs an engine without a window, for an AI client or a script on its own.
-- **`patina mcp`** is for AI clients that can only start a server themselves, such as Claude
-  Desktop. It passes everything on to a running engine, or runs one while the client is
-  connected.
+- **`patina mcp`** is for AI clients that start a server themselves, such as Claude Desktop
+  and Claude Code. It passes everything on to the engine at its port. With none there, it
+  starts `patina engine` as a process of its own and stops it when the client goes. If the
+  engine stops meanwhile (a new build, the desktop app closed and opened again), the next
+  request reaches the engine there, or starts one, and the client is told its tools may have
+  changed: the client carries on without a restart.
 
 Because there is only one session, an edit made by an AI appears in the desktop app as it is
 made, and a change made in the app is what the AI reads next.
@@ -46,7 +49,9 @@ replaying the journal gives, which is what makes these possible:
 - when Patina starts again, it carries on where it stopped.
 
 The journal is `session.jsonl` in the active project's `.patina/` folder (see
-[Projects and where Patina keeps things](projects.md)). Each saved version of a tune project
+[Projects and where Patina keeps things](projects.md)). One engine at a time keeps it: a second
+engine for the same project (on another port) is refused while the first runs, as its events
+would interleave with the first's. Each saved version of a tune project
 also keeps the journal of the changes it contains.
 
 An accepted proposal's edits stay linked to it, so what it predicted can be checked against

@@ -233,54 +233,56 @@ pub fn show(
     let before = tab.sel;
     let pressed = ui.input(|i| i.pointer.primary_pressed());
     let shift = ui.input(|i| i.modifiers.shift);
-    if pressed && resp.hovered() {
-        if let Some(p) = resp.interact_pointer_pos().or_else(|| ui.input(|i| i.pointer.interact_pos())) {
-            resp.request_focus();
-            tab.entry.clear();
-            match hit(p) {
-                Some(Hit::Cell(r, c)) => {
-                    if !(shift && tab.anchor.is_some()) {
-                        tab.anchor = Some((r, c));
-                    }
-                    tab.cursor = Some((r, c));
-                    tab.drag = Drag::Cells;
+    if pressed
+        && resp.hovered()
+        && let Some(p) = resp.interact_pointer_pos().or_else(|| ui.input(|i| i.pointer.interact_pos()))
+    {
+        resp.request_focus();
+        tab.entry.clear();
+        match hit(p) {
+            Some(Hit::Cell(r, c)) => {
+                if !(shift && tab.anchor.is_some()) {
+                    tab.anchor = Some((r, c));
                 }
-                Some(Hit::Col(c)) => {
-                    let a = if shift { tab.anchor.map_or(c, |a| a.1) } else { c };
-                    tab.anchor = Some((0, a));
-                    tab.cursor = Some((nr - 1, c));
-                    tab.drag = Drag::Cols;
-                }
-                Some(Hit::Row(r)) => {
-                    let a = if shift { tab.anchor.map_or(r, |a| a.0) } else { r };
-                    tab.anchor = Some((a, 0));
-                    tab.cursor = Some((r, nc - 1));
-                    tab.drag = Drag::Rows;
-                }
-                Some(Hit::All) => {
-                    tab.anchor = Some((0, 0));
-                    tab.cursor = Some((nr - 1, nc - 1));
-                    tab.drag = Drag::None;
-                }
-                None => tab.drag = Drag::None,
+                tab.cursor = Some((r, c));
+                tab.drag = Drag::Cells;
             }
-            if let (Some(a), Some(c)) = (tab.anchor, tab.cursor) {
-                tab.sel = Some(rect_of(a, c));
+            Some(Hit::Col(c)) => {
+                let a = if shift { tab.anchor.map_or(c, |a| a.1) } else { c };
+                tab.anchor = Some((0, a));
+                tab.cursor = Some((nr - 1, c));
+                tab.drag = Drag::Cols;
             }
+            Some(Hit::Row(r)) => {
+                let a = if shift { tab.anchor.map_or(r, |a| a.0) } else { r };
+                tab.anchor = Some((a, 0));
+                tab.cursor = Some((r, nc - 1));
+                tab.drag = Drag::Rows;
+            }
+            Some(Hit::All) => {
+                tab.anchor = Some((0, 0));
+                tab.cursor = Some((nr - 1, nc - 1));
+                tab.drag = Drag::None;
+            }
+            None => tab.drag = Drag::None,
+        }
+        if let (Some(a), Some(c)) = (tab.anchor, tab.cursor) {
+            tab.sel = Some(rect_of(a, c));
         }
     }
-    if tab.drag != Drag::None && ui.input(|i| i.pointer.primary_down()) {
-        if let Some(p) = ui.input(|i| i.pointer.interact_pos()) {
-            let (r, c) = clamp_cell(p);
-            tab.cursor = Some(match tab.drag {
-                Drag::Cells => (r, c),
-                Drag::Cols => (nr - 1, c),
-                Drag::Rows => (r, nc - 1),
-                Drag::None => (r, c),
-            });
-            if let (Some(a), Some(cur)) = (tab.anchor, tab.cursor) {
-                tab.sel = Some(rect_of(a, cur));
-            }
+    if tab.drag != Drag::None
+        && ui.input(|i| i.pointer.primary_down())
+        && let Some(p) = ui.input(|i| i.pointer.interact_pos())
+    {
+        let (r, c) = clamp_cell(p);
+        tab.cursor = Some(match tab.drag {
+            Drag::Cells => (r, c),
+            Drag::Cols => (nr - 1, c),
+            Drag::Rows => (r, nc - 1),
+            Drag::None => (r, c),
+        });
+        if let (Some(a), Some(cur)) = (tab.anchor, tab.cursor) {
+            tab.sel = Some(rect_of(a, cur));
         }
     }
     if !ui.input(|i| i.pointer.primary_down()) {
@@ -428,10 +430,10 @@ pub fn show(
         let b = cell_rect(s.row + s.rows - 1, s.col + s.cols - 1);
         let sr = Rect::from_min_max(a.min, b.max);
         p.rect_stroke(sr.expand(0.5), CornerRadius::ZERO, Stroke::new(2.0, pal.accent), StrokeKind::Outside);
-        if let Some((ar, ac)) = tab.anchor.filter(|(ar, ac)| contains(&s, *ar, *ac)) {
-            if s.rows * s.cols > 1 {
-                p.rect_stroke(cell_rect(ar, ac), CornerRadius::ZERO, Stroke::new(1.0, pal.accent), StrokeKind::Inside);
-            }
+        if let Some((ar, ac)) = tab.anchor.filter(|(ar, ac)| contains(&s, *ar, *ac))
+            && s.rows * s.cols > 1
+        {
+            p.rect_stroke(cell_rect(ar, ac), CornerRadius::ZERO, Stroke::new(1.0, pal.accent), StrokeKind::Inside);
         }
     }
 
@@ -445,10 +447,10 @@ pub fn show(
     }
 
     // Tooltip.
-    if tab.drag == Drag::None {
-        if let Some(Hit::Cell(r, c)) = hover {
-            resp.on_hover_ui_at_pointer(|ui| cell_tooltip(ui, t, model, r, c, &lay, pal, me));
-        }
+    if tab.drag == Drag::None
+        && let Some(Hit::Cell(r, c)) = hover
+    {
+        resp.on_hover_ui_at_pointer(|ui| cell_tooltip(ui, t, model, r, c, &lay, pal, me));
     }
     rect
 }
@@ -491,19 +493,19 @@ fn cell_tooltip(ui: &mut Ui, t: &Table, model: &Model, r: usize, c: usize, lay: 
         ui.label(egui::RichText::new("Value").color(pal.text_weak));
         ui.label(egui::RichText::new(format!("{}{}", fmt_num(t.values[i]), unit(&t.unit))).strong());
         ui.end_row();
-        if let Some(o) = model.original(&t.id).map(|o| o[i]) {
-            if (t.values[i] - o).abs() > 1e-9 {
-                ui.label(egui::RichText::new(model.base()).color(pal.text_weak));
-                ui.label(format!("{o:.d$}  ({:+.d$})", t.values[i] - o));
-                ui.end_row();
-            }
+        if let Some(o) = model.original(&t.id).map(|o| o[i])
+            && (t.values[i] - o).abs() > 1e-9
+        {
+            ui.label(egui::RichText::new(model.base()).color(pal.text_weak));
+            ui.label(format!("{o:.d$}  ({:+.d$})", t.values[i] - o));
+            ui.end_row();
         }
-        if let Some(seq) = model.last_change.get(&(t.id.clone(), i)) {
-            if let Some(h) = model.history.iter().find(|h| h.rec.seq == *seq) {
-                ui.label(egui::RichText::new("Changed by").color(pal.text_weak));
-                ui.label(format!("{}, {}", model.who(h.rec.client, me), crate::app::clock(h.at_ms)));
-                ui.end_row();
-            }
+        if let Some(seq) = model.last_change.get(&(t.id.clone(), i))
+            && let Some(h) = model.history.iter().find(|h| h.rec.seq == *seq)
+        {
+            ui.label(egui::RichText::new("Changed by").color(pal.text_weak));
+            ui.label(format!("{}, {}", model.who(h.rec.client, me), crate::app::clock(h.at_ms)));
+            ui.end_row();
         }
     });
 }

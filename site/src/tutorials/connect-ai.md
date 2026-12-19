@@ -42,8 +42,8 @@ Add Patina to `.vscode/mcp.json` in your workspace:
 ### Claude Desktop
 
 Claude Desktop starts its servers itself, so it runs `patina mcp`. That command passes
-everything on to the desktop app's server when the app is open, and runs a server of its
-own while Claude Desktop is connected when it is not. Add Patina to Claude Desktop's
+everything on to the desktop app's server when the app is open, and starts an engine of its
+own (`patina engine`, stopped when Claude Desktop goes) when it is not. Add Patina to Claude Desktop's
 `claude_desktop_config.json`, with the full path of `patina` and of the repository's `defs`
 folder:
 

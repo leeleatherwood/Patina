@@ -282,10 +282,10 @@ impl Registry {
             }
         }
         let stock_sha256 = sha256_hex(stock);
-        if let Some(want) = &patch.stock_sha256 {
-            if *want != stock_sha256 {
-                return Err(format!("the image's SHA-256 is {stock_sha256}; this patch was made on {want}"));
-            }
+        if let Some(want) = &patch.stock_sha256
+            && *want != stock_sha256
+        {
+            return Err(format!("the image's SHA-256 is {stock_sha256}; this patch was made on {want}"));
         }
         let bad = self.bad_checksums(&map, stock)?;
         if !bad.is_empty() {

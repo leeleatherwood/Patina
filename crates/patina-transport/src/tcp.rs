@@ -319,10 +319,10 @@ fn accept_loop(listener: TcpListener, shared: Arc<Mutex<Shared>>, inbox: Sender<
             Err(_) => thread::sleep(Duration::from_millis(100)),
         }
     }
-    if let Ok(mut s) = shared.lock() {
-        if let Some(old) = s.session.stream.take() {
-            let _ = old.shutdown(Shutdown::Both);
-        }
+    if let Ok(mut s) = shared.lock()
+        && let Some(old) = s.session.stream.take()
+    {
+        let _ = old.shutdown(Shutdown::Both);
     }
     if let Some(h) = reader {
         let _ = h.join();
@@ -358,13 +358,13 @@ fn client_loop(mut stream: TcpStream, peer: SocketAddr, shared: Arc<Mutex<Shared
             }
         }
     }
-    if let Ok(mut s) = shared.lock() {
-        if s.status.client == Some(peer) {
-            s.session = Session::default();
-            s.status.client = None;
-            s.status.client_open = None;
-            s.status.client_bitrate = None;
-        }
+    if let Ok(mut s) = shared.lock()
+        && s.status.client == Some(peer)
+    {
+        s.session = Session::default();
+        s.status.client = None;
+        s.status.client_open = None;
+        s.status.client_bitrate = None;
     }
 }
 

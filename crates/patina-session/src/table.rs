@@ -274,15 +274,15 @@ impl Table {
         if self.min.into_iter().chain(self.max).any(|l| !l.is_finite()) {
             return Err(format!("{}: limits must be numbers", self.id));
         }
-        if let (Some(lo), Some(hi)) = (self.min, self.max) {
-            if lo > hi {
-                return Err(format!("{}: min {lo} is above max {hi}", self.id));
-            }
+        if let (Some(lo), Some(hi)) = (self.min, self.max)
+            && lo > hi
+        {
+            return Err(format!("{}: min {lo} is above max {hi}", self.id));
         }
-        if let Some(g) = self.grid {
-            if !(g.scale.is_finite() && g.scale != 0.0 && g.offset.is_finite()) {
-                return Err(format!("{}: storage grid needs a finite, non-zero scale", self.id));
-            }
+        if let Some(g) = self.grid
+            && !(g.scale.is_finite() && g.scale != 0.0 && g.offset.is_finite())
+        {
+            return Err(format!("{}: storage grid needs a finite, non-zero scale", self.id));
         }
         self.values.iter().try_for_each(|v| self.check_value(*v))
     }

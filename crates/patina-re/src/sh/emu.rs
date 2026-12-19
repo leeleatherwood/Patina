@@ -686,7 +686,7 @@ impl Machine {
             }
             self.history.push_back(pc);
         }
-        if pc % 2 != 0 {
+        if !pc.is_multiple_of(2) {
             return Err(Stop::AddressError { at: pc, addr: pc });
         }
         // Code runs from the image, or from RAM the code has written (the chip allows both).
@@ -808,7 +808,7 @@ impl Machine {
     }
 
     fn read(&mut self, pc: u32, addr: u32, size: u8) -> Result<u32, Stop> {
-        if addr % u32::from(size) != 0 {
+        if !addr.is_multiple_of(u32::from(size)) {
             return Err(Stop::AddressError { at: pc, addr });
         }
         if !self.plain(addr, size)
@@ -869,7 +869,7 @@ impl Machine {
     }
 
     fn write(&mut self, pc: u32, addr: u32, size: u8, value: u32) -> Result<(), Stop> {
-        if addr % u32::from(size) != 0 {
+        if !addr.is_multiple_of(u32::from(size)) {
             return Err(Stop::AddressError { at: pc, addr });
         }
         if let Some(log) = &mut self.write_log {

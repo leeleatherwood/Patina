@@ -13,7 +13,7 @@ pub fn compact(bytes: &[u8]) -> String {
 /// Hex text, two digits a byte; white space between them is ignored. Empty text is no bytes.
 pub fn parse(text: &str) -> Result<Vec<u8>, String> {
     let digits: Vec<u8> = text.bytes().filter(|c| !c.is_ascii_whitespace()).collect();
-    if digits.len() % 2 != 0 {
+    if !digits.len().is_multiple_of(2) {
         return Err(format!("'{text}': an odd number of hex digits"));
     }
     digits

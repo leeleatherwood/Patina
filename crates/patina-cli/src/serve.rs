@@ -1,8 +1,13 @@
 //! `patina engine` and `patina mcp`.
 
-use std::{io, process::ExitCode, sync::Arc};
+use std::{
+    io,
+    process::{Child, Command, ExitCode, Stdio},
+    sync::Arc,
+    time::Duration,
+};
 
-use patina_engine::{Args, DEFAULT_PORT, Engine, Options, bridge, http::HttpServer, mcp};
+use patina_engine::{Args, DEFAULT_PORT, Engine, Options, bridge, http::HttpServer};
 
 use patina_vendor::Vendor;
 
@@ -69,22 +74,29 @@ pub fn cmd_engine(args: &[String], vendors: &[&dyn Vendor]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// For MCP clients that start a stdio server (Claude Desktop, command-configured clients).
-/// If an engine is running, relay to it so the session is shared. If not, host the engine in
-/// this process — its HTTP server included, so other clients can attach — for as
-/// long as this client stays connected.
-pub fn cmd_mcp(args: &[String], vendors: &[&dyn Vendor]) -> ExitCode {
+/// For MCP clients that start a stdio server (Claude Desktop, Claude Code, command-configured
+/// clients). Relays to the engine at the port, so the session is shared with the GUI and other
+/// clients. With no engine there, it starts one (`patina engine`, this program, with the same
+/// options) as a process of its own, and stops it when the client goes; with `--no-start` it
+/// only relays. An engine stopped meanwhile — to run a new build, say — is reconnected to, or
+/// started again, on the next request.
+pub fn cmd_mcp(args: &[String], _vendors: &[&dyn Vendor]) -> ExitCode {
     let mut port = DEFAULT_PORT;
     let mut host = true;
+    // The options the engine is started with: everything but the relay's own.
+    let mut engine_args: Vec<String> = Vec::new();
     let mut opts = Options::default();
-    let mut args = Args::new(args);
+    let mut it = Args::new(args);
     let parsed = (|| {
-        while let Some(a) = args.next() {
-            if opts.take(a, &mut args)? {
+        while let Some(a) = it.next() {
+            let before = it.position();
+            if opts.take(a, &mut it)? {
+                engine_args.push(a.to_string());
+                engine_args.extend(args[before..it.position()].iter().cloned());
                 continue;
             }
             match a {
-                "--port" => port = args.number(a)?,
+                "--port" => port = it.number(a)?,
                 "--no-start" => host = false,
                 other => return Err(format!("unknown mcp option '{other}'")),
             }
@@ -96,34 +108,65 @@ pub fn cmd_mcp(args: &[String], vendors: &[&dyn Vendor]) -> ExitCode {
     }
     // stdout carries the protocol: everything for people goes to stderr.
     let addr = format!("127.0.0.1:{port}");
-    let stdin = io::stdin();
-    let stdout = io::stdout();
-    let relay = |why: &str| {
-        eprintln!("patina mcp: {why}; relaying to the engine at {addr}");
-        match bridge::run(&addr, stdin.lock(), stdout.lock()) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => fail(e),
+    let mut child: Option<Child> = None;
+    let mut start = || {
+        if bridge::engine_alive(&addr) {
+            return true;
         }
+        if let Some(mut c) = child.take() {
+            let _ = c.kill();
+            let _ = c.wait();
+        }
+        let exe = match std::env::current_exe() {
+            Ok(e) => e,
+            Err(e) => {
+                eprintln!("patina mcp: cannot start the engine: {e}");
+                return false;
+            }
+        };
+        let spawned = Command::new(exe)
+            .arg("engine")
+            .args(["--port", &port.to_string()])
+            .args(&engine_args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::inherit())
+            .spawn();
+        match spawned {
+            Ok(c) => child = Some(c),
+            Err(e) => {
+                eprintln!("patina mcp: cannot start the engine: {e}");
+                return false;
+            }
+        }
+        // Opening the definitions and the journal takes a moment; an engine that cannot start
+        // (its port or its journal taken) ends at once, its reason on stderr.
+        for _ in 0..300 {
+            if bridge::engine_alive(&addr) {
+                eprintln!("patina mcp: started an engine at http://{addr}");
+                return true;
+            }
+            if let Some(Ok(Some(status))) = child.as_mut().map(Child::try_wait) {
+                eprintln!("patina mcp: the engine it started ended ({status})");
+                child = None;
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        eprintln!("patina mcp: the engine started at {addr} did not answer");
+        false
     };
-    if bridge::engine_alive(&addr) {
-        return relay("an engine is running");
+    eprintln!("patina mcp: relaying to the engine at {addr}");
+    let result = if host {
+        bridge::run(&addr, Some(&mut start), io::stdin().lock(), io::stdout().lock())
+    } else {
+        bridge::run(&addr, None, io::stdin().lock(), io::stdout().lock())
+    };
+    if let Some(mut c) = child {
+        let _ = c.kill();
+        let _ = c.wait();
     }
-    if !host {
-        return relay("--no-start");
-    }
-    let server = match HttpServer::bind(port) {
-        Ok(s) => s,
-        // Another client may have just started one.
-        Err(_) if bridge::engine_alive(&addr) => return relay("an engine started meanwhile"),
-        Err(e) => return fail(e),
-    };
-    let engine = match open(opts, vendors) {
-        Ok(e) => e,
-        Err(e) => return fail(e),
-    };
-    eprintln!("patina mcp: hosting the engine at http://{} (GUI at /) while this client is connected", server.addr);
-    let _running = server.spawn(engine.clone());
-    match mcp::serve_lines(&engine, stdin.lock(), stdout.lock()) {
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => fail(e),
     }

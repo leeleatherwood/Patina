@@ -386,7 +386,7 @@ pub fn flash_controller(
         return Err(FlashError::Untouched(format!("refused, nothing sent: {}", problems.join("; "))));
     }
     let t = Target { flash, backup: None };
-    if method.block(&t) == 0 || (flash.writes.1 - flash.writes.0) % method.block(&t) as u64 != 0 {
+    if method.block(&t) == 0 || !(flash.writes.1 - flash.writes.0).is_multiple_of(method.block(&t) as u64) {
         return Err(FlashError::Untouched(format!("the method's block size {} does not divide the write span", method.block(&t))));
     }
 
@@ -443,17 +443,17 @@ pub fn recover_controller(
         )));
     }
     let t = Target { flash, backup: None };
-    if method.block(&t) == 0 || (flash.writes.1 - flash.writes.0) % method.block(&t) as u64 != 0 {
+    if method.block(&t) == 0 || !(flash.writes.1 - flash.writes.0).is_multiple_of(method.block(&t) as u64) {
         return Err(FlashError::Untouched(format!("the method's block size {} does not divide the write span", method.block(&t))));
     }
     // A controller that still answers reads is not left in its loader: write it normally,
     // which reads a fresh backup.
-    if let Some((at, b)) = flash.matches.first() {
-        if method.read(ch, &t, *at, b.len() as u64, &mut |_| {}).is_ok() {
-            return Err(FlashError::Untouched(
-                "refused, nothing written: the controller answers reads, so it is not left in its loader; write it normally (a fresh backup is read)".into(),
-            ));
-        }
+    if let Some((at, b)) = flash.matches.first()
+        && method.read(ch, &t, *at, b.len() as u64, &mut |_| {}).is_ok()
+    {
+        return Err(FlashError::Untouched(
+            "refused, nothing written: the controller answers reads, so it is not left in its loader; write it normally (a fresh backup is read)".into(),
+        ));
     }
     let differ =
         (0..flash.size).filter(|&a| !(flash.writes.0..flash.writes.1).contains(&a) && !flash.is_kept(a) && backup[a as usize] != image[a as usize]).count();

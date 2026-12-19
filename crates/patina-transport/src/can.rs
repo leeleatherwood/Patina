@@ -92,7 +92,7 @@ pub trait CanChannel: Send {
 
 /// "500 kbit/s, listen-only" style summary.
 pub fn describe(config: &CanConfig) -> String {
-    let rate = if config.bitrate % 1000 == 0 { format!("{} kbit/s", config.bitrate / 1000) } else { format!("{} bit/s", config.bitrate) };
+    let rate = if config.bitrate.is_multiple_of(1000) { format!("{} kbit/s", config.bitrate / 1000) } else { format!("{} bit/s", config.bitrate) };
     let mode = match config.mode {
         CanMode::ListenOnly => "listen-only",
         CanMode::Normal => "normal (transmit enabled)",

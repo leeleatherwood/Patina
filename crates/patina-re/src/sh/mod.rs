@@ -54,14 +54,14 @@ pub fn decode(image: &Image, addr: u64) -> Option<Insn> {
 /// Decode the instruction at `addr` for `cpu`. An SH-2A instruction may be 4 bytes
 /// ([`Insn::size`]).
 pub fn decode_as(image: &Image, addr: u64, cpu: Cpu) -> Option<Insn> {
-    if addr % 2 != 0 {
+    if !addr.is_multiple_of(2) {
         return None;
     }
     let op = image.u16(addr)?;
-    if cpu == Cpu::Sh2a {
-        if let Some(i) = sh2a(image, addr, op) {
-            return Some(i);
-        }
+    if cpu == Cpu::Sh2a
+        && let Some(i) = sh2a(image, addr, op)
+    {
+        return Some(i);
     }
     let n = ((op >> 8) & 15) as Reg;
     let m = ((op >> 4) & 15) as Reg;
@@ -494,8 +494,8 @@ fn sh2a(image: &Image, addr: u64, op: u16) -> Option<Insn> {
         },
         0xf => match op & 0xff {
             _ if op == 0xf3fd => one("fschg".into(), Other),
-            0xbd if n % 2 == 0 => one(format!("fcnvds dr{n},fpul"), Other),
-            0xad if n % 2 == 0 => one(format!("fcnvsd fpul,dr{n}"), Other),
+            0xbd if n.is_multiple_of(2) => one(format!("fcnvds dr{n},fpul"), Other),
+            0xad if n.is_multiple_of(2) => one(format!("fcnvsd fpul,dr{n}"), Other),
             _ => None,
         },
         _ => None,

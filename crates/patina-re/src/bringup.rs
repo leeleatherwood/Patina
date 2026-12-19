@@ -320,6 +320,8 @@ pub struct Sent {
     pub first_ms: f64,
     pub period_ms: f64,
     pub last: Vec<u8>,
+    /// Each byte's value if it held it in every frame of the run, else `None`.
+    pub constant: Vec<Option<u8>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -390,8 +392,9 @@ fn masks(code: &[Insn]) -> Vec<u32> {
 /// A loop seen: (samples in it, first and last cycle, the reads it made while watched, its
 /// body's instruction addresses).
 type Seen = (u64, u64, u64, Vec<Access>, Vec<u32>);
-/// Frames of one identifier: (count, first and last cycle, last data).
-type Count = (usize, u64, u64, Vec<u8>);
+/// Frames of one identifier: (count, first and last cycle, last data, each byte's value while
+/// it has held one).
+type Count = (usize, u64, u64, Vec<u8>, Vec<Option<u8>>);
 
 /// Boot (or go on running) `t` for `ms` of emulated time, giving it `sends` (at ms, frame) on
 /// the way, and report what its board is missing.
@@ -420,13 +423,14 @@ pub fn observe(t: &mut dyn Target, ms: f64, sends: &[(f64, Frame)]) -> Report {
         reset_due_ms: w.reset_due.map(|c| (w.ms(c - start) * 100.0).round() / 100.0),
         sent: std::mem::take(&mut w.sent)
             .into_iter()
-            .map(|((bus, id), (count, first, last, data))| Sent {
+            .map(|((bus, id), (count, first, last, data, constant))| Sent {
                 bus,
                 id,
                 count,
                 first_ms: (w.ms(first - start) * 100.0).round() / 100.0,
                 period_ms: if count > 1 { (w.ms(last - first) / (count - 1) as f64 * 100.0).round() / 100.0 } else { 0.0 },
                 last: data,
+                constant,
             })
             .collect(),
     }
@@ -469,9 +473,10 @@ impl Watch {
     fn sample(&mut self, t: &mut dyn Target) {
         let cycle = t.cycle();
         for f in t.take_frames() {
-            let e = self.sent.entry((f.bus, f.id)).or_insert((0, cycle, cycle, Vec::new()));
+            let e = self.sent.entry((f.bus, f.id)).or_insert_with(|| (0, cycle, cycle, Vec::new(), f.data.iter().map(|&b| Some(b)).collect()));
             e.0 += 1;
             e.2 = cycle;
+            keep_constant(&mut e.4, &f.data);
             e.3 = f.data;
         }
         if let Some(span) = self.probing.take() {
@@ -683,6 +688,110 @@ fn feeds(t: &dyn Target, w: &Watch, end_cycle: u64) -> Option<Feeds> {
     })
 }
 
+/// One identifier a run sent, beside the same identifier in a capture of a real vehicle's bus.
+#[derive(Debug, Clone, Serialize)]
+pub struct Against {
+    pub bus: usize,
+    pub id: u32,
+    pub period_ms: f64,
+    /// The median gap between the capture's frames.
+    pub capture_period_ms: f64,
+    pub len: usize,
+    pub capture_len: usize,
+    /// Each byte as the run sent it: its value when it never changed, `..` when it did.
+    pub bytes: String,
+    /// The same of the capture.
+    pub capture_bytes: String,
+    /// Byte positions where the two disagree: both constant with different values, or one
+    /// constant and the other changing.
+    pub differ: Vec<usize>,
+}
+
+/// A run's frames against a capture of the real vehicle's bus ([`against_capture`]).
+#[derive(Debug, Clone, Serialize)]
+pub struct CaptureComparison {
+    pub capture_frames: usize,
+    pub capture_seconds: f64,
+    /// Identifiers both carry.
+    pub compared: Vec<Against>,
+    /// Identifiers the run sent that the capture never carries: (bus, id).
+    pub not_in_capture: Vec<(usize, u32)>,
+    /// Identifiers the capture carries that the run never sent, with their period (ms): other
+    /// modules' messages, or ones the controller sends only on a board or in a state the run
+    /// did not give it.
+    pub capture_only: Vec<(u32, f64)>,
+}
+
+/// Each byte's value while every frame so far has held it: a byte that changes in `frame`, or
+/// that one frame has and another lacks, is no longer constant.
+fn keep_constant(constant: &mut Vec<Option<u8>>, frame: &[u8]) {
+    constant.resize(constant.len().max(frame.len()), None);
+    for (k, c) in constant.iter_mut().enumerate() {
+        if frame.get(k).copied() != *c {
+            *c = None;
+        }
+    }
+}
+
+/// Each byte's value if it holds it in every one of `frames`, else `None`.
+fn constant_bytes<'a>(mut frames: impl Iterator<Item = &'a [u8]>) -> Vec<Option<u8>> {
+    let Some(first) = frames.next() else { return Vec::new() };
+    let mut c = first.iter().map(|&b| Some(b)).collect();
+    frames.for_each(|f| keep_constant(&mut c, f));
+    c
+}
+
+/// Constant bytes as text: `4F 44 .. 00`.
+fn byte_pattern(c: &[Option<u8>]) -> String {
+    c.iter().map(|b| b.map_or("..".to_string(), |b| format!("{b:02X}"))).collect::<Vec<_>>().join(" ")
+}
+
+/// Compare what a run sent ([`Report::sent`]) with a capture of a real vehicle's bus (frames
+/// with their time in seconds, as [`patina_core::can::read_candump`] reads them): for each
+/// identifier both carry, the periods, the lengths and the bytes that hold one value in each.
+/// Identifiers are matched whatever bus the run sent them on: a capture is of one bus.
+pub fn against_capture(sent: &[Sent], capture: &[(f64, patina_core::CanFrame)]) -> CaptureComparison {
+    let mut by: BTreeMap<u32, Vec<&(f64, patina_core::CanFrame)>> = BTreeMap::new();
+    for f in capture {
+        by.entry(f.1.id).or_default().push(f);
+    }
+    let period = |fs: &[&(f64, patina_core::CanFrame)]| {
+        let mut gaps: Vec<f64> = fs.windows(2).map(|w| (w[1].0 - w[0].0) * 1000.0).collect();
+        gaps.sort_by(f64::total_cmp);
+        gaps.get(gaps.len() / 2).map_or(0.0, |g| (g * 100.0).round() / 100.0)
+    };
+    let mut compared = Vec::new();
+    let mut not_in_capture = Vec::new();
+    for s in sent {
+        let Some(fs) = by.get(&s.id) else {
+            not_in_capture.push((s.bus, s.id));
+            continue;
+        };
+        let cap = constant_bytes(fs.iter().map(|f| f.1.payload()));
+        let n = s.constant.len().max(cap.len());
+        let differ = (0..n)
+            .filter(|&k| {
+                let (a, b) = (s.constant.get(k).copied().flatten(), cap.get(k).copied().flatten());
+                a != b || k >= s.constant.len() || k >= cap.len()
+            })
+            .collect();
+        compared.push(Against {
+            bus: s.bus,
+            id: s.id,
+            period_ms: s.period_ms,
+            capture_period_ms: period(fs),
+            len: s.last.len(),
+            capture_len: fs.last().map_or(0, |f| f.1.payload().len()),
+            bytes: byte_pattern(&s.constant),
+            capture_bytes: byte_pattern(&cap),
+            differ,
+        });
+    }
+    let capture_only = by.iter().filter(|(id, _)| !sent.iter().any(|s| s.id == **id)).map(|(id, fs)| (*id, period(fs))).collect();
+    let (first, last) = (capture.first().map_or(0.0, |f| f.0), capture.last().map_or(0.0, |f| f.0));
+    CaptureComparison { capture_frames: capture.len(), capture_seconds: ((last - first) * 100.0).round() / 100.0, compared, not_in_capture, capture_only }
+}
+
 /// Ask the controller for its OBD-II trouble codes on its diagnostic wire: `service` 0x03
 /// (stored) or 0x07 (pending), functionally addressed, waiting up to `wait_ms` of emulated
 /// time. The codes as their two bytes, by the answering node; an error when none answered.
@@ -736,8 +845,8 @@ pub fn ask_codes(t: &mut dyn Target, service: u8, wait_ms: f64) -> Result<Vec<(u
                 }
                 answered = true;
                 // CAN answers carry a count after the service byte.
-                for c in p.get(2..).unwrap_or(&[]).chunks_exact(2) {
-                    if c != [0, 0] {
+                for c in p.get(2..).unwrap_or(&[]).as_chunks::<2>().0 {
+                    if *c != [0, 0] {
                         codes.push((id, [c[0], c[1]]));
                     }
                 }
@@ -755,8 +864,8 @@ pub fn ask_codes(t: &mut dyn Target, service: u8, wait_ms: f64) -> Result<Vec<(u
                     }
                     answered = true;
                     // Three codes a frame (no count), padded with zeros, then the CRC.
-                    for c in f.data[1..f.data.len().saturating_sub(1).max(1)].chunks_exact(2) {
-                        if c != [0, 0] {
+                    for c in f.data[1..f.data.len().saturating_sub(1).max(1)].as_chunks::<2>().0 {
+                        if *c != [0, 0] {
                             codes.push((f.id & 0xff, [c[0], c[1]]));
                         }
                     }
@@ -848,4 +957,41 @@ pub fn trace(t: &mut dyn Target, from: u32, len: u32, reads: bool, ms: f64, send
     }
     collect(t);
     Trace { ms: to_ms(t.cycle()), stop, accesses: all, total, by_code: by.into_iter().map(|((pc, w), (n, a, b))| (pc, w, n, a, b)).collect() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use patina_core::CanFrame;
+
+    fn sent(id: u32, constant: &[Option<u8>]) -> Sent {
+        Sent { bus: 1, id, count: 10, first_ms: 0.0, period_ms: 10.0, last: constant.iter().map(|b| b.unwrap_or(0)).collect(), constant: constant.to_vec() }
+    }
+
+    #[test]
+    fn constant_bytes_drop_what_changes() {
+        let c = constant_bytes([&[1u8, 2, 3][..], &[1, 5, 3], &[1, 2]].into_iter());
+        assert_eq!(c, [Some(1), None, None]);
+        assert_eq!(byte_pattern(&c), "01 .. ..");
+    }
+
+    #[test]
+    fn a_run_against_a_capture() {
+        let capture: Vec<(f64, CanFrame)> = (0..5)
+            .flat_map(|k| {
+                let t = f64::from(k) * 0.01;
+                [(t, CanFrame::new(0x160, &[0x4F, k as u8, 0])), (t + 0.001, CanFrame::new(0x174, &[0xAA]))]
+            })
+            .collect();
+        let run = [sent(0x160, &[Some(0x4F), Some(7), Some(0)]), sent(0x22B, &[Some(2)])];
+        let r = against_capture(&run, &capture);
+        assert_eq!(r.capture_frames, 10);
+        assert_eq!(r.compared.len(), 1);
+        let a = &r.compared[0];
+        assert_eq!((a.capture_period_ms, a.capture_len), (10.0, 3));
+        assert_eq!((a.bytes.as_str(), a.capture_bytes.as_str()), ("4F 07 00", "4F .. 00"));
+        assert_eq!(a.differ, [1]);
+        assert_eq!(r.not_in_capture, [(1, 0x22B)]);
+        assert_eq!(r.capture_only, [(0x174, 10.0)]);
+    }
 }

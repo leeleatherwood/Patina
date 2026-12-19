@@ -299,7 +299,7 @@ impl Machine {
     fn read(&mut self, addr: u32, size: Size) -> Result<u32, Stop> {
         let addr = addr & ADDR;
         let n = size.bytes();
-        if n > 1 && addr % 2 != 0 {
+        if n > 1 && !addr.is_multiple_of(2) {
             return Err(Stop::AddressError { at: self.cur, addr });
         }
         if let Some(i) = self.device(addr) {
@@ -353,7 +353,7 @@ impl Machine {
             log.insert((self.cur, addr));
         }
         let n = size.bytes();
-        if n > 1 && addr % 2 != 0 {
+        if n > 1 && !addr.is_multiple_of(2) {
             return Err(Stop::AddressError { at: self.cur, addr });
         }
         let value = value & size.mask();
@@ -568,7 +568,7 @@ impl Machine {
             }
             self.history.push_back(pc);
         }
-        if pc % 2 != 0 {
+        if !pc.is_multiple_of(2) {
             return Err(Stop::AddressError { at: pc, addr: pc });
         }
         let (op, len) = self.fetch_op(pc)?;

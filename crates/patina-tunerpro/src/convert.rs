@@ -220,14 +220,14 @@ impl Xdf {
         let _ = writeln!(s, "[calibration]");
         let _ = writeln!(s, "size = {size:#x}");
         let _ = writeln!(s, "endian = \"{}\"", if little { "little" } else { "big" });
-        if let (Some(m), Some(i)) = (map, &image_id) {
-            if let Some(mi) = &m.id {
-                let format = match mi.format {
-                    IdFormat::Ascii => "ascii",
-                    IdFormat::Number => "number",
-                };
-                let _ = writeln!(s, "id = {{ at = {:#x}, len = {}, format = \"{format}\", known = [{}] }}", mi.at, mi.len, q(i));
-            }
+        if let (Some(m), Some(i)) = (map, &image_id)
+            && let Some(mi) = &m.id
+        {
+            let format = match mi.format {
+                IdFormat::Ascii => "ascii",
+                IdFormat::Number => "number",
+            };
+            let _ = writeln!(s, "id = {{ at = {:#x}, len = {}, format = \"{format}\", known = [{}] }}", mi.at, mi.len, q(i));
         }
         if let Some(m) = map.filter(|m| !m.signature.is_empty()) {
             let list: Vec<String> = m.signature.iter().map(|(at, b)| format!("{{ at = {at:#x}, bytes = \"{}\" }}", patina_core::hex::compact(b))).collect();

@@ -492,10 +492,11 @@ impl Session {
                 self.inputs.pedal
             }
         };
-        if let (Some(after), Some(e)) = (self.release_after, self.sim.engine.as_ref()) {
-            if self.sim.machine.cycle >= after && e.rpm > CAUGHT_RPM {
-                self.stop_cranking();
-            }
+        if let (Some(after), Some(e)) = (self.release_after, self.sim.engine.as_ref())
+            && self.sim.machine.cycle >= after
+            && e.rpm > CAUGHT_RPM
+        {
+            self.stop_cranking();
         }
         let cranking = self.sim.machine.cycle < self.crank_until;
         if let Some(e) = self.sim.engine.as_mut() {

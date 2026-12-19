@@ -361,7 +361,7 @@ fn stdio_bridge_relays_to_the_engine() {
     .join("\n")
         + "\nnot json\n";
     let mut out = Vec::new();
-    bridge::run(&addr, Cursor::new(input), &mut out).unwrap();
+    bridge::run(&addr, None, Cursor::new(input), &mut out).unwrap();
     let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(lines.len(), 4, "three answers and one parse error");
     assert_eq!(lines[0]["id"], 1);
@@ -374,15 +374,149 @@ fn stdio_bridge_relays_to_the_engine() {
     assert!(st.state().clients.values().any(|c| c.label == "claude-desktop" && !c.connected));
 }
 
+/// Input lines for the bridge, with `hook` run just before line `before` is read: by then the
+/// bridge has answered every earlier line.
+struct Scripted<F: FnMut()> {
+    lines: std::collections::VecDeque<String>,
+    read: usize,
+    before: usize,
+    hook: Option<F>,
+    buf: Vec<u8>,
+}
+
+impl<F: FnMut()> std::io::Read for Scripted<F> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        if self.buf.is_empty() {
+            if self.read == self.before
+                && let Some(mut h) = self.hook.take()
+            {
+                h();
+            }
+            let Some(l) = self.lines.pop_front() else { return Ok(0) };
+            self.read += 1;
+            self.buf = format!("{l}\n").into_bytes();
+        }
+        let n = out.len().min(self.buf.len());
+        out[..n].copy_from_slice(&self.buf[..n]);
+        self.buf.drain(..n);
+        Ok(n)
+    }
+}
+
+#[test]
+fn bridge_reconnects_when_the_engine_restarts() {
+    let running = HttpServer::bind(0).unwrap().spawn(engine());
+    let addr = running.addr;
+    let mut running = Some(running);
+    let lines = [
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "clientInfo": { "name": "claude-code" } } }),
+        json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "ping" }),
+        json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "list_tables", "arguments": {} } }),
+    ];
+    // Before the tool call: the engine stops and a new one starts on the same port (a new
+    // build, the GUI opened again), which knows nothing of the bridge's session.
+    let second = engine();
+    let restart = {
+        let second = second.clone();
+        move || {
+            drop(running.take());
+            // The listener lets go of the port shortly after the server stops.
+            let server = (0..50)
+                .find_map(|_| {
+                    HttpServer::bind(addr.port()).ok().or_else(|| {
+                        std::thread::sleep(std::time::Duration::from_millis(100));
+                        None
+                    })
+                })
+                .expect("the port comes free");
+            // Kept running for the rest of the test.
+            std::mem::forget(server.spawn(second.clone()));
+        }
+    };
+    let input = Scripted { lines: lines.iter().map(Value::to_string).collect(), read: 0, before: 3, hook: Some(restart), buf: Vec::new() };
+    let mut out = Vec::new();
+    bridge::run(&addr.to_string(), None, std::io::BufReader::new(input), &mut out).unwrap();
+    let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(lines.len(), 4, "{lines:?}");
+    assert_eq!(lines[1]["id"], 2);
+    assert_eq!(lines[2]["method"], "notifications/tools/list_changed", "the client is told its tools may have changed");
+    assert_eq!(lines[3]["id"], 3);
+    assert_eq!(lines[3]["result"]["structuredContent"]["tables"].as_array().unwrap().len(), demo_tables(), "answered by the new engine");
+    assert!(
+        second.session().state().clients.values().any(|c| c.label == "claude-code"),
+        "the bridge opened a session on the new engine with the client's own name"
+    );
+}
+
+#[test]
+fn bridge_starts_an_engine_when_none_answers() {
+    // A port nothing listens on.
+    let port = HttpServer::bind(0).unwrap().addr.port();
+    let addr = format!("127.0.0.1:{port}");
+    let mut started = 0;
+    let mut start = || {
+        started += 1;
+        let server = (0..50)
+            .find_map(|_| {
+                HttpServer::bind(port).ok().or_else(|| {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    None
+                })
+            })
+            .expect("the port is free");
+        std::mem::forget(server.spawn(engine()));
+        true
+    };
+    let input = [
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "clientInfo": { "name": "claude-code" } } }),
+        json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "list_tables", "arguments": {} } }),
+    ]
+    .iter()
+    .map(Value::to_string)
+    .collect::<Vec<_>>()
+    .join("\n");
+    let mut out = Vec::new();
+    bridge::run(&addr, Some(&mut start), Cursor::new(input), &mut out).unwrap();
+    assert_eq!(started, 1, "started once, then reached");
+    let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert_eq!(lines[0]["result"]["serverInfo"]["name"], "patina");
+    assert_eq!(lines[1]["result"]["structuredContent"]["tables"].as_array().unwrap().len(), demo_tables());
+}
+
 #[test]
 fn bridge_without_an_engine_answers_with_an_error() {
     let input = json!({ "jsonrpc": "2.0", "id": 7, "method": "ping" }).to_string();
     let mut out = Vec::new();
     // Port 9 (discard) on localhost: nothing listens there.
-    bridge::run("127.0.0.1:9", Cursor::new(input), &mut out).unwrap();
+    bridge::run("127.0.0.1:9", None, Cursor::new(input), &mut out).unwrap();
     let v: Value = serde_json::from_slice(&out).unwrap();
     assert_eq!(v["id"], 7);
     assert!(v["error"]["message"].as_str().unwrap().contains("patina engine"));
+}
+
+#[test]
+fn one_engine_per_journal() {
+    let dir = std::env::temp_dir().join(format!("patina-engine-lock-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let journal = dir.join("session.jsonl");
+    let open = || Engine::new(Library::load(repo().join("defs")).unwrap(), patina_vendor::behaviors(&[&patina_nissan::Nissan]), Some(journal.clone()));
+    let first = open().unwrap();
+    let err = open().err().expect("a second engine on the same journal is refused");
+    assert!(err.contains("in use by another Patina engine"), "{err}");
+    drop(first);
+    // The journal's writer lets go of the file as the first engine's session ends.
+    let again = (0..50).find_map(|_| {
+        open().ok().or_else(|| {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            None
+        })
+    });
+    assert!(again.is_some(), "free again once the first engine has ended");
+    drop(again);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

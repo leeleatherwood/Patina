@@ -61,6 +61,7 @@ its `.patina/`:
 | In `.patina/` | What |
 |---|---|
 | `session.jsonl` | the session journal (the engine resumes from it) |
+| `session.jsonl.lock` | held by the engine keeping the journal: one engine per project |
 | `backups/` | the images a flash reads first and keeps |
 | `ecus/<name>/` | a simulated controller's EEPROM and RAM between runs |
 | `captures/` | the bench's saved captures |

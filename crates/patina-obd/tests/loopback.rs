@@ -37,10 +37,11 @@ fn respond(ch: &mut dyn CanChannel, payload: &[u8]) {
     // Wait for the tester's flow-control frame on FC.
     let deadline = std::time::Instant::now() + Duration::from_millis(500);
     loop {
-        if let Ok(Some(r)) = ch.recv(Duration::from_millis(50)) {
-            if r.frame.id == FC && r.frame.payload().first() == Some(&0x30) {
-                break;
-            }
+        if let Ok(Some(r)) = ch.recv(Duration::from_millis(50))
+            && r.frame.id == FC
+            && r.frame.payload().first() == Some(&0x30)
+        {
+            break;
         }
         if std::time::Instant::now() >= deadline {
             panic!("fake ECU never got flow control");

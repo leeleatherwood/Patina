@@ -420,10 +420,10 @@ impl Board32 {
             }
         }
         for s in [&io.output_speed, &io.input_speed].into_iter().flatten() {
-            if let Some(f) = &s.frequency {
-                if !self.frequencies.iter().any(|x| &x.name == f) {
-                    return Err(format!("a speed sensor on frequency input '{f}', which the board does not have"));
-                }
+            if let Some(f) = &s.frequency
+                && !self.frequencies.iter().any(|x| &x.name == f)
+            {
+                return Err(format!("a speed sensor on frequency input '{f}', which the board does not have"));
             }
         }
         if self.engine.is_none() {
@@ -612,10 +612,10 @@ impl Rig32 {
             self.turn();
             self.drive((self.machine.cycle - at) as f64 / ips);
             // The key off: the sensors read the engine's supply, the switch passes none.
-            if let (false, Some(ch)) = (self.key_on, self.ignition) {
-                if let Some(a) = self.chip.borrow_mut().analog.get_mut(ch) {
-                    *a = 0;
-                }
+            if let (false, Some(ch)) = (self.key_on, self.ignition)
+                && let Some(a) = self.chip.borrow_mut().analog.get_mut(ch)
+            {
+                *a = 0;
             }
             if stop != Stop::StepLimit {
                 return stop;
@@ -844,10 +844,8 @@ impl Rig32 {
     /// supply again. A board without an ignition input sees no change.
     pub fn key(&mut self, on: bool) {
         let Some(ch) = self.ignition else { return };
-        if !on {
-            if let Some(e) = self.engine.as_mut() {
-                e.controls.starter = false;
-            }
+        if !on && let Some(e) = self.engine.as_mut() {
+            e.controls.starter = false;
         }
         let mut chip = self.chip.borrow_mut();
         if let Some(a) = chip.analog.get_mut(ch) {

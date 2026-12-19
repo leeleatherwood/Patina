@@ -150,15 +150,15 @@ impl Drivetrain {
         let t = &self.spec.transmission;
         let sol = t.solenoids.as_ref().expect("checked in new");
         // The solenoids select a gear (a combination no gear has leaves the last one).
-        if let Some(g) = sol.gear(solenoids) {
-            if g != self.gear {
-                let from = self.ratio();
-                if self.valve() == Valve::Forward {
-                    self.shifts.push((self.seconds, self.gear, g));
-                }
-                self.gear = g;
-                self.shift = Some(Shift { from: if from > 0.0 { from } else { t.ratio(g) }, left_s: sol.shift_time_ms / 1000.0 });
+        if let Some(g) = sol.gear(solenoids)
+            && g != self.gear
+        {
+            let from = self.ratio();
+            if self.valve() == Valve::Forward {
+                self.shifts.push((self.seconds, self.gear, g));
             }
+            self.gear = g;
+            self.shift = Some(Shift { from: if from > 0.0 { from } else { t.ratio(g) }, left_s: sol.shift_time_ms / 1000.0 });
         }
         if let Some(s) = self.shift.as_mut() {
             s.left_s -= dt;

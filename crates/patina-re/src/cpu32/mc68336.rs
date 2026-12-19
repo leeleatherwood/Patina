@@ -265,17 +265,17 @@ impl Dlc {
 
     /// Move the next frame to receive into the FIFO, when it is empty.
     fn fill(&mut self) {
-        if self.rx.is_empty() {
-            if let Some((f, code)) = self.receive.pop_front() {
-                // Receive state in bits 7–5: 2 a data byte of a frame received whole, then 7 its
-                // completion code (bit 7 set: an error). The firmware reads them so
-                // (handler 0x85d6e on the 2004 LQ4) [I: state numbers from the firmware and
-                // PCM Hammer, not a data sheet].
-                for b in f {
-                    self.rx.push_back((2, b));
-                }
-                self.rx.push_back((7, code));
+        if self.rx.is_empty()
+            && let Some((f, code)) = self.receive.pop_front()
+        {
+            // Receive state in bits 7–5: 2 a data byte of a frame received whole, then 7 its
+            // completion code (bit 7 set: an error). The firmware reads them so
+            // (handler 0x85d6e on the 2004 LQ4) [I: state numbers from the firmware and
+            // PCM Hammer, not a data sheet].
+            for b in f {
+                self.rx.push_back((2, b));
             }
+            self.rx.push_back((7, code));
         }
     }
 
@@ -614,19 +614,19 @@ impl Mc68336 {
     }
 
     fn qsm_tick(&mut self, cycle: u64) {
-        if let Some(t) = self.qsm.done_at {
-            if cycle >= t {
-                self.qsm.done_at = None;
-                self.qsm.regs[0x1f] |= 0x80;
-                let spcr2 = self.spcr2();
-                if self.qsm.regs[0x1e] & 1 != 0 {
-                    self.qsm.regs[0x1f] |= 0x20;
-                } else if spcr2 & 0x4000 != 0 && self.qsm.regs[0x1a] & 0x80 != 0 {
-                    // Wraparound: start again at NEWQP (WRTO 0) or 0.
-                    self.start_queue(cycle);
-                } else {
-                    self.qsm.regs[0x1a] &= 0x7f;
-                }
+        if let Some(t) = self.qsm.done_at
+            && cycle >= t
+        {
+            self.qsm.done_at = None;
+            self.qsm.regs[0x1f] |= 0x80;
+            let spcr2 = self.spcr2();
+            if self.qsm.regs[0x1e] & 1 != 0 {
+                self.qsm.regs[0x1f] |= 0x20;
+            } else if spcr2 & 0x4000 != 0 && self.qsm.regs[0x1a] & 0x80 != 0 {
+                // Wraparound: start again at NEWQP (WRTO 0) or 0.
+                self.start_queue(cycle);
+            } else {
+                self.qsm.regs[0x1a] &= 0x7f;
             }
         }
     }
@@ -834,7 +834,7 @@ impl Mc68336 {
         match off {
             0x200..=0x3ff => {
                 let w = self.qadc_read((off - 0x200) & !1);
-                if off % 2 == 0 { (w >> 8) as u8 } else { w as u8 }
+                if off.is_multiple_of(2) { (w >> 8) as u8 } else { w as u8 }
             }
             0x600..=0x60f => match off - 0x600 {
                 0x00 => self.dlc.config,
@@ -850,7 +850,7 @@ impl Mc68336 {
             0xd00..=0xd4f => self.qsm.ram[off - 0xd00],
             0xe00..=0xfff => {
                 let w = self.tpu_read((off - 0xe00) & !1);
-                if off % 2 == 0 { (w >> 8) as u8 } else { w as u8 }
+                if off.is_multiple_of(2) { (w >> 8) as u8 } else { w as u8 }
             }
             _ => {
                 self.unknown.entry(a).or_default().0 += 1;
@@ -878,7 +878,7 @@ impl Mc68336 {
             0x200..=0x3ff => {
                 let o = (off - 0x200) & !1;
                 let w = self.qadc_read(o);
-                let w = if off % 2 == 0 { (w & 0xff) | u16::from(v) << 8 } else { (w & 0xff00) | u16::from(v) };
+                let w = if off.is_multiple_of(2) { (w & 0xff) | u16::from(v) << 8 } else { (w & 0xff00) | u16::from(v) };
                 self.qadc_write(o, w);
             }
             0x600..=0x60f => match off - 0x600 {
@@ -896,9 +896,9 @@ impl Mc68336 {
             0xe00..=0xfff => {
                 let o = (off - 0xe00) & !1;
                 let w = self.tpu_read(o);
-                let w = if off % 2 == 0 { (w & 0xff) | u16::from(v) << 8 } else { (w & 0xff00) | u16::from(v) };
+                let w = if off.is_multiple_of(2) { (w & 0xff) | u16::from(v) << 8 } else { (w & 0xff00) | u16::from(v) };
                 // A byte write to HSRR requests only the channels in that byte.
-                let w = if o == 0x18 || o == 0x1a { if off % 2 == 0 { u16::from(v) << 8 } else { u16::from(v) } } else { w };
+                let w = if o == 0x18 || o == 0x1a { if off.is_multiple_of(2) { u16::from(v) << 8 } else { u16::from(v) } } else { w };
                 self.tpu_write(o, w, cycle);
             }
             _ => {
@@ -910,17 +910,17 @@ impl Mc68336 {
 
     fn advance(&mut self, cycle: u64) {
         self.cycle = cycle;
-        if let Some(t) = self.pit_next {
-            if cycle >= t {
-                self.pit_pending = true;
-                self.pit_count += 1;
-                let p = self.pit_period().unwrap_or(u64::MAX / 4);
-                let mut n = t + p;
-                if n <= cycle {
-                    n = cycle + p;
-                }
-                self.pit_next = Some(n);
+        if let Some(t) = self.pit_next
+            && cycle >= t
+        {
+            self.pit_pending = true;
+            self.pit_count += 1;
+            let p = self.pit_period().unwrap_or(u64::MAX / 4);
+            let mut n = t + p;
+            if n <= cycle {
+                n = cycle + p;
             }
+            self.pit_next = Some(n);
         }
         self.qsm_tick(cycle);
         self.dlc.settle(cycle);

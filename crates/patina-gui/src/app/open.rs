@@ -63,12 +63,11 @@ impl App {
             let _ = self.dock.set_active_tab(path);
             self.dock.set_focused_node_and_surface(path.node_path());
         }
-        if cells.is_some() {
-            if let Some((_, tab)) = self.dock.find_active_focused() {
-                if let Some(t) = tab.as_table_mut() {
-                    t.select(cells);
-                }
-            }
+        if cells.is_some()
+            && let Some((_, tab)) = self.dock.find_active_focused()
+            && let Some(t) = tab.as_table_mut()
+        {
+            t.select(cells);
         }
     }
 

@@ -369,7 +369,7 @@ impl Obd {
             let bits = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
             for i in 0..32 {
                 let pid = base + 1 + i as u8;
-                if bits & (1 << (31 - i)) != 0 && pid % 0x20 != 0 && pid != 0x02 {
+                if bits & (1 << (31 - i)) != 0 && !pid.is_multiple_of(0x20) && pid != 0x02 {
                     pids.push(pid);
                 }
             }
@@ -506,7 +506,7 @@ impl Obd {
                 let pid = base + 1 + i as u8;
                 // Bit set means supported; but the 0x20/0x40/… positions are the "next bitmap"
                 // markers, not data PIDs, so leave them out of the data list.
-                if bits & (1 << (31 - i)) != 0 && pid % 0x20 != 0 {
+                if bits & (1 << (31 - i)) != 0 && !pid.is_multiple_of(0x20) {
                     found.push(pid);
                 }
             }

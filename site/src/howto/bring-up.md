@@ -145,6 +145,10 @@ the image for a stretch of emulated time and reports, in one call:
 - **Gaps between watchdog feeds.** The first feed after a reset can come much later than the
   running interval.
 - **Frames sent per identifier, and the trouble codes** the controller reports at the end.
+- **Against the real vehicle**, with `capture` (a candump log of its bus): each identifier sent
+  beside the same identifier in the log, with period, length and the bytes that hold one value
+  in each, the positions that disagree, and the log's identifiers the run never sent (other
+  modules, or what the board lacks).
 
 In a simulation session, `sim_probe` `writes` and `reads` show which code writes or reads a
 variable or a register at run time, with its value. Counting the reads and writes per address

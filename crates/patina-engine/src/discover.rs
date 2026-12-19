@@ -1009,7 +1009,7 @@ use patina_re::sh::emu;
 /// Bytes given as hex text ("00a1ff").
 fn hex_text(h: &str, what: &str) -> Result<Vec<u8>, String> {
     let h: String = h.chars().filter(|c| !c.is_whitespace()).collect();
-    if h.len() % 2 != 0 {
+    if !h.len().is_multiple_of(2) {
         return Err(format!("{what}: an even number of hex digits"));
     }
     (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16)).collect::<Result<_, _>>().map_err(|_| format!("{what}: bytes are hex text"))
@@ -1432,12 +1432,21 @@ pub fn check_board(e: &crate::Engine, args: &Value) -> Result<Value, String> {
         /// SH7058 timers (ATU channels by name, e.g. "1B") to take off the chip.
         without_timers: Option<Vec<String>>,
         codes: Option<bool>,
+        /// A candump log of the real vehicle's bus to compare the frames sent with.
+        capture: Option<String>,
     }
     let a: A = parse(args)?;
     let ms = a.duration_ms.unwrap_or(2000.0);
     if !(1.0..=60_000.0).contains(&ms) {
         return Err("duration_ms: 1 to 60000".into());
     }
+    let capture = match &a.capture {
+        Some(path) => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("capture {path}: {e}"))?;
+            Some(patina_core::can::read_candump(&text).map_err(|e| format!("capture {path}: {e}"))?)
+        }
+        None => None,
+    };
     let image = load_image(&a.image)?;
     let removed = a.without_timers.unwrap_or_default();
     let (mut t, board) = target(&e.library, &image, a.board.as_deref(), &removed)?;
@@ -1466,6 +1475,25 @@ pub fn check_board(e: &crate::Engine, args: &Value) -> Result<Value, String> {
         Value::Null
     };
     let t = t.as_ref();
+    let capture = capture.map(|c| {
+        let c = bringup::against_capture(&r.sent, &c);
+        json!({
+            "frames": c.capture_frames,
+            "seconds": c.capture_seconds,
+            "compared": c.compared.iter().map(|x| json!({
+                "frame": frame_id(t, x.bus, x.id),
+                "period_ms": x.period_ms,
+                "capture_period_ms": x.capture_period_ms,
+                "len": x.len,
+                "capture_len": x.capture_len,
+                "bytes": x.bytes,
+                "capture_bytes": x.capture_bytes,
+                "differ": x.differ,
+            })).collect::<Vec<_>>(),
+            "not_in_capture": c.not_in_capture.iter().map(|(bus, id)| frame_id(t, *bus, *id)).collect::<Vec<_>>(),
+            "capture_only": c.capture_only.iter().map(|(id, p)| json!({ "id": hex(u64::from(*id)), "period_ms": p })).collect::<Vec<_>>(),
+        })
+    });
     let vec = |v: &bringup::Vector| json!({ "vbr": hex(u64::from(v.vbr)), "vector": v.vector, "handler": hex(u64::from(v.handler)), "taken": v.taken });
     let reg = |x: &bringup::Register| json!({ "address": hex(u64::from(x.addr)), "reads": x.reads, "writes": x.writes, "unit": x.unit });
     Ok(json!({
@@ -1511,7 +1539,8 @@ pub fn check_board(e: &crate::Engine, args: &Value) -> Result<Value, String> {
             "last": patina_core::hex::compact(&s.last),
         })).collect::<Vec<_>>(),
         "codes": codes,
-        "notes": "spins: loops the CPU was sampled in (every 0.05 ms), most time first; a poll whose address is an unmodelled register waits on hardware the board lacks. never_taken: vectors whose handler is the vector's own (not a default shared by more than three) and whose interrupt never came: a source not modelled or not raised. unmodelled_registers: peripheral registers the chip model keeps as plain storage. watchdog: gaps between the board watchdog's feeds (SH7058: its feed pin; CPU32: the software watchdog's service). codes: OBD-II modes 03 / 07 asked on the diagnostic wire after the run.",
+        "capture": capture,
+        "notes": "spins: loops the CPU was sampled in (every 0.05 ms), most time first; a poll whose address is an unmodelled register waits on hardware the board lacks. never_taken: vectors whose handler is the vector's own (not a default shared by more than three) and whose interrupt never came: a source not modelled or not raised. unmodelled_registers: peripheral registers the chip model keeps as plain storage. watchdog: gaps between the board watchdog's feeds (SH7058: its feed pin; CPU32: the software watchdog's service). codes: OBD-II modes 03 / 07 asked on the diagnostic wire after the run. capture (with a capture given): each identifier the run sent beside the same identifier in the real vehicle's log — period, length, and bytes as each carries them (a value that never changed, .. one that did); differ lists the byte positions that disagree. capture_only: identifiers the log has and the run never sent (other modules, or a board or state the run lacks).",
     }))
 }
 

@@ -84,10 +84,10 @@ impl VendorDiagnostics for Consult {
             if NAMED.iter().any(|p| p.did == did) {
                 continue;
             }
-            if let Ok(raw) = obd.read_did(did) {
-                if !raw.is_empty() {
-                    out.push(EnhancedReading { id: format!("DID {did:04X}"), name: None, unit: "", value: None, raw });
-                }
+            if let Ok(raw) = obd.read_did(did)
+                && !raw.is_empty()
+            {
+                out.push(EnhancedReading { id: format!("DID {did:04X}"), name: None, unit: "", value: None, raw });
             }
         }
         out

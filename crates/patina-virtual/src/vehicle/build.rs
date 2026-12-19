@@ -81,10 +81,10 @@ pub fn build_with(lib: &Library, behaviors: &Behaviors, key: &str, rig: &Rig, ge
     let forced = gear_report;
     let v = lib.vehicle(key).ok_or_else(|| format!("no vehicle '{key}'"))?;
     let s = vehicle_sim(v)?;
-    if let Some(of) = &s.variant_of {
-        if lib.vehicle(of).is_none() {
-            return Err(format!("vehicle '{}': variant_of '{of}' is no vehicle", v.id));
-        }
+    if let Some(of) = &s.variant_of
+        && lib.vehicle(of).is_none()
+    {
+        return Err(format!("vehicle '{}': variant_of '{of}' is no vehicle", v.id));
     }
     let firmware: Vec<_> = s.nodes.iter().filter(|n| matches!(n, SimNode::Firmware { .. })).collect();
     let [SimNode::Firmware { name: fw_name, can, .. }] = firmware.as_slice() else {
@@ -128,21 +128,21 @@ pub fn build_with(lib: &Library, behaviors: &Behaviors, key: &str, rig: &Rig, ge
                 let tid = transmission.as_deref().unwrap_or(&v.transmission);
                 let trans = lib.transmission(tid).ok_or_else(|| format!("no transmission '{tid}'"))?;
                 let tcu_id = controller.as_deref().or(trans.controller.as_deref());
-                if let Some(c) = controller {
-                    if lib.controller(c).is_none() {
-                        return Err(format!("vehicle '{}': node '{name}': no controller '{c}'", v.id));
-                    }
+                if let Some(c) = controller
+                    && lib.controller(c).is_none()
+                {
+                    return Err(format!("vehicle '{}': node '{name}': no controller '{c}'", v.id));
                 }
-                if let Some(tcu) = tcu_id.and_then(|t| lib.controller(t)) {
-                    if tcu.message_set != ecm.message_set {
-                        return Err(format!(
-                            "{} speaks {} but {} speaks {}: no common protocol",
-                            ecm.id,
-                            ecm.message_set.as_deref().unwrap_or("nothing"),
-                            tcu.id,
-                            tcu.message_set.as_deref().unwrap_or("nothing")
-                        ));
-                    }
+                if let Some(tcu) = tcu_id.and_then(|t| lib.controller(t))
+                    && tcu.message_set != ecm.message_set
+                {
+                    return Err(format!(
+                        "{} speaks {} but {} speaks {}: no common protocol",
+                        ecm.id,
+                        ecm.message_set.as_deref().unwrap_or("nothing"),
+                        tcu.id,
+                        tcu.message_set.as_deref().unwrap_or("nothing")
+                    ));
                 }
                 let report = match gear_report.as_deref() {
                     _ if forced.is_some() => forced.unwrap_or(GearReport::True),

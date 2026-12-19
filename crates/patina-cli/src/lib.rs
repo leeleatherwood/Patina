@@ -60,8 +60,8 @@ COMMANDS:
     flash           list the flash methods and the controllers that have one
     engine          run the engine: the shared session, served to AI clients (MCP) and the GUI
     permissions     print a recommended Claude Code permission profile for Patina's tools
-    mcp             stdio MCP server for clients that start one: relays to a running
-                    engine, or hosts one while the client is connected
+    mcp             stdio MCP server for clients that start one: relays to the engine at
+                    the port, starting one (`patina engine`) when none is there
     ports           list serial ports and what they look like
     adapters        list interface drivers and the networks they reach
     networks        list vehicle networks and their OBD-II pins
@@ -121,9 +121,9 @@ FLASH OPTIONS:
 
 MCP OPTIONS:
     --port <N>             the engine's port (default 7878)
-    --no-start             only relay; never host an engine
+    --no-start             only relay; never start an engine
     --project, --journal, --no-journal, --tables, --demo
-                           as for engine, when hosting one
+                           passed to the engine it starts
 
 CHANNEL URIS:
     slcan:COM5                       CANable on COM5, 500 kbit/s, listen-only

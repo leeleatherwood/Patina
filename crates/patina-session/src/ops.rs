@@ -124,11 +124,12 @@ fn smooth(t: &Table, c: Cells, passes: u32) -> Result<Vec<f64>, String> {
             let mut sum = prev[r * cols + col];
             let mut n = 1.0;
             for (dr, dc) in [(-1isize, 0isize), (1, 0), (0, -1), (0, 1)] {
-                if let (Some(nr), Some(nc)) = (r.checked_add_signed(dr), col.checked_add_signed(dc)) {
-                    if nr < rows && nc < cols {
-                        sum += prev[nr * cols + nc];
-                        n += 1.0;
-                    }
+                if let (Some(nr), Some(nc)) = (r.checked_add_signed(dr), col.checked_add_signed(dc))
+                    && nr < rows
+                    && nc < cols
+                {
+                    sum += prev[nr * cols + nc];
+                    n += 1.0;
                 }
             }
             grid[r * cols + col] = sum / n;

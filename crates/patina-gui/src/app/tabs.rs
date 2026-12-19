@@ -156,30 +156,30 @@ fn toolbar(ui: &mut Ui, t: &Table, tab: &mut TableTab, pal: &Palette, base: &str
         ui.label(RichText::new("Step").color(pal.text_weak));
         field(ui, &mut tab.step, 52.0, "step");
         let step = parse_num(&tab.step);
-        if ui.add_enabled(has_sel, egui::Button::new(" − ")).on_hover_text("Subtract the step (−)").clicked() {
-            if let Some(s) = step {
-                edit(actions, tab, Op::Add { delta: -s })
-            }
+        if ui.add_enabled(has_sel, egui::Button::new(" − ")).on_hover_text("Subtract the step (−)").clicked()
+            && let Some(s) = step
+        {
+            edit(actions, tab, Op::Add { delta: -s })
         }
-        if ui.add_enabled(has_sel, egui::Button::new(" + ")).on_hover_text("Add the step (+)").clicked() {
-            if let Some(s) = step {
-                edit(actions, tab, Op::Add { delta: s })
-            }
+        if ui.add_enabled(has_sel, egui::Button::new(" + ")).on_hover_text("Add the step (+)").clicked()
+            && let Some(s) = step
+        {
+            edit(actions, tab, Op::Add { delta: s })
         }
         ui.add_space(8.0);
         ui.separator();
         field(ui, &mut tab.pct, 36.0, "%");
         ui.label(RichText::new("%").color(pal.text_weak));
         let pct = parse_num(&tab.pct);
-        if ui.add_enabled(has_sel, egui::Button::new("−%")).on_hover_text("Scale down by this percentage").clicked() {
-            if let Some(p) = pct {
-                edit(actions, tab, Op::Scale { factor: 1.0 - p / 100.0 })
-            }
+        if ui.add_enabled(has_sel, egui::Button::new("−%")).on_hover_text("Scale down by this percentage").clicked()
+            && let Some(p) = pct
+        {
+            edit(actions, tab, Op::Scale { factor: 1.0 - p / 100.0 })
         }
-        if ui.add_enabled(has_sel, egui::Button::new("+%")).on_hover_text("Scale up by this percentage").clicked() {
-            if let Some(p) = pct {
-                edit(actions, tab, Op::Scale { factor: 1.0 + p / 100.0 })
-            }
+        if ui.add_enabled(has_sel, egui::Button::new("+%")).on_hover_text("Scale up by this percentage").clicked()
+            && let Some(p) = pct
+        {
+            edit(actions, tab, Op::Scale { factor: 1.0 + p / 100.0 })
         }
         ui.add_space(8.0);
         ui.separator();

@@ -73,7 +73,7 @@ impl MemoryArg {
         let bytes: Vec<u8> = match (&self.bytes, &self.value, self.float) {
             (Some(h), None, None) => {
                 let h: String = h.chars().filter(|c| !c.is_whitespace()).collect();
-                if h.len() % 2 != 0 {
+                if !h.len().is_multiple_of(2) {
                     return Err(format!("memory at {at:#x}: odd number of hex digits"));
                 }
                 (0..h.len())

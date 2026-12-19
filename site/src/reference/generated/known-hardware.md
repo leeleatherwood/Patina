@@ -8,6 +8,7 @@
 | `gm-pcm-p01` | GM P01 PCM (512 KB) | pcm | — | none: identifies images only | — | — |
 | `gm-pcm-p59` | GM P59 PCM (1 MB) | pcm | — | none: identifies images only | runs its firmware | — |
 | `nissan-ecm-vk56de-armada-2011` | Nissan ECM, VK56DE (2011 Armada) | ecm | SH7058 | none: identifies images only | runs its firmware, behaviour model `nissan-legacy-ecm`, gears 1–7 | `nissan-ncs-can` |
+| `nissan-ecm-vk56vd-qx56-2011` | Nissan ECM, VK56VD (2011 QX56), software 11LS2E | ecm | SH7059 | — | runs its firmware, behaviour model `nissan-legacy-ecm`, gears 1–7 | — |
 | `nissan-tcu-jr913e-legacy` | Nissan 9AT TCU (JR913E), reflashed for the legacy protocol | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–9 | — |
 | `nissan-tcu-re5r05a` | Nissan TCU, RE5R05A 5AT | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–5 | — |
 | `nissan-tcu-re7r01b` | Nissan TCU, RE7R01B 7AT (legacy protocol) | tcu | — | — | behaviour model `nissan-legacy-tcu`, gears 1–7 | — |
@@ -20,6 +21,7 @@
 |---|---|---|---|---|
 | `lq4` | GM LQ4 6.0 L V8 | 600 rpm | 5600 rpm | digital engine |
 | `vk56de` | Nissan VK56DE 5.6 L V8 | 650 rpm | 6000 rpm | digital engine |
+| `vk56vd` | Nissan VK56VD 5.6 L V8 | 600 rpm | 6500 rpm | digital engine |
 
 ## Transmissions
 
@@ -37,6 +39,7 @@
 |---|---|---|---|---|
 | `gm-2500-2004-lq4` | 2004 GM 2500 pickup, LQ4, 4L80E, 2wd | `lq4` | `gm-pcm-p59` | `4l80e` |
 | `nissan-armada-2011` | 2011 Nissan Armada, VK56DE, 5-speed automatic | `vk56de` | `nissan-ecm-vk56de-armada-2011` | `re5r05a` |
+| `nissan-qx56-2011` | 2011 Infiniti QX56, VK56VD, 7-speed automatic | `vk56vd` | `nissan-ecm-vk56vd-qx56-2011` | `re7r01b` |
 
 ## Message sets
 

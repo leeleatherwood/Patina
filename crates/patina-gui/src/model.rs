@@ -209,10 +209,10 @@ pub type Readings = BTreeMap<&'static str, f64>;
 /// air flow and engine speed, for an engine of `cylinders` (a four-stroke takes in once a
 /// cylinder every two turns: mg/cyl = g/s × 1000 × 120 / (rpm × cylinders) [D]).
 pub fn derive(r: &mut Readings, cylinders: Option<usize>) {
-    if let (Some(cyl), Some(&flow), Some(&rpm)) = (cylinders, r.get("air_flow"), r.get("engine_speed")) {
-        if rpm > 1.0 {
-            r.entry("air_mass").or_insert(flow * 1000.0 * 120.0 / (rpm * cyl as f64));
-        }
+    if let (Some(cyl), Some(&flow), Some(&rpm)) = (cylinders, r.get("air_flow"), r.get("engine_speed"))
+        && rpm > 1.0
+    {
+        r.entry("air_mass").or_insert(flow * 1000.0 * 120.0 / (rpm * cyl as f64));
     }
 }
 

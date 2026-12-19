@@ -577,7 +577,7 @@ impl<F: Fetch + ?Sized> Reader<'_, F> {
 /// Decode the instruction at `addr`: the operation and its length in bytes. `None` on an odd
 /// address or when its words cannot all be read.
 pub fn decode_op<F: Fetch + ?Sized>(f: &F, addr: u32) -> Option<(Op, u8)> {
-    if addr % 2 != 0 {
+    if !addr.is_multiple_of(2) {
         return None;
     }
     let mut r = Reader { f, pc: addr, start: addr };

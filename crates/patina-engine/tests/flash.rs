@@ -127,10 +127,10 @@ fn ask(ch: &mut dyn CanChannel, req: &[u8]) -> Result<Vec<u8>, String> {
     ch.send(&patina_core::CanFrame::new(REQ, req)).map_err(|e| e.to_string())?;
     let end = std::time::Instant::now() + Duration::from_secs(1);
     while std::time::Instant::now() < end {
-        if let Ok(Some(r)) = ch.recv(Duration::from_millis(100)) {
-            if r.frame.id == RESP {
-                return Ok(r.frame.payload().to_vec());
-            }
+        if let Ok(Some(r)) = ch.recv(Duration::from_millis(100))
+            && r.frame.id == RESP
+        {
+            return Ok(r.frame.payload().to_vec());
         }
     }
     Err(format!("no answer to {:02X}", req[0]))

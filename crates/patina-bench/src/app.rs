@@ -323,10 +323,8 @@ impl eframe::App for App {
         if let Some((path, rig)) = pick {
             self.open(path, Some(&rig));
         }
-        if open_other {
-            if let Some(p) = pick_image() {
-                self.open(p, None);
-            }
+        if open_other && let Some(p) = pick_image() {
+            self.open(p, None);
         }
     }
 }

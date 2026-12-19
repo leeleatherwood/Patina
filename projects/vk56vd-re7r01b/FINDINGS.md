@@ -126,6 +126,14 @@ All committed to the Patina repository, with tests and docs:
 
 1. **ECM** — name its tables and enhanced data against the 9GC4B's work; it is an SH7059, close kin
    to the SH7058 Patina already analyses.
+   - Reference for table names: **[Pytrex/NissanDefinitions](https://github.com/Pytrex/NissanDefinitions)**
+     [W], RomRaider engine-ECU definitions for SH7055/SH7058 Nissan/Infiniti ECMs (~2001–2010),
+     from an official Nissan/Renault A2L: ~221 named tables, scaling, full DTC lists. Closest
+     sibling is `QX56/7S875.xml` (2004 QX56, VK56**DE**, 5AT, SH7055) plus the Armada/Titan VK56
+     defs. Use for table *names and structure*, not addresses: ours is newer and direct-injected
+     (VK56VD, 11LS2E, SH7059), so injection/timing maps won't line up one-for-one. **Before any
+     names or scaling enter `defs/`**, check the repo's license (no LICENSE file seen) and grade
+     honestly — [W], or [M] only where traced to the A2L itself.
 2. **TCM** — obtain a RE7R01B / ETC94-110N image, or a Consult-III / commercial-tool trace, to learn
    its read protocol (likely security access + an upload service), then add it to Patina as a flash
    method or `[flash.params]` the same way. This is off-vehicle work; blind probing on the truck is
