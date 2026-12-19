@@ -111,7 +111,8 @@ MCP OPTIONS:
 CHANNEL URIS:
     slcan:COM5                       CANable on COM5, 500 kbit/s, listen-only
     slcan:COM5?bitrate=125k          other bit rate
-    slcan:COM5?mode=normal           allow transmitting (bench only)
+    slcan:COM5?mode=normal           allow transmitting (bench only); the only way to open a
+                                     CANable with its stock firmware
     drive:jr913e                     a simulated drive; no hardware
     drive:jr913e?gears=true&speed=4  9AT reporting true gears, 4x speed
 

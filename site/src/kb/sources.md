@@ -39,5 +39,6 @@ none.
 
 ## Adapters
 
-- CANable: <https://canable.io/>.
+- CANable: <https://canable.io/>; firmware <https://github.com/normaldotcom/canable2-fw> and
+  <https://github.com/normaldotcom/canable-fw>.
 - Macchina M2: <https://www.tindie.com/products/macchina/m2-under-the-dash-4>.

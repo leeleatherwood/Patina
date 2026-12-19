@@ -10,10 +10,20 @@
 //! | `r7DF8` / `R18DB33F18` | remote frames |
 //! | `…ABCD` | optional 4-hex-digit timestamp (ms, wraps at 60 000) after the data |
 //!
-//! Firmware differences [I]: CANable 2.0 firmware opens listen-only with `L`; the original
-//! CANable firmware has no `L` and uses `M1` (silent) then `O`. We try `L` and fall back.
-//! Transmit acknowledgements (`z` / `Z`) are sent by some firmware and not others, so the
-//! driver never waits for them. CAN FD lines (`d`, `D`, `b`, `B`) are counted and skipped.
+//! Not every firmware keeps to that. The stock CANable firmware, recognised by its `V` reply
+//! ([`is_stock_canable`]):
+//!
+//! - answers only `V` and `E`: no `\r`, no BEL. A `V` after each command shows that the
+//!   adapter took it [O].
+//! - cannot listen only: it has no `L`, and its `O` sets normal mode whatever `M1` said [W:
+//!   its source]. So a listen-only channel is refused on it.
+//! - repeats its last command, a transmitted frame included, when it gets an empty line [O].
+//!   So the driver never sends one.
+//! - takes `S7` as 750 kbit/s, not 800 [M: its README].
+//!
+//! Elsewhere the driver tries `L` for listen-only, then `M1` and `O` [I]. Transmit
+//! acknowledgements (`z` / `Z`) are sent by some firmware and not others, so the driver never
+//! waits for them. CAN FD lines (`d`, `D`, `b`, `B`) are counted and skipped.
 
 use std::{
     collections::VecDeque,
@@ -38,13 +48,21 @@ const COMMAND_TIMEOUT: Duration = Duration::from_millis(500);
 /// A line longer than this is garbage (longest valid: `T` + 8 + 1 + 16 + 4 = 30).
 const MAX_LINE: usize = 64;
 
-/// What an SLCAN adapter's firmware accepts [I].
+/// How an SLCAN adapter's firmware behaves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Firmware {
-    /// CANable 2.0 style: `L` opens listen-only.
-    Canable2,
-    /// Original CANable style: no `L`; `M0` / `M1` select normal / silent before `O`.
-    CanableOriginal,
+    /// Answers every command; `L` opens listen-only [I].
+    Lawicel,
+    /// Answers every command; no `L`: `M0` / `M1` select normal / silent before `O` [I].
+    SilentMode,
+    /// The stock firmware of the CANable and CANable 2.0: see the module's notes [O/W].
+    StockCanable,
+}
+
+/// Whether a `V` reply is the stock CANable firmware's, which names its source repository:
+/// `16e7497-dirty github.com/normaldotcom/canable2.git` [O].
+pub fn is_stock_canable(version: &str) -> bool {
+    version.contains("normaldotcom/canable")
 }
 
 /// The adapter's side of the protocol: the commands a host sends and what the adapter answers.
@@ -62,15 +80,20 @@ pub struct Device {
     pub silent: bool,
     /// `Z1` given: received frames carry a timestamp.
     pub timestamps: bool,
+    /// The last command line, which the stock CANable firmware repeats on an empty one.
+    last: String,
 }
 
 impl Device {
     pub fn new(firmware: Firmware, version: &'static str) -> Device {
-        Device { firmware, version, bitrate: None, open: None, silent: false, timestamps: false }
+        Device { firmware, version, bitrate: None, open: None, silent: false, timestamps: false, last: String::new() }
     }
 
     /// Answer one command line (without its `\r`): the reply, and a frame it puts on the bus.
     pub fn handle(&mut self, line: &str) -> (String, Option<CanFrame>) {
+        if self.firmware == Firmware::StockCanable {
+            return self.handle_stock(line);
+        }
         const OK: &str = "\r";
         const NO: &str = "\x07";
         let closed = self.open.is_none();
@@ -92,11 +115,11 @@ impl Device {
                 self.open = Some(self.silent);
                 OK.into()
             }
-            Some('L') if closed && self.bitrate.is_some() && self.firmware == Firmware::Canable2 => {
+            Some('L') if closed && self.bitrate.is_some() && self.firmware == Firmware::Lawicel => {
                 self.open = Some(true);
                 OK.into()
             }
-            Some('M') if closed && self.firmware == Firmware::CanableOriginal && matches!(chars.as_str(), "0" | "1") => {
+            Some('M') if closed && self.firmware == Firmware::SilentMode && matches!(chars.as_str(), "0" | "1") => {
                 self.silent = chars.as_str() == "1";
                 OK.into()
             }
@@ -111,6 +134,41 @@ impl Device {
             },
             Some(_) => NO.into(),
         };
+        (reply, None)
+    }
+
+    /// The stock CANable firmware: silent but for `V` and `E`, and never listen-only.
+    fn handle_stock(&mut self, line: &str) -> (String, Option<CanFrame>) {
+        if !line.is_empty() {
+            self.last = line.to_string();
+        }
+        let line = self.last.clone();
+        let closed = self.open.is_none();
+        let mut reply = String::new();
+        match line.chars().next() {
+            Some('C') => self.open = None,
+            Some('S') if closed => match line[1..].parse::<u8>() {
+                Ok(7) => self.bitrate = Some(750_000),
+                Ok(9) => self.bitrate = Some(83_300),
+                Ok(c) => self.bitrate = BITRATES.iter().find(|b| b.0 == c).map(|b| b.1).or(self.bitrate),
+                Err(_) => {}
+            },
+            Some('M') if closed => self.silent = &line[1..] == "1",
+            // Normal mode, whatever `M` said.
+            Some('O') if closed => {
+                self.bitrate.get_or_insert(125_000);
+                self.open = Some(false);
+            }
+            Some('V') => reply = format!("{}\r", self.version),
+            // No terminator.
+            Some('E') => reply = "CANable Error Register: 0".into(),
+            Some('t' | 'T' | 'r' | 'R') if !closed => {
+                if let Ok(Line::Frame(f, None)) = parse_line(&line) {
+                    return (reply, Some(f));
+                }
+            }
+            _ => {}
+        }
         (reply, None)
     }
 }
@@ -281,6 +339,8 @@ pub struct SlcanChannel<S: ByteStream> {
     splitter: LineSplitter,
     lines: VecDeque<String>,
     open: bool,
+    /// The stock CANable firmware: it does not answer commands.
+    stock: bool,
     pub stats: SlcanStats,
 }
 
@@ -304,24 +364,39 @@ impl<S: ByteStream> SlcanChannel<S> {
             splitter: LineSplitter::default(),
             lines: VecDeque::new(),
             open: false,
+            stock: false,
             stats: SlcanStats::default(),
         };
 
-        // Close whatever a previous session left open and flush stale bytes. The adapter
-        // may answer BEL if it was already closed; both answers are fine.
-        ch.write_line("")?;
+        // Close whatever a previous session left open and flush stale bytes: twice, as the
+        // first may only end a line that session left unfinished (never an empty line, which
+        // can repeat the last frame it sent). The adapter may answer BEL if it was already
+        // closed; both answers are fine.
+        ch.write_line("C")?;
         ch.write_line("C")?;
         ch.drain_for(Duration::from_millis(50))?;
         ch.lines.clear();
 
+        ch.info.firmware = ch.query_version()?;
+        ch.stock = ch.info.firmware.as_deref().is_some_and(is_stock_canable);
+        if ch.stock && config.mode == CanMode::ListenOnly {
+            return Err(TransportError::Unsupported(
+                "this adapter's firmware (stock CANable) cannot listen only: it acknowledges other modules' \
+                 frames whenever it is open, even in its silent mode. Add mode=normal to open it that way \
+                 (at the wrong bit rate it disturbs the bus), or use an adapter or firmware that can listen only"
+                    .into(),
+            ));
+        }
+        if ch.stock && code == 7 {
+            return Err(TransportError::Unsupported("this adapter's firmware (stock CANable) has no 800 kbit/s: its preset 7 is 750 kbit/s".into()));
+        }
         ch.command(&format!("S{code}"))?;
-        ch.info.firmware = ch.query_version();
 
         match config.mode {
             CanMode::Normal => ch.command("O")?,
             CanMode::ListenOnly => {
                 if ch.command("L").is_err() {
-                    // Original CANable firmware: silent mode, then open.
+                    // No `L`: silent mode, then open.
                     ch.command("M1").map_err(|_| {
                         TransportError::Unsupported(
                             "adapter supports neither 'L' nor 'M1' listen-only; refusing to open \
@@ -380,8 +455,16 @@ impl<S: ByteStream> SlcanChannel<S> {
     }
 
     /// Send a command and wait for OK / BEL. Frame lines that arrive meanwhile are kept.
+    /// Firmware that answers no command is asked its version instead: it handles lines in
+    /// order, so the answer shows that it took the command, though not that it obeyed.
     fn command(&mut self, cmd: &str) -> Result<()> {
         self.write_line(cmd)?;
+        if self.stock {
+            return match self.query_version()? {
+                Some(_) => Ok(()),
+                None => Err(TransportError::Timeout(format!("no answer after SLCAN '{cmd}'"))),
+            };
+        }
         self.await_reply(cmd).map(|_| ())
     }
 
@@ -411,9 +494,30 @@ impl<S: ByteStream> SlcanChannel<S> {
         result
     }
 
-    fn query_version(&mut self) -> Option<String> {
-        self.write_line("V").ok()?;
-        self.await_reply("V").ok().filter(|v| !v.is_empty())
+    /// The adapter's answer to `V`, or None if it has none. Frame lines that arrive meanwhile
+    /// are kept; answers still due to earlier commands are skipped, so the next command gets
+    /// its own. A version need not start with `V`: the stock CANable firmware's starts with a
+    /// commit hash, so it can look like a CAN FD line (`b…`, `d…`).
+    fn query_version(&mut self) -> Result<Option<String>> {
+        self.write_line("V")?;
+        let end = Instant::now() + COMMAND_TIMEOUT;
+        let mut held = Vec::new();
+        let version = loop {
+            let Some(line) = self.next_line(end.saturating_duration_since(Instant::now()))? else { break None };
+            if is_stock_canable(&line) {
+                break Some(line);
+            }
+            match parse_line(&line) {
+                Ok(Line::Version(v) | Line::Serial(v) | Line::Other(v)) => break Some(v),
+                // Late answers to earlier commands.
+                Ok(Line::Ok | Line::Error) => {}
+                Ok(Line::Frame(..) | Line::FdFrame | Line::TxAck) | Err(_) => held.push(line),
+            }
+        };
+        for l in held.into_iter().rev() {
+            self.lines.push_front(l);
+        }
+        Ok(version)
     }
 }
 
@@ -464,10 +568,11 @@ impl<S: ByteStream> CanChannel for SlcanChannel<S> {
             return Ok(());
         }
         self.open = false;
-        self.write_line("C")?;
         // Best effort: the adapter may still be streaming frames before it answers.
-        let _ = self.await_reply("C");
-        Ok(())
+        match self.command("C") {
+            Err(TransportError::Io(e)) => Err(TransportError::Io(e)),
+            _ => Ok(()),
+        }
     }
 }
 

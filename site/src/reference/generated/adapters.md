@@ -2,7 +2,7 @@
 
 | Scheme | Adapter | Status | Networks | Example | Notes |
 |---|---|---|---|---|---|
-| `slcan` | SLCAN serial (CANable, CANable 2.0 / PRO, clones) | available | HS-CAN, MS-CAN | `slcan:COM5?bitrate=500k&mode=listen` | Opens listen-only unless mode=normal. Classic CAN only (FD frames skipped). |
+| `slcan` | SLCAN serial (CANable, CANable 2.0 / PRO, clones) | available | HS-CAN, MS-CAN | `slcan:COM5?bitrate=500k&mode=listen` | Opens listen-only unless mode=normal. Classic CAN only (FD frames skipped). The stock CANable firmware cannot listen only, so it opens only with mode=normal. |
 | `tcp` | SLCAN over TCP (a simulator's wire, or a network CAN bridge) | available | HS-CAN, MS-CAN | `tcp:127.0.0.1:35000?mode=normal` | Connects and talks SLCAN as to a CANable; opens listen-only unless mode=normal. With ?serve it listens and plays the adapter (patina-bench's harness). |
 | `vpw` | J1850 VPW over TCP (a simulator's wire) | available | J1850 VPW | `vpw:127.0.0.1:35000?mode=normal` | Whole J1850 frames (no CRC) as hex lines on a socket; opens listen-only unless mode=normal. With ?serve it listens and plays the bus's other end (patina-bench's harness for a J1850 controller). |
 | `loopback` | In-memory loopback | available | HS-CAN | `loopback:` | For tests and demos; no hardware. |

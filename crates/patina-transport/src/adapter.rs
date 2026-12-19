@@ -72,7 +72,9 @@ pub fn builtin() -> Vec<AdapterKind> {
             networks: &[HsCan, MsCan],
             status: AdapterStatus::Available,
             example: "slcan:COM5?bitrate=500k&mode=listen",
-            notes: "Opens listen-only unless mode=normal. Classic CAN only (FD frames skipped).",
+            notes: "Opens listen-only unless mode=normal. Classic CAN only (FD frames skipped). \
+                    The stock CANable firmware cannot listen only, so it opens only with \
+                    mode=normal.",
             open_can: Some(open_slcan),
             open_kline: None,
             open_j1850: None,

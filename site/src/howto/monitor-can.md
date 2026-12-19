@@ -3,15 +3,21 @@
 **Status:** Simulator only
 
 How to watch a vehicle's CAN bus live, decode the messages Patina knows, and record
-everything to a file. Patina only listens: nothing is sent on the bus.
+everything to a file. Patina sends no frames while it monitors.
 
 > [!NOTE]
-> Patina's CANable driver has been tested against a simulated adapter, not yet on a real
-> vehicle.
+> Patina opens and closes a real CANable 2.0, but has not yet received frames from a real bus
+> through one.
+
+> [!WARNING]
+> A CANable with its **stock firmware cannot listen only**: while it is open it acknowledges
+> every frame on the bus, and at the wrong bit rate it disturbs the bus. Patina therefore
+> opens it only when you add `?mode=normal`. Be sure of the bit rate before you connect it to
+> a running vehicle.
 
 ## Before you start
 
-- A CANable (or another SLCAN adapter) with its stock SLCAN firmware.
+- A CANable or another SLCAN adapter, with SLCAN firmware.
 - A lead from the vehicle's OBD-II port to the adapter: CAN high on pin 6, CAN low on pin 14,
   signal ground on pin 5.
 - The adapter's termination jumper **off**: the vehicle's bus is already terminated.
@@ -32,6 +38,8 @@ everything to a file. Patina only listens: nothing is sent on the bus.
    ```sh
    patina monitor slcan:COM5 --log first-drive.mf4
    ```
+
+   With a CANable on its stock firmware: `"slcan:COM5?mode=normal"`, in quotes.
 
 3. Press **Ctrl+C** to stop.
 
@@ -85,4 +93,5 @@ See [Watch two controllers talk](../tutorials/simulator.md).
 |---|---|
 | `No serial ports found` | Check the cable, and on Windows that the adapter's driver is installed |
 | `could not open slcan:COM5` | Wrong port, or another program has it open. Close SavvyCAN or any other tool using the adapter |
+| `cannot listen only` | The CANable has its stock firmware. Add `?mode=normal` (see the warning above), or use an adapter that can listen only |
 | No frames | Ignition off, CAN high and low swapped, or the wrong bit rate |

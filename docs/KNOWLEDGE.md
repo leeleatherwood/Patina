@@ -2102,6 +2102,18 @@ GPL-3.0 [W]) found again by its code and data; the patched image run in the emul
 - **HP Tuners MPVI**: closed, tied to VCM Suite; J2534 not confirmed [W].
 - **CANable 2.0 (STM32G431)**: SLCAN stock firmware; CAN FD hardware-capable, FD via a
   third-party SLCAN fork (unverified); mainline candleLight does not support it [W].
+- **CANable 2.0 stock firmware**, on one adapter (USB 16D0:117E, `V` answers
+  `16e7497-dirty github.com/normaldotcom/canable2.git`), 2026-12-18:
+  - `C`, `S6`, `M1` and `O` get no answer, neither CR nor BEL; `V` and `E` do, and `E`'s answer
+    has no terminator [O]. Its README says it gives no ACK / NACK [M].
+  - An empty line repeats the last command: after `V`, the version again [O]. After a
+    transmit command that is the frame again [W: its source].
+  - It cannot listen only: `M1` sets silent mode, but `O` (`can_enable`) then sets normal
+    mode, so it acknowledges frames whenever it is open; it has no `L` [W: its source at
+    that commit, not measured on a bus].
+  - `S7` is 750 kbit/s, not 800 [M: its README].
+  - The original CANable's firmware (`normaldotcom/canable-fw`) does the same in all four
+    [W: its README and source].
 - **Macchina M2**: classic CAN only (SAM3X), 2× K-line; availability unclear [W]. Not chosen.
 
 ## 7. Sources
