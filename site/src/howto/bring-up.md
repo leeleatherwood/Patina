@@ -113,6 +113,8 @@ These are the causes found so far. Check them before tracing.
 | Every input behind one chip is ignored (the range stuck in Park) | the chip's status or "valid" bit reads 0 |
 | A lost-communication code for an actuator, and its function idle | a module on a serial link never answers |
 | The idle hunts | the model breathes better than the calibration expects |
+| Fires and catches after a key-on crank, then leans out and stalls; started straight from reset it runs | no start signal: the controller never sees the start, so it keeps the air flow meter out of its air model. Wire the input to the board's `starter` switch. Do not fit the model's injectors to make up for it |
+| Stalls when cranked within a second or so of key-on, starts later | the controller's key-on routines not finished (the 11LS2E: its throttle's check, about 1.5 s); `sim_open` waits 2 s |
 | Lean on tip-in, stall on a pedal step | injection read at the wrong time; port film vapour dropped; volumetric efficiency flat across load; an injector offset missing |
 | Dies when the pedal is released in gear | a port film larger than the controller's own tip-out correction expects |
 | Fuel trims drift apart between banks | each bank's sensor reading every cylinder instead of its own |

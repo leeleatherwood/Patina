@@ -69,6 +69,12 @@ pins = [[0xffff_f72c, 0x0001, 0x0001]]
 # 0xFFFF29FA (0x5DC1A / 0x5DCFC) [O]: the sensor's floating ground. Held at 2.2 V, the
 # middle of that window [I: what the real ECM drives it at is not known].
 analog = [[12, 818], [11, 450], [23, 450]]
+# AN12 at multiplexer position 5: the sensors' 5 V reference through a halving divider
+# [O, simulator, 2026-12-19]: kept as counts / 4 (0xFFFEA3AF; 2.0 V read 102, 2.5 V 128)
+# and checked against 115–140 (0x12C30E); above, P0643 (record 247) and the electronic
+# throttle stays off (0xFFFED308 bit 1 clear, 0x1535DA). Read as the 818 above it was 204.
+# 2.5 V, the window's middle [I]. (channel, position, 10-bit reading)
+muxed = [[12, 5, 512]]
 # Three SPI devices on SCI3, selected by 0xFFFFF74E bits 5, 6 and 7 (low selects): the
 # firmware writes each the commands of its table at 0x233F0 and checks that the next transfer
 # to the same device returns the previous command [O]: shift registers. (channel, select
@@ -90,7 +96,18 @@ repeaters = [[0, [0xaa, 0x55]]]
 # which follows 0xFFFF48BB bit 1; with the pin high in P, a fresh unit did not start at 20 °C
 # and a stalled engine did not restart in P (no start fuel), as before the switch was wired
 # (the pin then read low) both worked.
-switches = [{ name = "park_neutral", pin = [0xffff_f72c, 0x04], on_high = false }]
+# Port F72C bit 4 is the start signal (high while the starter turns) [I: from how the software
+# uses it, 2026-12-19]. 0x4DC48 copies it, inverted, to 0xFFFED2CB bit 7, and the start check
+# (0x4DEA6) sets 0xFFFE9FAE bit 3 while it is high (or while 0xFFFE81E8 is 100 or less, as it
+# is only for the few hundred ms after a reset before its first update). Without that bit the
+# crank after a key-on is never taken for a start (0xFFFED2D6 bit 4 stays clear, 0x4E494), so
+# 0xFFFED2CB bit 4, set while the engine stands, stays set and the air model (0x50E8E) takes no
+# air from the MAF: the engine fired, ran lean on the model's decaying estimate and stalled
+# [O, simulator]. Cranked straight from reset it started, on the reset-time exception.
+switches = [
+  { name = "park_neutral", pin = [0xffff_f72c, 0x04], on_high = false },
+  { name = "starter", pin = [0xffff_f72c, 0x10], on_high = true },
+]
 # Port L bit 4 is the key (ignition switch) input, high with the key on [O]. (register, pin)
 key = [0xffff_f75e, 0x10]
 # Port L bit 6 holds the ECM's power relay: set at start (0x29536), cleared at the end of the
@@ -115,6 +132,34 @@ register = 0xffff_f74e
 shift = 13
 mask = 7
 channels = [0, 1, 12, 13, 23]
+
+# AN1 at multiplexer position 2 reads the throttle motor relay's output back, as AN13 does on
+# the 9GC4B's board [O, simulator, 2026-12-19]: the throttle's key-on self-test (0x12D5F0)
+# sets position 2 (0x34BEA), converts AN1 and AN12 together (0x40A74) and keeps raw / 2 of
+# each (AN1 to 0xFFFED020, AN12, the battery, to 0xFFFECFDA); P2103 (record 256) unless AN1
+# is at least 37 below the battery (0x12D64A). Unwired it read 255 and P2103 set, the throttle
+# was never driven and the engine idled on the plate's rest opening. Driven by port F bit 11,
+# which turns on at the test (0x13FC to 0x1BFC) [O]; the levels are the 9GC4B's [I].
+[[sim.board.looped]]
+channel = 1
+position = 2
+register = 0xffff_f74e
+mask = 0x800
+high = 175
+low = 0
+
+# AN2 reads port F bit 4 back [O, simulator, 2026-12-19]: each pass the ECM toggles 0xFFFEA032
+# bit 0 (0xF718C), which the output routine puts on port F bit 4 (0x5D2FE → PFDR at 0x5D3DA),
+# and reads AN2 (0xFFFFF804 → 0xFFFEBC9E at 0x33A64) through a hysteresis, high above 150,
+# low below 50 (counts / 4: 0x2D914 at 0xF7116). Ten passes without a change, or three of ten
+# disagreeing with the bit, raise P0605 (record 94, 0xF7186), which has the throttle-stop
+# attribute. Unwired it read 512 and never changed. The levels are taken [I].
+[[sim.board.looped]]
+channel = 2
+register = 0xffff_f74e
+mask = 0x10
+high = 800
+low = 100
 
 # The 25-series serial EEPROM on SCI2, selected by port C bit 4 [O]; 4 KB, 2 address bytes [O].
 [sim.board.eeprom]
@@ -167,10 +212,11 @@ period_ms = 50.0
 
 # ---- Its wiring to the engine ----
 [sim.wiring]
-# Which timer input each of the engine's wheels drives [O]: crank on ATU0 capture A (falling
-# edges, vector 84), cylinder-ID cam on ATU1 capture E (both edges, vector 100), intake valve
-# timing bank 1 / 2 on ATU4 captures D / C (both edges, vectors 131 / 130).
-wheels = { crank = "TIA0", cam = "TI1E", intake_cam_bank1 = "TI4D", intake_cam_bank2 = "TI4C" }
+# Which timer input each of the engine's wheels drives [O, simulator, 2026-12-19]: crank on
+# ATU0 capture A (falling edges, vector 84, handler 0x3666C), intake cam bank 1 / 2 on ATU4
+# captures A / B (both edges, vectors 128 / 129, handlers 0x38EB6 / 0x37D18). Its TI1E, TI3D
+# and TI4C / D, the 9GC4B's cam inputs, are outputs here; no cylinder-ID cam of its own.
+wheels = { crank = "TIA0", intake_cam_bank1 = "TI4A", intake_cam_bank2 = "TI4B" }
 # Injectors: ATU8 one-shot channels A–H = cylinders 1–8 [O].
 injectors = ["TO8A", "TO8B", "TO8C", "TO8D", "TO8E", "TO8F", "TO8G", "TO8H"]
 # The coils are the pulse controller's pins PULS0–7, one a cylinder (1–8), charging while low:
@@ -260,6 +306,32 @@ channel = 6
 quantity = "throttle"
 curve = [[0.0, 4.45], [1.0, 0.45]]
 
+# AN9: throttle position A a second time [O, simulator, 2026-12-19]: a routine converting AN19,
+# AN20 and AN9 one after another (0x57DC0, through 0x40964) keeps AN19's reading in 0xFFFECF84
+# and AN9's in 0xFFFED078; their difference (0xFFFECC82, 0xF7336) must stay below 23 counts,
+# or after 20 passes 0xFFFED407 bit 3 is set (0xF7392) and P0605 (record 94, 0xF7186) with
+# it, which stops the electronic throttle. Unwired it read 512 against AN19's 174. Throttle
+# A's conversion, taken to be the same pin [I].
+[[sim.wiring.sensors]]
+channel = 9
+quantity = "throttle"
+curve = [[0.0, 0.6], [1.0, 4.6]]
+
+# AN20: throttle position A amplified four times, for resolution near closed [O, simulator,
+# 2026-12-19]. The same routine (0x57DC0) keeps AN20's reading in 0xFFFEC628 and AN19's in
+# 0xFFFEC5D8; 0x57D14 forms (AN20 − 230 × 64) / 4 and AN19 − 120 × 64 (references
+# 0xFFFEF3CC = 230 and 0xFFFEF528 = 120 counts at key-on), and 0x12DA22 sets 0xFFFED3B0 bit 6
+# only while the first over the second is 0.80–1.23. Otherwise, 3 s after key-on (0xFFFED8B8,
+# 300 passes) P0605 (record 108, 0x12DA9C) sets and the ECM leaves its start-up throttle
+# hold (about 16 %) for the closed position. Wired as a copy of AN19 it failed so: a key-on
+# crank fired, ran lean on the held-open throttle and stalled before the 3 s were out. Here
+# 1.18 V + 16 V × opening (4 × (A − 0.59 V) + 1.12 V, from the two references), at the
+# rail above 24 % open [I: the gain and offset fitted to the check, not measured].
+[[sim.wiring.sensors]]
+channel = 20
+quantity = "throttle"
+curve = [[0.0, 1.18], [0.2375, 5.0], [1.0, 5.0]]
+
 # AN5 / AN21: accelerator pedal D / E (0x49: 0 % to 0.98 V, 25 % a volt / 0x4A: 0 % to
 # 0.49 V, 49.6 % a volt: half D's voltage) [O]. Fully pressed is the 9GC4B's [I].
 [[sim.wiring.sensors]]
@@ -292,6 +364,16 @@ curve = [[0.72, 0.25], [0.759, 0.5], [0.854, 1.0], [0.997, 1.5], [1.459, 2.0]]
 # AN0 at multiplexer positions 5 / 6: bank 1 / bank 2 rear oxygen sensors (0x15 / 0x19, the
 # input's volts) [O]. The sensor itself, rich about 0.8 V and lean about 0.1 V, is the
 # 9GC4B's model [I].
+# The fuel rail's pressure on AN11 [O, simulator, 2026-12-19]: its reading is copied to
+# 0xFFFEBCA0 (0x342C2) and scaled at 0x551FA (no fault): (counts − 102) × 103 to 0xFFFE8038,
+# zero at 0.5 V; swept, the injector pulses go with 1/√ of it (1286 counts of the one-shot at
+# 1 V, 713 at 2.2 V, 533 at 4.5 V). Taken as 0.25 kPa a unit, 21.1 MPa at 4.5 V [I].
+
+[[sim.wiring.sensors]]
+channel = 11
+quantity = "rail_mpa"
+curve = [[0.0, 0.5], [21.09, 4.5]]
+
 [[sim.wiring.sensors]]
 channel = 0
 position = 5
@@ -312,6 +394,66 @@ name = "11LS2E"
 # Its software id at 0x8204, after the application's first sum [O].
 match = [{ at = 0x8204, text = "11LS2E" }]
 note = "LOADER80."
+# Its RAM test (P0605, records 141 and 147) writes a word and reads it back, a long at a time
+# through RAM: a held byte fails it, and the failure cuts the electronic throttle (record 141
+# has the throttle-stop attribute, 0x4000: 0xFFFED3C8 bit 6 → 0xFFFED443 bit 0) [O, simulator,
+# 2026-12-19: it failed at 0xFFFECD68, the immobilizer hold below]. These stores pass every
+# hold; the test restores the held bits itself. Three variants, as on the 9GC4B [O]: 0xF2570
+# (0xAAAAAAAA, complement, restore: 0xF2590, 0xF2598, 0xF25DE), 0xF2760 (0xF2768, 0xF2770,
+# 0xF27A8) and 0xF29B4 (complement, restore: 0xF29CC, 0xF2A06).
+ram_test = [0xf2590, 0xf2598, 0xf25de, 0xf2768, 0xf2770, 0xf27a8, 0xf29cc, 0xf2a06]
+
+# The immobilizer, held at the registered-key state: with no partner on the simulated bus and
+# a blank EEPROM (a fresh unit) the 11LS2E cuts the coils three ways [O, simulator,
+# 2026-12-19]. Emulator affordances for this run's RAM, never a change to the image.
+# 1. Arming a coil's charge needs 0xFFFF804B bit 7 (0x36E42) or bit 5 (0x36F00) clear; the
+#    routine comparing the key codes (0x3B200–0x3B2E6) sets bits 7–4 when they differ.
+[[sim.software.hold]]
+address = 0xffff_804b
+mask = 0xf0
+value = 0x00
+evidence = "O"
+note = "immobilizer: key codes match (coils arm)"
+
+# 2. Its lock word 0xFFFEF49E (failed-start count in bits 8–15, lock bit 1) is read from EEPROM
+#    at key on (0xB248C, items 0xFD / 0xFE: 0x139C9C); blank, it reads 0xFFFF, a locked unit
+#    (P1610), and the cut 0xFFFED2F5 bit 7 is set (0x13999C), which stops the crank handler
+#    choosing a coil to charge (0x378CE). Held at 0: registered, no failed starts.
+[[sim.software.hold]]
+address = 0xfffe_f49e
+value = 0x00
+evidence = "O"
+note = "immobilizer: unlocked, no failed starts (high byte)"
+
+[[sim.software.hold]]
+address = 0xfffe_f49f
+value = 0x00
+evidence = "O"
+note = "immobilizer: unlocked, no failed starts (low byte)"
+
+# 3. The key exchange (state machine 0x138FFC, state 0xFFFECD6F) gives up after 3 tries with
+#    no answer (0xFFFECDDF) and sets 0xFFFECD6B bit 2 (0x13904A) or bit 1 (0x139080), which
+#    set the same cut. Held clear: the exchange did not fail.
+[[sim.software.hold]]
+address = 0xfffe_cd6b
+mask = 0x06
+value = 0x00
+evidence = "O"
+note = "immobilizer: key exchange not failed"
+
+# The monitoring check behind P0605 record 144 (0xF68C4, every 10 ms) wants 0xFFFECF40 bit 0
+# set at least every 20 passes (it clears the bit and reloads the count 0xFFFED6F5); record
+# 144 has the throttle-stop attribute, so without it the electronic throttle never runs and
+# the engine idles on the plate's rest opening, the ECM's idle-air integrator winding up and
+# its fuel following the air it asks for, λ 0.6 and a stall [O, simulator, 2026-12-19]. Nothing
+# in the image names the byte but this check (its one literal, 0xF69CC); what sets the bit on
+# the real board is not known: a stand-in [I].
+[[sim.software.hold]]
+address = 0xfffe_cf40
+mask = 0x01
+value = 0x01
+evidence = "I"
+note = "monitoring: the heartbeat flag record 144 checks"
 
 # Its fault records: 3 bytes each from 0xFFFEF924, 392 of them: the routine at 0x46C3E walks
 # them (count 98 << 2, base from 0x46DD4), tests each one's byte 2 and indexes the code table

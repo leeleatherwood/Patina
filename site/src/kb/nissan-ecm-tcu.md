@@ -154,9 +154,13 @@ the engine stopped. Nothing was written to it.
 | The ECM is an SH7059 (`SH705927N` in its image), with its checksums of the same kinds and in the same places as the 9GC4B's | [O], chip [I] |
 | The TCU refuses that read (service `23`) in every diagnostic session it enters without security access: 81, 85, 86 and C0 | [O] |
 | In Patina's emulator, on the VK56DE ECM's board, the 11LS2E boots, feeds its watchdog and sends its messages at the truck's periods and lengths | [O], simulator |
-| On that board it reads the crank (the same 36-1-1 wheel and input), but nothing fires yet: its own board is being worked out (the bring-up's log in `projects/vk56vd-re7r01b/BRING-UP.md`) | [O], simulator |
+| On that board it reads the crank (the same 36-1-1 wheel and input). With its own board worked out it starts and idles in the virtual car (the bring-up's log in `projects/vk56vd-re7r01b/BRING-UP.md`) | [O], simulator |
 | Its analog multiplexers share the VK56DE ECM's select pins but sit in front of other inputs: AN0, AN1, AN12, AN13 and AN23 | [O], simulator |
 | Its sensors, by sweeping each input and asking it over OBD-II: coolant and intake air behind the multiplexer (AN0, AN1), pedal on AN5 / AN21, throttle on AN19 / AN6, air/fuel on AN10 / AN22, supply and a manifold pressure sensor behind the multiplexer (AN12, AN13), air flow on AN15 with a conversion of its own. Wired so, it reads them as the engine model has them | [O], simulator |
+| It reads the fuel rail's pressure on AN11 and meters its direct injectors by it | [O], simulator |
+| It needs a start signal while the starter turns (port F72C bit 4). Without one, a crank after key-on is not taken for a start, and the ECM keeps ignoring its air flow meter: the engine fires, runs lean and stalls | [O], simulator; the pin [I] |
+| It talks to the VVEL module on a private CAN (it sends `0x22B` and receives `0x22A`, `0x22C`, `0x22D`, `0x230`–`0x232`). On the vehicle bus it listens for seven messages the Armada's modules do not send (`0x215`, `0x292`, `0x351`, `0x355`, `0x54C`, `0x5C5`, `0x620`): without them it sets U1001 | [O], simulator |
+| Key on 2 s, then cranked, it catches within about 2 s and idles at about 710 rpm, λ 1.01, in closed loop with fuel trims within ±4 %, no misfire in 90 s | [O], simulator |
 
 Its shaft speeds, forward gear codes and torque cut were not seen with the engine off.
 

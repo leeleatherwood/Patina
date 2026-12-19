@@ -104,7 +104,8 @@ pub struct Board {
     /// Registers whose bits drive outputs (register, bits), logged as pins.
     pub outputs: Vec<(u32, u16)>,
     /// Switches outside the board wired to port inputs, set by name ([`Sim::set_switch`]):
-    /// off at reset.
+    /// off at reset. One named `starter` follows the engine's starter motor (the start
+    /// signal), set by the board itself.
     pub switches: Vec<Switch>,
 }
 
@@ -476,11 +477,17 @@ impl Sim {
                 self.tick_peers();
             }
             if self.machine.cycle >= next_turn {
+                let mut starter = None;
                 if let Some(e) = &mut self.engine {
                     next_turn = self.machine.cycle + ENGINE_STEP;
                     e.turn(&mut *self.chip.borrow_mut(), next_turn + ENGINE_STEP);
+                    // The start signal: a `starter` switch follows the starter motor.
+                    starter = Some(e.controls.starter);
                 } else {
                     next_turn = u64::MAX;
+                }
+                if let Some(on) = starter {
+                    self.set_switch("starter", on);
                 }
             }
             if self.machine.cycle >= next_in {

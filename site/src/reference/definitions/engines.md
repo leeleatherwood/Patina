@@ -158,7 +158,7 @@ dated `Correction` comment beside the value, not a silent edit.
 | `manifold_l` | float | no (default 0) | Volume behind the throttle, litres. It fills and empties through the plate, so the cylinders' air lags the plate and the air flow meter reads the filling. 0: the cylinders' air follows the plate at once. |
 | `ivc_btdc` | float | no (default 0) | Where the intake valve closes, degrees before compression top dead centre: a cylinder's air is what the manifold holds then. 0: the air at the spark. |
 | `idle_bypass` | float | no (default 0) | Air past the closed plate, as a plate opening 0–1, for a controller whose own idle air control is not modelled. |
-| `injector_gps` | float | no (default 4.0) | Injector flow, g/s. |
+| `injector_gps` | float | no (default 4.0) | Injector flow, g/s (with a `rail`: at its `rated_mpa`). |
 | `injector_dead_ms` | float | no (default 0.6) | Time an injector takes to open, ms, at any supply voltage. Not used when `injector_dead` is given. |
 | `injector_dead` | array of `[V, ms]` pairs | no | Time an injector takes to open by supply voltage, rows rising in volts: a lower supply opens it slower. |
 | `starter` | array of 2 floats | no (default `[150.0, 220.0]`) | Starter torque, N·m, and the speed it can turn the engine to, rpm. |
@@ -173,6 +173,7 @@ dated `Correction` comment beside the value, not a silent edit.
 | `cam_phaser` | table | no | The cam phasers' mechanics. See [`[sim.cam_phaser]`](#simcam_phaser). |
 | `catalysts` | array of tables | no | The catalytic converters. See [`[[sim.catalysts]]`](#simcatalysts). |
 | `evap` | table | no | The evaporative emission system. See [`[sim.evap]`](#simevap). |
+| `rail` | table | no | A direct-injection fuel rail. See [`[sim.rail]`](#simrail). |
 
 The ports' temperature, used by `fuel_vapor` and `fuel_film`, is the coolant's followed with
 a 20 s lag.
@@ -192,6 +193,22 @@ Each tooth is a pulse whose rising edge is at its position.
 | `widths` | array of floats | no (default: all `width`) | Each tooth's own width, in the order of the teeth. |
 | `ratio` | float | yes | Wheel turns per crank turn: `1.0` for a crank wheel, `0.5` for a cam wheel. |
 | `offset` | float | no (default 0) | Angle of the wheel's position 0 at crank angle 0, degrees of the wheel. |
+
+### `[sim.rail]`
+
+A direct-injection engine's fuel rail. Its injectors spray into the cylinders at the rail's
+pressure, so their flow is `injector_gps` at `rated_mpa` and goes with the square root of the
+pressure. The pressure follows what the pumps hold at the engine's speed, with a lag. A sensor
+reads it as `rail_mpa`. Without this table the injectors flow `injector_gps` always (port
+injection at a constant pressure). `vk56vd` has one.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `rated_mpa` | float | yes | The pressure at which the injectors flow `injector_gps`, MPa. |
+| `by_rpm` | array of `[rpm, MPa]` pairs | yes | The pressure the pumps hold by engine speed, rows rising in rpm. The first row is the engine stopped: the feed pump alone. |
+| `tau_s` | float | yes | How fast the pressure follows, s (a time constant). |
+
+The pressure does not follow the controller's pump command yet.
 
 ### `[sim.volumetric_map]`
 
@@ -289,6 +306,7 @@ When the simulator builds the engine for a controller (not by `patina defs`):
 - The wiring's `throttle_motor`, `phasers` and `evap` each need the engine's
   `[sim.throttle_body]`, `[sim.cam_phaser]` and `[sim.evap]`. Each phaser's wheel must be
   wired.
+- A sensor reading `rail_mpa` needs the engine's `[sim.rail]`.
 - `[sim.volumetric_map]`: `rpm` and `manifold` rise, and `ve` has one row per `manifold`
   point, each with one value per `rpm` point.
 - On an SH7058 board, every wheel's input is one of the chip's timer inputs.

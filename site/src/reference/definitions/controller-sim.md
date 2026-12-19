@@ -233,6 +233,7 @@ the routine that steps the position, at each step.
 | `mask` | integer | yes | The output's bit. |
 | `high` | integer | yes | The 10-bit reading while the output is set. |
 | `low` | integer | yes | The 10-bit reading while it is clear. |
+| `position` | integer | no | On a channel behind the multiplexer, the position at which it reads the output back. Its other positions read what `muxed` wires there. Absent: at every position. |
 
 #### `eeprom`
 
@@ -284,7 +285,7 @@ High for the first half of each period from reset, low for the second.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `name` | string | yes | What the switch reports. The vehicle simulator sets `park_neutral` from the selector (on in P and N). |
+| `name` | string | yes | What the switch reports. The vehicle simulator sets `park_neutral` from the selector (on in P and N). The board itself sets `starter` from the engine's starter motor (on while it turns): the start signal an engine controller takes from the starter circuit. |
 | `pin` | [integer, integer] | yes | [port data register, pin mask]. |
 | `on_high` | boolean | yes | `true`: the pin is high while the switch is on; `false`: low while it is on. |
 
@@ -565,7 +566,8 @@ Quantities: `rpm`; `maf_gps` (air mass flow, g/s); `throttle` (plate opening 0�
 (accelerator 0–1); `map_kpa` (manifold pressure, kPa absolute); `baro_kpa`; `coolant_c`;
 `intake_c`; `fuel_c`; `steering_mpa` (power steering pressure); `battery_v`; `battery_a`
 (battery current); `lambda`; `lambda_post` (after the catalyst); `evap_kpa` (the EVAP vapour
-space's pressure, kPa absolute).
+space's pressure, kPa absolute); `rail_mpa` (a direct-injection fuel rail's pressure, MPa: the
+engine needs a [`[sim.rail]`](engines.md#simrail)).
 
 ### `[[sim.software]]`
 
@@ -679,8 +681,8 @@ before anything runs. Loading refuses:
   digits two per byte, in any software entry.
 - An `evidence` on a hold, a fault table or a RAM value other than `M`, `O`, `I`, `D` or `W`,
   in any software entry.
-- A sensor `quantity` the engine does not have, and a `lambda_post` sensor whose `cylinders`
-  match no catalyst's.
+- A sensor `quantity` the engine does not have, a `lambda_post` sensor whose `cylinders`
+  match no catalyst's, and a `rail_mpa` sensor on an engine without a `[sim.rail]`.
 - SH7058: a `pulses` input that is not one of the chip's timer inputs, or a wheel wired to an
   input the chip does not have; an `injectors` or `spark` pin that is not one of the chip's
   outputs (`TO1A`…, `TO8A`–`TO8P`, `PULS0`–`PULS7`) or a bit of the board's `outputs`

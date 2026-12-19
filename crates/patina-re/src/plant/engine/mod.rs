@@ -23,6 +23,7 @@ mod wheel;
 pub use actuators::{CamPhaser, OutputDrive, PinShare, ThrottleMotor};
 pub use catalyst::Catalyst;
 pub use evap::{Evap, orifice_gps};
+pub use fuel::Rail;
 pub use io::{ChipView, EngineIo, InputId};
 pub use sensors::Sensor;
 pub use spec::{EngineSpec, VolumetricMap};
@@ -217,6 +218,8 @@ pub struct Engine {
     vent_open: f64,
     /// The purge and vent drives' pins, when they are timer pins.
     evap_pins: [PinShare; 2],
+    /// A direct injector's rail pressure, MPa (`spec.rail`).
+    rail_mpa: f64,
     next_log: u64,
 }
 
@@ -254,6 +257,7 @@ impl Engine {
         let spec_sparks = spec.spark.len();
         let controls = Controls { hold_rpm: Some(rpm), ..Controls::default() };
         let plate = spec.throttle_motor.map_or(0.0, |m| m.rest);
+        let rail_mpa = spec.rail.as_ref().map_or(0.0, |r| r.held_mpa(0.0));
         Engine {
             spec,
             rpm,
@@ -288,6 +292,7 @@ impl Engine {
             purge_open: 0.0,
             vent_open: 1.0,
             evap_pins: Default::default(),
+            rail_mpa,
             next_log: 0,
         }
     }
@@ -307,6 +312,7 @@ impl Engine {
         let duty = self.spec.throttle_motor.as_ref().map(|m| m.duty(&*chip));
         self.turn_phasers(&*chip, (until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.vent_evap(Some(&*chip), until);
+        self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, duty);
         self.drive_sensors(chip);
         let Some((deg_per_cycle, end)) = self.spin(until) else {
@@ -334,6 +340,7 @@ impl Engine {
             return 0.0;
         }
         self.vent_evap(None::<&dyn ChipView>, until);
+        self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, None);
         let Some((_, end)) = self.spin(until) else {
             return 0.0;

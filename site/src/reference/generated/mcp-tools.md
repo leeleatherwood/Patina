@@ -498,7 +498,7 @@ Boot a controller image on its rig (the board, wiring and engine its definition 
 | `gear_report` | string |  | How the vehicle's transmission reports gears: "true" or "virtual:N" (default: its definition's). |
 | `image` | string | yes | Path of the controller image file (a whole flash image, e.g. a .bin read from the controller). |
 | `session` | string |  | A name for the session (default s1, s2, ...). |
-| `start` | boolean |  | Turn the starter at boot until the engine runs. Default: true on the vehicle runner (1.5 s), false on the board runner. false: key on, engine stopped, as for protocol work or reprogramming. |
+| `start` | boolean |  | Start the engine after boot: key on for 2 s, then the starter turns until the engine runs (at most 4 s). Default: true on the vehicle runner, false on the board runner. false: key on, engine stopped, as for protocol work or reprogramming. |
 | `state` | string |  | The ECM's saved state to start from: a name (ecus/&lt;name&gt; in the project's .patina folder), a folder, or "none" (a fresh unit). Default: ecus/&lt;image file name&gt; there. Only read here; sim_save_state writes it. |
 | `vehicle` | string |  | The vehicle definition around the controller (its buses, transmission and modules), or "none" for the controller alone. Default: the one vehicle definition that runs this controller. |
 
@@ -527,7 +527,7 @@ Choose what each sim_run line shows: the controller's variables to watch (RAM, o
 |---|---|---|---|
 | `burns` | `"none"` \| `"summary"` \| `"each"` |  | The burns of each line's interval: summary (count, misfires, mean lambda and advance), each (also every burn: cylinder, fuel and air mg, lambda, advance, misfire) or none (default). |
 | `clear` | boolean |  | Drop the watches, written addresses and stops set so far first. |
-| `engine` | array of `"rpm"` \| `"maf_gps"` \| `"throttle"` \| `"pedal"` \| `"map_kpa"` \| `"lambda"` \| `"air_mg"` \| `"film_mg"` \| `"load_nm"` \| `"coolant_c"` \| `"intake_c"` \| `"port_c"` \| `"battery_v"` \| `"battery_a"` \| `"injector_dead_ms"` \| `"baro_kpa"` \| `"fuel_c"` \| `"steering_mpa"` |  | The simulated engine's true state shown on every line, by name (replaces the list): beside the controller's own estimates in watch. |
+| `engine` | array of `"rpm"` \| `"maf_gps"` \| `"throttle"` \| `"pedal"` \| `"map_kpa"` \| `"lambda"` \| `"air_mg"` \| `"film_mg"` \| `"load_nm"` \| `"coolant_c"` \| `"intake_c"` \| `"port_c"` \| `"battery_v"` \| `"battery_a"` \| `"injector_dead_ms"` \| `"baro_kpa"` \| `"fuel_c"` \| `"steering_mpa"` \| `"rail_mpa"` |  | The simulated engine's true state shown on every line, by name (replaces the list): beside the controller's own estimates in watch. |
 | `pins` | boolean |  | Show the output pins that changed on each line (not injectors and coils): busy ones as a count and share of time high, quiet ones as each change. |
 | `reads` | array of integer or string or object |  | Addresses or ranges whose reads are reported the same way (device registers too, as the code reads them): who reads a flag, a sensor input, a register. |
 | `records` | boolean |  | Show the fault records that changed on each line, with their trouble codes (the software definition's [sim.software.faults]). |

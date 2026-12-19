@@ -467,6 +467,9 @@ fn engine_spec(lib: &Library, engine: &str, wiring: &toml::Table) -> Result<Engi
         if s.quantity == "lambda_post" && !spec.catalysts.iter().any(|c| c.cylinders == s.cylinders) {
             return Err(format!("engine '{}' wired: a lambda_post sensor on cylinders {:?}, and no catalyst with those cylinders", def.id, s.cylinders));
         }
+        if s.quantity == "rail_mpa" && spec.rail.is_none() {
+            return Err(format!("engine '{}' wired: a rail_mpa sensor, and the engine has no rail ([sim.rail])", def.id));
+        }
     }
     if let Some(m) = &spec.volumetric_map {
         m.check().map_err(|e| format!("engine '{}': {e}", def.id))?;

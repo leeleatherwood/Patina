@@ -49,6 +49,8 @@
 | `fca-8hp-pt` | FCA CAN-C as the ZF 8HP Gen 1 TCU (1034420267) sees it | 500 kbit/s | 64 |
 | `nissan-legacy-body` | Nissan legacy powertrain CAN: other modules to the ECM | 500 kbit/s | 9 |
 | `nissan-legacy-pt` | Nissan legacy powertrain CAN (ECM &lt;-&gt; TCU) | 500 kbit/s | 7 |
+| `nissan-qx56-body` | Nissan QX56 (2011) vehicle CAN: other modules to the ECM | 500 kbit/s | 7 |
+| `nissan-vvel` | Nissan VVEL CAN: the VVEL control module to the ECM | 500 kbit/s | 6 |
 
 ## Patches
 

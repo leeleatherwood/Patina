@@ -197,6 +197,24 @@ const SR_MASK_2A: u32 = SR_MASK | CS | 0x4000;
 /// FPSCR: double precision (PR) and pair transfers (SZ), both SH-2A only.
 const FPSCR_PR: u32 = 1 << 19;
 const FPSCR_SZ: u32 = 1 << 20;
+/// The SH-2E's FPSCR keeps only the invalid-operation and divide-by-zero flag, enable and
+/// cause bits (0x18C60); DN (bit 18) and RM = 01, round to zero, always read set [O: the
+/// 11LS2E's register self-test (0x12F47C) writes 0, then all ones, and expects the two read
+/// back to add to 0x98C62: 0x40001 + 0x58C61; holding all 32 bits failed it, a P0605].
+const FPSCR_2E_WRITABLE: u32 = 0x0001_8c60;
+const FPSCR_2E_FIXED: u32 = 0x0004_0001;
+/// FPSCR's invalid-operation cause (bit 16) and flag (bit 6) bits.
+const FPSCR_INVALID: u32 = 0x0001_0040;
+/// FPSCR's divide-by-zero cause (bit 15) and flag (bit 5) bits.
+const FPSCR_DIV_ZERO: u32 = 0x0000_8020;
+
+/// A signalling NaN as the SH FPU tells them: the fraction's top bit set (a quiet NaN, such as
+/// the 0x7FBFFFFF it produces, has it clear) [I: SH-4 manual convention; the 11LS2E's
+/// self-test, 0x12F894, expects one invalid operation from the two NaNs 0xFFFFFFFF and
+/// 0xFFBFFFFF].
+fn signalling(bits: u32) -> bool {
+    bits & 0x7f80_0000 == 0x7f80_0000 && bits & 0x0040_0000 != 0
+}
 
 /// The SH-2A's register banks: an interrupt whose level [`Banks::levels`] selects saves
 /// R0–R14, GBR, MACH, MACL and PR (and the vector's table offset) to the next free bank;
@@ -561,6 +579,32 @@ impl Machine {
     fn bank_entry(&self, pc: u32, a: u32) -> Result<(usize, usize), Stop> {
         let (b, e) = (((a >> 7) & 0x1f) as usize, ((a >> 2) & 0x1f) as usize);
         if b < self.banks.saved.len() && e < BANK_ENTRIES { Ok((b, e)) } else { Err(Stop::AddressError { at: pc, addr: a }) }
+    }
+
+    /// An arithmetic result from the registers `of`, rounded as the SH-2E rounds, with
+    /// FPSCR's invalid-operation bits set when it is one: a signalling NaN among them, or a
+    /// NaN made from numbers (∞ − ∞, 0 × ∞, 0 / 0, the root of a negative) [O: the 11LS2E's
+    /// self-test, 0x12F894, expects them after −∞ × 0 and not after 1 × ±∞ or 1 × 0].
+    fn arith(&mut self, of: &[usize], x: f64) -> u32 {
+        let any_nan = of.iter().any(|&i| self.f(i).is_nan());
+        if of.iter().any(|&i| signalling(self.fr[i])) || (x.is_nan() && !any_nan) {
+            self.fpscr |= FPSCR_INVALID;
+        }
+        rz(x)
+    }
+
+    /// FPSCR's invalid-operation bits for a comparison: a signalling NaN, or for `fcmp/gt`
+    /// (ordered) any NaN [I: IEEE 754].
+    fn compare(&mut self, n: usize, m: usize, ordered: bool) {
+        let (a, b) = (self.fr[n], self.fr[m]);
+        if signalling(a) || signalling(b) || (ordered && (self.f(n).is_nan() || self.f(m).is_nan())) {
+            self.fpscr |= FPSCR_INVALID;
+        }
+    }
+
+    /// What FPSCR holds after a write of `v`: all of it on the SH-2A, the SH-2E's few bits.
+    fn fpscr_from(&self, v: u32) -> u32 {
+        if self.cpu == Cpu::Sh2a { v } else { v & FPSCR_2E_WRITABLE | FPSCR_2E_FIXED }
     }
 
     fn sr_mask(&self) -> u32 {
@@ -1230,7 +1274,10 @@ impl Machine {
                     0x16 => self.macl = self.pop(pc, n)?,
                     0x26 => self.pr = self.pop(pc, n)?,
                     0x56 => self.fpul = self.pop(pc, n)?,
-                    0x66 => self.fpscr = self.pop(pc, n)?,
+                    0x66 => {
+                        let v = self.pop(pc, n)?;
+                        self.fpscr = self.fpscr_from(v);
+                    }
                     0x07 => self.sr = self.pop(pc, n)? & self.sr_mask(),
                     0x17 => self.gbr = self.pop(pc, n)?,
                     0x27 => self.vbr = self.pop(pc, n)?,
@@ -1238,7 +1285,7 @@ impl Machine {
                     0x1a => self.macl = r[n],
                     0x2a => self.pr = r[n],
                     0x5a => self.fpul = r[n],
-                    0x6a => self.fpscr = r[n],
+                    0x6a => self.fpscr = self.fpscr_from(r[n]),
                     0x0e => self.sr = r[n] & self.sr_mask(),
                     0x1e => self.gbr = r[n],
                     0x2e => self.vbr = r[n],
@@ -1361,12 +1408,23 @@ impl Machine {
             // The SH-2A's double precision and pair moves are not run.
             _ if self.cpu == Cpu::Sh2a && self.fpscr & (FPSCR_PR | FPSCR_SZ) != 0 => return illegal,
             _ => match op & 0xf {
-                0x0 => self.fr[n] = rz(self.f(n) + self.f(m)),
-                0x1 => self.fr[n] = rz(self.f(n) - self.f(m)),
-                0x2 => self.fr[n] = rz(self.f(n) * self.f(m)),
-                0x3 => self.fr[n] = rz(self.f(n) / self.f(m)),
-                0x4 => self.set_t(self.f(n) == self.f(m)),
-                0x5 => self.set_t(self.f(n) > self.f(m)),
+                0x0 => self.fr[n] = self.arith(&[n, m], self.f(n) + self.f(m)),
+                0x1 => self.fr[n] = self.arith(&[n, m], self.f(n) - self.f(m)),
+                0x2 => self.fr[n] = self.arith(&[n, m], self.f(n) * self.f(m)),
+                0x3 => {
+                    if self.f(m) == 0.0 && self.f(n).is_finite() && self.f(n) != 0.0 {
+                        self.fpscr |= FPSCR_DIV_ZERO;
+                    }
+                    self.fr[n] = self.arith(&[n, m], self.f(n) / self.f(m));
+                }
+                0x4 => {
+                    self.compare(n, m, false);
+                    self.set_t(self.f(n) == self.f(m));
+                }
+                0x5 => {
+                    self.compare(n, m, true);
+                    self.set_t(self.f(n) > self.f(m));
+                }
                 0x6 => self.fr[n] = self.read(pc, r[0].wrapping_add(r[m]), 4)?,
                 0x7 => self.write(pc, r[0].wrapping_add(r[n]), 4, self.fr[m])?,
                 0x8 => self.fr[n] = self.read(pc, r[m], 4)?,
@@ -1388,15 +1446,21 @@ impl Machine {
                     0x3 => {
                         let v = self.f(n).trunc();
                         self.fpul = if v.is_nan() { 0x7fff_ffff } else { v as i32 as u32 };
+                        // Out of range (saturated) or not a number: an invalid operation, its
+                        // cause and flag bits set [O: the 11LS2E's self-test, 0x12F6F8, expects
+                        // them after converting ±FLT_MAX, ±infinity and NaNs].
+                        if v.is_nan() || !(-2_147_483_648.0..2_147_483_648.0).contains(&v) {
+                            self.fpscr |= FPSCR_INVALID;
+                        }
                     }
                     0x4 => self.fr[n] ^= 0x8000_0000,
                     0x5 => self.fr[n] &= 0x7fff_ffff,
-                    0x6 => self.fr[n] = rz(self.f(n).sqrt()),
+                    0x6 => self.fr[n] = self.arith(&[n], self.f(n).sqrt()),
                     0x8 => self.fr[n] = 0,
                     0x9 => self.fr[n] = 1.0f32.to_bits(),
                     _ => return illegal,
                 },
-                0xe => self.fr[n] = rz(self.f(0) * self.f(m) + self.f(n)),
+                0xe => self.fr[n] = self.arith(&[0, m, n], self.f(0) * self.f(m) + self.f(n)),
                 _ => return illegal,
             },
         }

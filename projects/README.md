@@ -14,7 +14,7 @@ vehicles, which stay on the owner's machine.
 | [`vk56de-8hp/`](vk56de-8hp/README.md) | the 2011 Armada's VK56DE and ECM with a ZF 8HP70, and scripts that probe its 9GC4B software on the emulator |
 | [`vk56de-jr913e/`](vk56de-jr913e/README.md) | the VK56DE with Nissan's 9-speed (Jatco JR913E): the virtual-gears plan |
 | [`tribeca-5eat/`](tribeca-5eat/README.md) | a 2014 Subaru Tribeca's 5EAT transmission controller (Denso, SH7058S), booted on the emulator; its image kept out of git |
-| [`vk56vd-re7r01b/`](vk56vd-re7r01b/README.md) | a stock 2011 Infiniti QX56: VK56VD, 7-speed RE7R01B: its bus logged key on, its ECM read in full; its TCU not yet read |
+| [`vk56vd-re7r01b/`](vk56vd-re7r01b/README.md) | a stock 2011 Infiniti QX56: VK56VD, 7-speed RE7R01B: its bus logged key on, its ECM read in full and idling in the virtual car; its TCU not yet read |
 
 ## What goes where
 

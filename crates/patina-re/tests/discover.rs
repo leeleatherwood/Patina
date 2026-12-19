@@ -1091,7 +1091,7 @@ fn companion_devices_answer_as_the_firmware_checks() {
     assert_eq!(r.exchange(0x41), 0x20);
     // An analog input reading a port output back.
     let mut c = Sh7058::new();
-    c.looped.push(Loopback { channel: 0, register: 0xffff_f74e, mask: 0x10, high: 900, low: 100 });
+    c.looped.push(Loopback { channel: 0, register: 0xffff_f74e, mask: 0x10, high: 900, low: 100, position: None });
     c.write(0xffff_f74e, 2, 0x10, 0);
     assert_eq!(c.read(0xffff_f800, 2, 0) >> 6, 900);
     c.write(0xffff_f74e, 2, 0, 0);

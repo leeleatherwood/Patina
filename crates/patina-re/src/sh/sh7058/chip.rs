@@ -620,7 +620,8 @@ pub struct Serial {
 }
 
 /// An analog input that reads one port output back: `high` while
-/// `register & mask` is set (the data register as last written), else `low`.
+/// `register & mask` is set (the data register as last written), else `low`; behind the
+/// board's multiplexer, only at `position` (its other positions read what is wired there).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Loopback {
@@ -629,6 +630,8 @@ pub struct Loopback {
     pub mask: u32,
     pub high: u16,
     pub low: u16,
+    #[serde(default)]
+    pub position: Option<u32>,
 }
 
 /// A port input reading back a load switched by a low-side driver on a PWM output (a
@@ -850,14 +853,14 @@ impl Sh7058 {
 
     /// The 10-bit reading of analog input `ch`, through the multiplexer where it has one.
     pub fn reading(&self, ch: usize) -> u16 {
-        if let Some(l) = self.looped.iter().find(|l| l.channel == ch) {
+        let at = self.mux.as_ref().filter(|m| m.channels.contains(&ch)).map(|m| (self.io.get(m.register, 2) >> m.shift) & m.mask);
+        if let Some(l) = self.looped.iter().find(|l| l.channel == ch && (l.position.is_none() || l.position == at)) {
             return if self.io.get(l.register, 2) & l.mask != 0 { l.high } else { l.low };
         }
-        if let Some(m) = self.mux.as_ref().filter(|m| m.channels.contains(&ch)) {
-            let at = (self.io.get(m.register, 2) >> m.shift) & m.mask;
-            if let Some(&v) = self.muxed.get(&(ch, at)) {
-                return v;
-            }
+        if let Some(at) = at
+            && let Some(&v) = self.muxed.get(&(ch, at))
+        {
+            return v;
         }
         self.analog[ch]
     }

@@ -33,15 +33,15 @@ The vehicle is a stock one, so its definition is in Patina's library: `nissan-qx
 
 ## Next steps
 
-Done: the bus logged with the key on, the modules' calibration ids read, the ECM read in full.
+Done: the bus logged with the key on, the modules' calibration ids read, the ECM read in full,
+and the ECM starting and idling its engine in the virtual car.
 [`FINDINGS.md`](FINDINGS.md) has the results and what comes next; in short:
 
 1. Log the bus idling and in each gear: shaft speeds, forward gear codes and the torque-cut
    exchange are still unseen ([Monitor a CAN bus](../../site/src/howto/monitor-can.md)).
-2. Carry on the ECM's bring-up ([`BRING-UP.md`](BRING-UP.md)): it boots and talks as the
-   truck's does, reads the crank in its vehicle and its own sensors (found by
-   `map_analog_inputs`), but nothing fires yet: its direct injectors, the throttle relay's
-   read-back and the remaining sensors come next. Then its tables, messages and enhanced data
-   against the 9GC4B's.
+2. Carry on the ECM's bring-up ([`BRING-UP.md`](BRING-UP.md)): it starts and idles in its
+   vehicle in closed loop. Next: drive it (pedal, gears), the devices behind its remaining
+   codes (P0075 / P0081, P062B, P0603, P1606), what its other modules really send, then its
+   tables, messages and enhanced data against the 9GC4B's.
 3. Find the TCU's read path from a reference (a Consult-III trace or an image of its hardware),
    not by probing the vehicle.

@@ -29,7 +29,7 @@ says which), [I] inferred.
 | 3. Identify it | `inspect_image`, `disassemble`, `compare_images` | done [O] |
 | 4. Boot it on an emulated board | `check_board` | runs for a minute, no reset [O, emulated] |
 | 5. It behaves as the real one on the bus | `check_board` with the vehicle's capture | periods and lengths match [O] |
-| 6. It runs the engine in the virtual car | definitions, then sessions (`sim_open`, `sim_run`, `sim_obd`) | in its vehicle; reads the crank; nothing fires yet |
+| 6. It runs the engine in the virtual car | definitions, then sessions (`sim_open`, `sim_run`, `sim_obd`) | starts and idles: about 710 rpm, λ 1.01, closed loop, trims within ±4 %, no misfire in 90 s [O, emulated] |
 | 6a. Its sensors read true | `map_analog_inputs`, `sim_probe` reads | coolant, intake, MAP, air flow, throttle, pedal, battery, air/fuel: each reads the engine model's value [O, emulated] |
 
 ## Step log
@@ -304,6 +304,80 @@ now does, as AN13, which the copied board looped back from the relay, is a multi
 input here: the relay's read-back is elsewhere on this board. P0327 / P0332 (knock) set
 after cranking.
 
+### 11. It fires: its own outputs, its fuel rail, its checks (2026-12-19)
+
+Each found by watching the image run (`sim_probe` writes, reads and stops, `disassemble`,
+`find_references`) and written into the definition with its addresses [O, emulated]:
+
+- **Its wheels and outputs.** The crank on ATU0 capture A, the bank 1 / 2 intake cams on ATU4
+  captures A / B; the injectors on ATU8's one-shot channels A–H (cylinders 1–8); the coils on
+  the pulse controller's pins PULS0–7, charging while low; the throttle motor on ATU6 channels
+  A / B; the valve timing solenoids on ATU7. With these the first burns came.
+- **Its fuel rail.** The VK56VD injects directly. Its rail pressure is read on AN11, and the
+  injector pulse goes with 1/√ of it (1286 counts of the one-shot at 1 V, 533 at 4.5 V). The
+  engine model gained a rail (`[sim.rail]`: pressure by speed, a lag) and injectors whose flow
+  goes with the square root of its pressure. At idle the ECM reads 4.69 MPa against the model's
+  4.6.
+- **Its floating-point unit.** The 11LS2E is the first image here to test its FPU: a register
+  self-test (0x12F47C) expects the SH-2E's FPSCR, with only a few writable bits, and another
+  (0x12F894) the invalid-operation flags after NaN arithmetic. The emulator gained both;
+  before, each set P0605 and stopped the throttle.
+- **Its self-checks on its own board.** Two loop-backs (AN1 at multiplexer position 2 from the
+  throttle relay's output, AN2 from port F bit 4), throttle A read three times (AN19, AN9, and
+  AN20 amplified four times), a heartbeat on port H bit 8. Each, unwired, set a P0605 record
+  (94, 108, 141, 147) that cut the electronic throttle. The definition format gained
+  `position` on `looped` for the first.
+- **Its start inhibits.** With no partner on the simulated bus and a blank EEPROM, the ECM
+  cuts its coils. Held in the definition's `[[sim.software.hold]]` at the state a matched key
+  gives, each with the routine that sets it; the image is unchanged.
+
+Then cranked: the engine fired, caught, and stalled within seconds, lean or rich depending on
+the engine model's injector flow.
+
+### 12. It runs: the start signal (2026-12-19)
+
+The stall was the ECM's, not the model's. Its air model (0xFFFEA320, integrated about every
+2 ms at 0x51852) estimates each cylinder's air (0xFFFEA31C), and base fuel (0xFFFEC660)
+follows that estimate. The model takes its inflow from the air flow meter, except while
+0xFFFED2CB bit 4 is set (0x50E8A zeroes the inflow). That bit is set while the engine stands
+and is cleared (0x5130E) only once the ECM has seen a start: 0xFFFED2D6 bit 4, set at 0x4E494
+from 0xFFFE9FAE bit 3, which the start check at 0x4DEA6 sets while a port input is high [O,
+emulated: `sim_probe` watches and writes, `disassemble`].
+
+A crank after key-on never set it. The meter stayed ignored, the model's estimate decayed,
+and the engine leaned out and stalled. Holding the bit clear (`sim_run` `hold`
+0xFFFED2CB / 0x10 / 0) it idled: that proved the cause but is no fix. Cranked straight from
+reset it had started, on a reset-time exception in the same check. The engine model's
+injectors had been fitted at 28 g/s to make that start work, and the idle ran at λ 0.8 with
+the short-term trim pinned at −25 %.
+
+The input is port F72C bit 4: 0x4DC48 copies it, inverted, to 0xFFFED2CB bit 7, and the start
+check reads it [O]. That it is the starter circuit is [I], from what the software does with
+it. So boards gained a `starter` switch, which the board sets from the engine model's starter
+motor, and the definition wires it to that pin. Key on, then `sim_run` `start`: the ECM sees
+the start, uses its meter, and idles. The injectors were refitted to the ECM's own trims
+(15.5 g/s at the rated pressure [I]).
+
+Two more findings on the way:
+
+- Cranked 1 s after key-on it still stalled; at 1.5 s or later it starts. Its throttle ends a
+  key-on check at about 1.3–1.5 s. `sim_open` now waits 2 s of key-on before it starts the
+  engine, as a driver does, instead of cranking from the instant of reset.
+- U1001 set with the vehicle's modules replayed: HCAN1's mailboxes (`sim_read` `mailboxes`)
+  listen for seven messages the Armada's modules do not send. Replayed as zeros
+  (`defs/messages/nissan-qx56-body.toml`), U1001 no longer sets. The VVEL module's private bus
+  (HCAN0) is replayed the same way (`nissan-vvel`).
+
+The result, `sim_open` with its defaults, then `sim_run` 90 s and `sim_obd` [O, emulated]:
+
+| | |
+|---|---|
+| Start | caught within about 2 s of cranking, a few misfires first |
+| Idle | about 710 rpm, λ 1.01, advance about 20°, no misfire after the first 10 s |
+| Fuel system (01 03) | 02 02: closed loop on both banks |
+| Trims (01 06–09) | short-term −3 % / +4 %, long-term 0 / 0 |
+| Codes | stored P1606; pending P0075, P0081, P062B, P0603 (devices not yet modelled) |
+
 
 ## Scripts, and what became of them
 
@@ -339,3 +413,10 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
   while set.
 - `[sim.board.mux]` names the inputs behind the multiplexer (`channels`); the others read
   their own value whatever its pins select (step 10). The 9GC4B's: AN3 and AN15.
+- `looped` takes `position`: a loop-back behind the multiplexer at one position (step 11).
+- The engine model's fuel rail (`[sim.rail]`, the `rail_mpa` sensor quantity) and direct
+  injectors metered by its pressure (step 11).
+- The SH-2E's FPSCR (its few writable bits) and the FPU's invalid-operation and divide-by-zero
+  flags in the emulator (step 11).
+- A board's `starter` switch follows the engine model's starter (step 12).
+- `sim_open` starts the engine after 2 s of key-on, not from reset (step 12).

@@ -150,8 +150,8 @@ Nothing has written to a real controller. Works on real files: tune projects, Tu
 P01 / P59 with community XDFs) and RomRaider interfaces, table editing, builds, patches, image
 analysis over MCP (SH-2, SH-2A, CPU32). Works on a real vehicle: listing its modules
 (`patina identify`) and reading an unknown controller (`patina flash memory`): the 2011 QX56's
-VK56VD ECM (software 11LS2E, SH7059) read in full, every checksum holding
-(`projects/vk56vd-re7r01b/`). Simulator only: reflashing over a bus (the VK56DE ECM, software
+VK56VD ECM (software 11LS2E, SH7059) read in full, every checksum holding, and in the emulator
+starting and idling its engine in its virtual car (`projects/vk56vd-re7r01b/`). Simulator only: reflashing over a bus (the VK56DE ECM, software
 9GC4B, through its own boot loader), the OBD-II scan tool (CAN, and J1850
 to the virtual P59) and diagnostics over MCP, MDF 4 logs and their playback against tables, the
 CANable driver. Controller images run on emulated boards with a simulated engine:

@@ -1,6 +1,32 @@
-//! The fuel side: the injectors, the intake ports' wall films, the share of the fuel that vaporizes.
+//! The fuel side: the injectors, a direct injector's rail, the intake ports' wall films, the
+//! share of the fuel that vaporizes.
+
+use serde::{Deserialize, Serialize};
 
 use super::{Engine, by_first};
+
+/// A direct-injection fuel rail: the injectors spray into the cylinders at its pressure, so
+/// their flow goes with the square root of it (`injector_gps` at `rated_mpa`). The pressure
+/// is the one the high-pressure pump holds at the engine's speed, followed with a lag; with
+/// the engine stopped, the feed pump's.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rail {
+    /// The pressure at which the injectors flow `injector_gps`, MPa.
+    pub rated_mpa: f64,
+    /// The pressure the pumps hold, [rpm, MPa] rising in rpm (the first row: the engine
+    /// stopped, the feed pump alone).
+    pub by_rpm: Vec<[f64; 2]>,
+    /// How fast the rail's pressure follows, s (a time constant).
+    pub tau_s: f64,
+}
+
+impl Rail {
+    /// The pressure the pumps hold at `rpm`, MPa.
+    pub fn held_mpa(&self, rpm: f64) -> f64 {
+        if self.by_rpm.is_empty() { self.rated_mpa } else { by_first(&self.by_rpm, rpm, 1) }
+    }
+}
 
 impl Engine {
     /// An injector pulse of `ms` into cylinder index `k` (cylinder `k + 1`)'s port, ended at
@@ -9,7 +35,7 @@ impl Engine {
         if k >= self.fuel.len() {
             return;
         }
-        let mg = (ms - self.injector_dead_ms()).max(0.0) * self.spec.injector_gps;
+        let mg = (ms - self.injector_dead_ms()).max(0.0) * self.spec.injector_gps * self.rail_flow();
         let (x, _) = self.film_x_tau();
         // What the wall gave off since the last burn is vapour in the port: it goes in with
         // the next charge.
@@ -71,6 +97,23 @@ impl Engine {
     /// The port wall films, mg per cylinder.
     pub fn film_mg(&self) -> Vec<f64> {
         self.film.iter().map(|f| f.0).collect()
+    }
+
+    /// The injectors' flow now over `injector_gps`: 1 without a rail, else the square root of
+    /// the rail's pressure over the rated one.
+    fn rail_flow(&self) -> f64 {
+        match &self.spec.rail {
+            Some(r) if r.rated_mpa > 0.0 => (self.rail_mpa.max(0.0) / r.rated_mpa).sqrt(),
+            _ => 1.0,
+        }
+    }
+
+    /// The rail's pressure follows what the pumps hold over `dt_s`.
+    pub(super) fn pressurize(&mut self, dt_s: f64) {
+        let Some(r) = &self.spec.rail else { return };
+        let held = r.held_mpa(self.rpm);
+        let k = if r.tau_s > 0.0 { 1.0 - (-dt_s / r.tau_s).exp() } else { 1.0 };
+        self.rail_mpa += (held - self.rail_mpa) * k;
     }
 
     /// The time the injectors take to open now, ms ([`EngineSpec::injector_dead`](super::EngineSpec::injector_dead) at the

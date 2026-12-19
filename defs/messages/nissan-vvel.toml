@@ -1,0 +1,69 @@
+# The VK56VD ECM's private CAN to its VVEL (variable valve event and lift) control module: the
+# 11LS2E (2011 QX56) on its HCAN0 [O, simulator, 2026-12-19].
+#
+# Read from the running image: HCAN0's mailboxes send 0x22B (mailbox 1, about every 10 ms,
+# e.g. 02 5D 00 00 60 C4 55 10 with the engine stopped) and receive 0x22A, 0x22C, 0x22D, 0x230,
+# 0x231 and 0x232 (mailboxes 2-7) [O]. With nothing on that bus the ECM sets U1001 and U1003
+# (records 93, 106) about 4.5 s after key-on [O]. A rich idle seen in the same runs was first
+# put down to the lost link; it came from the plant's injectors, which were then making up for
+# the ECM ignoring its air flow meter (no start signal: notes/KNOWLEDGE.md §2d) [O, correction,
+# 2026-12-19]. The module is probably the one whose calibration id V1LA1A the ECM reports in
+# mode 09 [I].
+#
+# What the module sends is not decoded: the messages go through the ECM's generic HCAN receive
+# routine (0x142340), not followed yet. `data` is zeros [I]; the periods are guesses [I], the
+# same as the ECM's own 0x22B.
+
+name = "Nissan VVEL CAN: the VVEL control module to the ECM"
+bitrate = 500_000
+note = """
+Messages the VK56VD ECM (11LS2E) receives on its private CAN (HCAN0) from the VVEL control
+module. Contents not decoded: zeros, as a stand-in that keeps the ECM's link timeouts quiet."""
+
+[[message]]
+name = "VVEL_22A"
+id = 0x22A
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 2 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "VVEL_22C"
+id = 0x22C
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 3 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "VVEL_22D"
+id = 0x22D
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 4 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "VVEL_230"
+id = 0x230
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 5 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "VVEL_231"
+id = 0x231
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 6 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "VVEL_232"
+id = 0x232
+dlc = 8
+period_ms = 10
+evidence = "O"
+note = "HCAN0 mailbox 7 [O]. Contents and period not decoded [I]."

@@ -283,8 +283,13 @@ fn sim_open(e: &Engine, args: &Value) -> Result<Value, String> {
         }
         let mut session = Session::open(&lib, &behaviors, image, vehicle.as_deref(), &state, gear_report)?;
         let cranks = a.start != Some(false);
-        if !cranks {
-            session.stop_cranking();
+        session.stop_cranking();
+        if cranks {
+            // As a driver: the key on a moment before the starter, so the controller has
+            // finished what it does at key-on (the 11LS2E sets up its air model and checks its
+            // electronic throttle in the first 1.5 s, and cranked sooner it stalls).
+            session.run(KEY_ON_MS, KEY_ON_MS, &Schedule::default())?;
+            session.start();
         }
         let faults: Vec<Value> = session.faults().iter().map(|f| json!({ "record": f.record, "code": f.code, "value": format!("{:06x}", f.to) })).collect();
         let out = json!({
@@ -298,7 +303,7 @@ fn sim_open(e: &Engine, args: &Value) -> Result<Value, String> {
             "ms": session.ms(),
             "fault_records": if session.rig.faults.is_some() { json!(faults) } else { json!("the software definition names no fault records") },
             "diagnostic_can": session.rig.diagnostic_can,
-            "note": if cranks { "Booted from reset with the starter turning for 1.5 s; inputs: Park, pedal 0, coolant 88 °C, intake 30 °C. Nothing is saved unless sim_save_state is called." } else { "Booted from reset, key on, engine stopped (start false); inputs: Park, pedal 0, coolant 88 °C, intake 30 °C. Nothing is saved unless sim_save_state is called." },
+            "note": if cranks { "Booted from reset, key on for 2 s, then started as a driver does (the starter turns until the engine runs, at most 4 s); inputs: Park, pedal 0, coolant 88 °C, intake 30 °C. Nothing is saved unless sim_save_state is called." } else { "Booted from reset, key on, engine stopped (start false); inputs: Park, pedal 0, coolant 88 °C, intake 30 °C. Nothing is saved unless sim_save_state is called." },
         });
         b.sessions.insert(name, Open { session, probes: sim_board::LineProbes::default(), image: path, vehicle, state_dir, checkpoints: BTreeMap::new() });
         Ok(out)
@@ -447,6 +452,7 @@ const ENGINE_QUANTITIES: &[&str] = &[
     "baro_kpa",
     "fuel_c",
     "steering_mpa",
+    "rail_mpa",
 ];
 
 /// A vehicle session's line as the tool shows it: watched values with their name, scale and
@@ -471,6 +477,9 @@ fn shifted<T: Clone>(s: &[(f64, T)], by: f64) -> Vec<(f64, T)> {
     out.extend(s.iter().filter(|x| x.0 > by).map(|(t, v)| (t - by, v.clone())));
     out
 }
+
+/// How long the key is on before `sim_open` starts the engine, ms.
+const KEY_ON_MS: f64 = 2000.0;
 
 fn shift(s: &Schedule, by: f64) -> Schedule {
     Schedule {
@@ -1337,7 +1346,7 @@ fn schema_open() -> Value {
             "state": { "type": "string", "description": "The ECM's saved state to start from: a name (ecus/<name> in the project's .patina folder), a folder, or \"none\" (a fresh unit). Default: ecus/<image file name> there. Only read here; sim_save_state writes it." },
             "fresh": { "type": "string", "enum": ["battery", "unit"], "description": "Start the state over: as after a battery disconnect (RAM lost) or as a new unit (EEPROM too)." },
             "gear_report": { "type": "string", "description": "How the vehicle's transmission reports gears: \"true\" or \"virtual:N\" (default: its definition's)." },
-            "start": { "type": "boolean", "description": "Turn the starter at boot until the engine runs. Default: true on the vehicle runner (1.5 s), false on the board runner. false: key on, engine stopped, as for protocol work or reprogramming." },
+            "start": { "type": "boolean", "description": "Start the engine after boot: key on for 2 s, then the starter turns until the engine runs (at most 4 s). Default: true on the vehicle runner, false on the board runner. false: key on, engine stopped, as for protocol work or reprogramming." },
         }),
         &["image"],
     )

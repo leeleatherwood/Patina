@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{CamPhaser, Catalyst, Evap, Sensor, ThrottleMotor, Wheel};
+use super::{CamPhaser, Catalyst, Evap, Rail, Sensor, ThrottleMotor, Wheel};
 
 /// The engine's build, wired to its controller: built from definitions by [`crate::rig`]
 /// (the engine's `[sim]` and the controller's `[sim.wiring]`).
@@ -37,6 +37,10 @@ pub struct EngineSpec {
     /// supply opens it slower). Empty: `injector_dead_ms` at any supply.
     #[serde(default)]
     pub injector_dead: Vec<[f64; 2]>,
+    /// Direct injection: the rail the injectors spray from, whose pressure sets their flow.
+    /// Absent: port injectors at a constant pressure (`injector_gps` always).
+    #[serde(default)]
+    pub rail: Option<Rail>,
     #[serde(default = "d_displacement")]
     pub displacement_l: f64,
     /// The share of its swept volume a cylinder fills at the manifold's pressure (the

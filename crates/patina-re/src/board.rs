@@ -152,11 +152,11 @@ impl Board {
         }
     }
 
-    /// Whether the board wires analog input `channel` back from a port output: it reads the
-    /// port, not what is set on it.
+    /// Whether the board wires analog input `channel` back from a port output at every
+    /// position of its multiplexer: it reads the port, not what is set on it.
     pub fn analog_looped(&self, channel: usize) -> bool {
         match self {
-            Board::Sh(s) => s.chip.borrow().looped.iter().any(|l| l.channel == channel),
+            Board::Sh(s) => s.chip.borrow().looped.iter().any(|l| l.channel == channel && l.position.is_none()),
             Board::Cpu32(_) => false,
         }
     }

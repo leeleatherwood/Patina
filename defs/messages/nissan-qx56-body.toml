@@ -1,0 +1,72 @@
+# The messages the 2011 QX56's ECM (VK56VD, software 11LS2E) receives on its vehicle CAN
+# (HCAN1) that the Armada's sets (nissan-legacy-body, nissan-legacy-pt) do not carry
+# [O, simulator, 2026-12-19]: HCAN1's receive mailboxes hold 0x245, 0x176, 0x560, 0x177, 0x174,
+# 0x355, 0x342, 0x54C, 0x5C5, 0x280, 0x625, 0x351, 0x35D, 0x215, 0x354, 0x1A5, 0x292 and 0x620
+# (besides the diagnostic 0x7DF / 0x7E0); these seven are the ones the Armada's sets lack.
+# Without them the ECM sets U1001.
+#
+# The sending modules and the contents are not decoded: `data` is zeros and the periods are
+# guesses short enough for the ECM's timeouts [I]. The receive routine copies each one into a
+# record at 0xFFFEC94A + 10 × mailbox (two status bytes, then the eight data bytes) [O].
+
+name = "Nissan QX56 (2011) vehicle CAN: other modules to the ECM"
+bitrate = 500_000
+note = """
+Messages the VK56VD ECM (11LS2E) receives on the vehicle CAN that the Armada's message sets do
+not carry. Contents not decoded: zeros, as a stand-in that keeps the ECM's timeouts quiet."""
+
+[[message]]
+name = "RX_355"
+id = 0x355
+dlc = 8
+period_ms = 40
+evidence = "O"
+note = "HCAN1 mailbox 14 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_54C"
+id = 0x54C
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "HCAN1 mailbox 18 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_5C5"
+id = 0x5C5
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "HCAN1 mailbox 19 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_351"
+id = 0x351
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "HCAN1 mailbox 22 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_215"
+id = 0x215
+dlc = 8
+period_ms = 20
+evidence = "O"
+note = "HCAN1 mailbox 24 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_292"
+id = 0x292
+dlc = 8
+period_ms = 20
+evidence = "O"
+note = "HCAN1 mailbox 30 [O]. Contents and period not decoded [I]."
+
+[[message]]
+name = "RX_620"
+id = 0x620
+dlc = 8
+period_ms = 100
+evidence = "O"
+note = "HCAN1 mailbox 31 [O]. Contents and period not decoded [I]."

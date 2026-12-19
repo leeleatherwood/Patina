@@ -23,7 +23,7 @@ pub struct Sensor {
     /// (accelerator 0–1), "map_kpa", "baro_kpa", "coolant_c", "intake_c", "fuel_c", "steering_mpa", "battery_v", "battery_a",
     /// "lambda" (exhaust air/fuel ratio over stoichiometric), "lambda_post" (the same after
     /// the catalyst whose cylinders are this sensor's), "evap_kpa" (the EVAP vapour space's
-    /// absolute pressure).
+    /// absolute pressure), "rail_mpa" (a direct injector's rail pressure, gauge).
     pub quantity: String,
     /// (quantity, volts) points, in increasing quantity.
     pub curve: Vec<(f64, f64)>,
@@ -54,7 +54,7 @@ impl Sensor {
 impl Engine {
     /// The quantities a sensor can read: every name [`Engine::value`] knows, and
     /// "lambda_post" (the gas after a catalyst).
-    pub const QUANTITIES: [&'static str; 22] = [
+    pub const QUANTITIES: [&'static str; 23] = [
         "rpm",
         "maf_gps",
         "throttle",
@@ -76,6 +76,7 @@ impl Engine {
         "load_nm",
         "port_c",
         "injector_dead_ms",
+        "rail_mpa",
         "lambda_post",
     ];
 
@@ -84,7 +85,8 @@ impl Engine {
     /// "fuel_c", "steering_mpa", "battery_a", "map_kpa", "lambda", "evap_kpa") and more of its
     /// state ("air_mg": a cylinder's air at the manifold's pressure now, "film_mg": the port
     /// films together, "load_nm", "port_c", "injector_dead_ms", "evap_purge" / "evap_vent":
-    /// the EVAP valves' openings 0–1). None: a name it does not know.
+    /// the EVAP valves' openings 0–1, "rail_mpa": a direct injector's rail pressure). None: a
+    /// name it does not know, or "rail_mpa" on an engine without a rail.
     pub fn value(&self, name: &str) -> Option<f64> {
         Some(match name {
             "rpm" => self.rpm,
@@ -109,6 +111,7 @@ impl Engine {
             "load_nm" => self.controls.load_nm + self.peer_load_nm,
             "port_c" => self.port_c(),
             "injector_dead_ms" => self.injector_dead_ms(),
+            "rail_mpa" => self.spec.rail.as_ref().map(|_| self.rail_mpa)?,
             _ => return None,
         })
     }

@@ -31,10 +31,16 @@ diagnostic_bus = "can"
 name = "can"
 note = "the vehicle's CAN, 500 kbit/s, with the diagnostic connector"
 
+# The ECM's private CAN to its VVEL control module, on its HCAN0 [O: the 11LS2E sends 0x22B there
+# and listens for six messages; defs/messages/nissan-vvel.toml].
+[[sim.buses]]
+name = "vvel"
+note = "the ECM's private CAN to the VVEL control module (HCAN0)"
+
 [[sim.nodes]]
 name = "ECM"
 kind = "firmware"
-can = { 1 = "can" }
+can = { 0 = "vvel", 1 = "can" }
 
 # The transmission: the RE7R01B's controller's behaviour (no TCU image runs [I]). The truck's
 # TCU answers OBD-II on 7E1 / 7E9 and refuses mode 09 [O, FINDINGS.md]; the name is the
@@ -50,3 +56,21 @@ name = "body"
 kind = "replay"
 message_set = "nissan-legacy-body"
 bus = "can"
+
+# The QX56's other modules the Armada's sets lack (defs/messages/nissan-qx56-body.toml): seven
+# messages its ECM listens for, replayed with fixed data so it does not set U1001 [I: contents
+# not decoded].
+[[sim.nodes]]
+name = "body-qx56"
+kind = "replay"
+message_set = "nissan-qx56-body"
+bus = "can"
+
+# The VVEL control module: its messages replayed with fixed data (not decoded), so the ECM does
+# not time its link out (U1001 / U1003) [I: a stand-in; no valve-lift model runs, the engine's
+# air is its throttle's].
+[[sim.nodes]]
+name = "VVEL"
+kind = "replay"
+message_set = "nissan-vvel"
+bus = "vvel"

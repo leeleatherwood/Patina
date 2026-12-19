@@ -1792,6 +1792,47 @@ unless marked]:
   baro as the engine model has them; P2128 / P2138 no longer set, P2103 (record 256, throttle
   motor relay) does: its read-back is not on AN13 here.
 
+The 11LS2E starting and idling in the virtual car (2026-12-19, nissan-qx56-2011) [O, simulator
+unless marked]:
+- Its fuel rail's pressure is read on AN11 (copied to 0xFFFEBCA0 at 0x342C2, scaled at 0x551FA:
+  (counts − 102) × 103, zero at 0.5 V). At idle 0xFFFE8034 held 18746: 4.69 MPa at 0.25 kPa a
+  unit [I: the unit], the rail model's 4.6. It meters its injector pulse with the rail's pressure (1.8 times
+  as long at 2.6 MPa as at 9 MPa). Idle pulse about 460 counts, 0.74 ms.
+- Its start signal is port F72C bit 4, high while the starter turns [I: from its use]. 0x4DC48
+  copies it, inverted, into 0xFFFED2CB bit 7. The start check at 0x4DEA6 sets 0xFFFE9FAE bit 3
+  while it is high, or while 0xFFFE81E8 is 100 or less (only in the first few hundred ms after a
+  reset). From that bit, 0x4E494 sets 0xFFFED2D6 bit 4 (start seen; cal 0x8B95 bit 7 clear).
+- Its air model: 0xFFFEA320 integrates the air flow meter's inflow (0xFFFEC2D8, from the meter
+  at 0xFFFEC2C0, written at 0x50F30) less the cylinders' outflow (0xFFFEA330, written at
+  0x51E46) about every 2 ms (0x51852). 0xFFFEA31C, the cylinder-air estimate, is A320 × D16A
+  scaled (0x51B2C); D16A is a speed factor from float code at 0x72A2A (286 cranking, 82 at
+  idle). Base fuel 0xFFFEC660 (written at 0x53516) follows A31C. At key-on the model fills to
+  about 66200 (a full manifold) within 0.5 s, then settles near 46700 by 1.5 s.
+- 0xFFFED2CB bit 4 makes the model ignore the meter: 0x50E8A zeroes the inflow while it is set.
+  It is set at initialisation (0x3FB12) and by 0x51266 while the engine stands (A608 = 0 and
+  timer D728, cal 0x8A42, run out) or when timer D624 (cal 0x8CBD) runs out. 0x5130E clears it
+  only while D2D6 bit 4 is set. Without the start signal a crank after key-on was never taken
+  for a start: the meter stayed ignored, the engine fired, ran lean on the model's decaying
+  estimate and stalled.
+- Cranked 1 s after key-on it stalled lean; cranked at 1.5 s or later it started. The
+  electronic throttle finishes a key-on check about 1.3–1.5 s after key-on (its plate moves
+  from 0.062 to 0.045). Why the earlier crank fails is not traced. `sim_open` now waits 2 s
+  of key-on before it starts the engine.
+- Its private CAN to the VVEL module (HCAN0): it sends 0x22B and receives 0x22A, 0x22C, 0x22D,
+  0x230, 0x231 and 0x232. On HCAN1 it receives 0x245, 0x176, 0x560, 0x177, 0x174, 0x355, 0x342,
+  0x54C, 0x5C5, 0x280, 0x625, 0x351, 0x35D, 0x215, 0x354, 0x1A5, 0x292 and 0x620, besides
+  0x7DF / 0x7E0 (`sim_read` mailboxes). The receive routine near 0x142218 copies each message
+  into a record at 0xFFFEC94A + 10 × mailbox (two status bytes, then the data). Replaying the
+  seven the Armada's sets lack (0x355, 0x54C, 0x5C5, 0x351, 0x215, 0x292, 0x620) as zeros, U1001
+  no longer sets. Their senders and contents are not decoded.
+- With the start signal wired, `sim_open`'s start (key on 2 s, then crank): it catches within
+  about 2 s and idles at about 710 rpm, λ 1.01, in closed loop (01 03 = 02 02), with no misfire
+  over 90 s. Short-term trims are −3 % and +4 %, long-term 0. The plant's injector flow was
+  refitted to 15.5 g/s at the rated rail pressure to get there [I]. Before, at 28 g/s, the
+  over-delivering injectors had masked the ignored meter, and idle ran at λ 0.8 with −25 % trim.
+- Still reported after 90 s: P1606 stored; P0075, P0081, P062B and P0603 pending (devices not
+  yet modelled).
+
 The TCM (RE7R01B; Jatco JR711E [W]):
 - Hardware Hitachi `ETC94-110N` [W: a parts seller, maktrans.net].
 - Enters diagnostic sessions 81, 85, 86 (86 only from 85) and C0 (only as the first request
