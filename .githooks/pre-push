@@ -1,12 +1,21 @@
 #!/bin/sh
-# On a push: clear the Rust build cache (cargo clean). Cargo keeps every old build of a crate
-# beside the new one, so target/ grows by gigabytes a day. Git has no post-push hook, so this
-# starts the clean in the background and returns at once: the push is never delayed or failed,
-# and the clean finishes after it. Its output goes to cargo-clean.log in the git folder.
+# On a push: clear the Rust build cache (cargo clean) once target/ is over 10 GB. Cargo keeps
+# every old build of a crate beside the new one, so target/ grows by gigabytes a day. Git has
+# no post-push hook, so this measures and cleans in the background and returns at once: the
+# push is never delayed or failed. What it did goes to cargo-clean.log in the git folder.
 # Turn the hooks on once per clone: git config core.hooksPath .githooks
+limit_mb=10240
 root=$(git rev-parse --show-toplevel) || exit 0
 log="$(git rev-parse --absolute-git-dir)/cargo-clean.log" || exit 0
 [ -d "$root/target" ] || exit 0
 command -v cargo >/dev/null 2>&1 || exit 0
-(cd "$root" && cargo clean) </dev/null >"$log" 2>&1 &
+(
+    mb=$(du -sm "$root/target" | cut -f1)
+    if [ "$mb" -gt "$limit_mb" ]; then
+        echo "target/ is $mb MB, over $limit_mb MB: cargo clean"
+        cd "$root" && cargo clean
+    else
+        echo "target/ is $mb MB, not over $limit_mb MB: kept"
+    fi
+) </dev/null >"$log" 2>&1 &
 exit 0

@@ -81,9 +81,9 @@ PATINA_BLESS=1 cargo test -p patina-cli docs   # regenerate site/src/reference/g
 
 CI (`.github/workflows/`) runs the same checks on every push and pull request, and builds the
 documentation site and checks its links. The repository's git hooks list the docs a commit
-may have made untrue (after each commit) and clear the Rust build cache with `cargo clean` (on
-each push, in the background: cargo keeps every old build, and `target/` otherwise grows by
-gigabytes a day). Turn them on once per clone:
+may have made untrue (after each commit) and clear the Rust build cache with `cargo clean`
+(on a push, in the background, once `target/` is over 10 GB: cargo keeps every old build, and
+`target/` otherwise grows by gigabytes a day). Turn them on once per clone:
 
 ```sh
 git config core.hooksPath .githooks

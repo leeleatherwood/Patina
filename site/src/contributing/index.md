@@ -43,9 +43,10 @@ never blocks. Turn it on once in your clone:
 git config core.hooksPath .githooks
 ```
 
-The same setting turns on a second hook: on each push it clears the Rust build cache
-(`cargo clean`) in the background, without delaying the push. Cargo keeps every old build of a
-crate, so `target/` otherwise grows by gigabytes a day. The next build compiles from scratch.
+The same setting turns on a second hook: on a push, once `target/` is over 10 GB, it clears
+the Rust build cache (`cargo clean`) in the background, without delaying the push. Cargo keeps
+every old build of a crate, so `target/` otherwise grows by gigabytes a day. After a clean, the
+next build compiles from scratch.
 
 The commit check runs `.claude/hooks/docs_check.py`; `python .claude/hooks/docs_check.py --rev COMMIT` checks
 an earlier commit. In Claude Code the repository's own hook runs the same check and hands the
