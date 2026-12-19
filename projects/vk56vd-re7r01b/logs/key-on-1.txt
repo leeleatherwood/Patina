@@ -1,0 +1,936 @@
+Monitoring HS-CAN on COM3 (500 kbit/s, normal (transmit enabled)), firmware 16e7497-dirty github.com/normaldotcom/canable2.git
+Adapter: SLCAN. Decoding with: nissan-legacy-pt. Ctrl-C to stop.
+-- t=1.0s  1565 frames  48 IDs --
+       002 ?             100 Hz  A4F2000726833B03
+       02A ?              11 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=3
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=3
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=8
+       182 ?              97 Hz  FF0000000038013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A8F08FFF3
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF8F0F
+       285 ?              50 Hz  FFFFFFFF00008F12
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA188400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?               9 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=16 ident_data=71
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470478
+-- t=2.0s  3130 frames  48 IDs --
+       002 ?             100 Hz  A4F20007EA833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=7
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=7
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=10
+       182 ?              98 Hz  FF000000003A013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AC108FFF1
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFC141
+       285 ?              50 Hz  FFFFFFFF0000C144
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             101 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA008400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=114 ident_data=0
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F437000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?               9 Hz  470479
+-- t=3.0s  4697 frames  48 IDs --
+       002 ?             100 Hz  A4F20007AE833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=11
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=11
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=12
+       182 ?              98 Hz  FF000000003C013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AF308FFF3
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFF373
+       285 ?              50 Hz  FFFFFFFF0000F376
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA088400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=112 ident_data=0
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047B
+-- t=4.0s  6259 frames  48 IDs --
+       002 ?             100 Hz  A4F2000762833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=15
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=15
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=13
+       182 ?              97 Hz  FF000000003D013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A2508FFF1
+       280 ?              50 Hz  031DC00000009640
+       284 ?              50 Hz  FFFFFFFFFFFF25A5
+       285 ?              50 Hz  FFFFFFFF000025A8
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA108400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=22 ident_data=2
+       572 ?              10 Hz  38
+       580 ?               9 Hz  000040F237000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470479
+-- t=5.0s  7827 frames  48 IDs --
+       002 ?             100 Hz  A4F2000726833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=3
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=3
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=15
+       182 ?              98 Hz  FF000000003F013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A5708FFF3
+       280 ?              50 Hz  0322C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF57D7
+       285 ?              50 Hz  FFFFFFFF000057DA
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              11 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA188400
+       355 ?              25 Hz  00000000200060
+       358 ?              11 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=20 ident_data=55
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F637000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047B
+-- t=6.0s  9393 frames  48 IDs --
+       002 ?             100 Hz  A4F20007EA833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=7
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=7
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=1
+       182 ?              98 Hz  FF0000000031013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A8908FFF1
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF8909
+       285 ?              50 Hz  FFFFFFFF0000890C
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA008400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?               9 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=18 ident_data=48
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F237000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470479
+-- t=7.0s  10955 frames  48 IDs --
+       002 ?             100 Hz  A4F20007AE833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=11
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=11
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=2
+       182 ?              97 Hz  FF0000000032013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1ABB08FFF3
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFBB3B
+       285 ?              50 Hz  FFFFFFFF0000BB3E
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA088400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=16 ident_data=71
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F637000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?               9 Hz  47047A
+-- t=8.0s  12520 frames  48 IDs --
+       002 ?             100 Hz  A4F2000762833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=15
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=15
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=4
+       182 ?              98 Hz  FF0000000034013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AED08FFF1
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFED6D
+       285 ?              50 Hz  FFFFFFFF0000ED70
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA108400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=114 ident_data=0
+       572 ?              10 Hz  38
+       580 ?               9 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470478
+-- t=9.0s  14087 frames  48 IDs --
+       002 ?             100 Hz  A4F2000726833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=3
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=3
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=6
+       182 ?              98 Hz  FF0000000036013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A1F08FFF3
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF1F9F
+       285 ?              50 Hz  FFFFFFFF00001FA2
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA188400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=112 ident_data=0
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F437000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047A
+-- t=10.0s  15651 frames  48 IDs --
+       002 ?             100 Hz  A4F20007EA833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      101 Hz  gear_target=10 gear_engaged=10 counter=8
+       176 TCU_SPEEDS    101 Hz  output_speed=0 turbine_speed=0 counter=8
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=7
+       182 ?              97 Hz  FF0000000037013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A5108FFF1
+       280 ?              50 Hz  031FC00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF51D1
+       285 ?              50 Hz  FFFFFFFF000051D4
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA008400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?               9 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=22 ident_data=2
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470478
+-- t=11.0s  17217 frames  48 IDs --
+       002 ?             100 Hz  A4F20007AE833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=12
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=12
+       177 TCU_SHIFT     101 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=9
+       182 ?              98 Hz  FF0000000039013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A8308FFF3
+       280 ?              50 Hz  031FC00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF8303
+       285 ?              50 Hz  FFFFFFFF00008306
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA088400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=20 ident_data=55
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F437000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?               9 Hz  470479
+-- t=12.0s  18781 frames  48 IDs --
+       002 ?             100 Hz  A4F2000762833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=0
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=0
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=11
+       182 ?              98 Hz  FF000000003B013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AB508FFF1
+       280 ?              50 Hz  0320C00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFB535
+       285 ?              50 Hz  FFFFFFFF0000B538
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?              99 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA108400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=18 ident_data=48
+       572 ?              10 Hz  38
+       580 ?               9 Hz  000040F637000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047B
+-- t=13.0s  20348 frames  48 IDs --
+       002 ?             101 Hz  A4F2000737833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=4
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=4
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=12
+       182 ?              97 Hz  FF000000003C013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AE708FFF3
+       280 ?              50 Hz  031FC00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFE767
+       285 ?              50 Hz  FFFFFFFF0000E76A
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             101 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA188400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     11 Hz  atf_temp=-7.0 ident_page=17 ident_data=72
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F237000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470479
+-- t=14.0s  21913 frames  48 IDs --
+       002 ?             100 Hz  A4F20007FB833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=202.0 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=8
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=8
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=202.0 torque_demand=234.0 pedal=0.0 counter=14
+       182 ?              98 Hz  FF000000003E013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A1908FFF1
+       280 ?              50 Hz  0322C00000009840
+       284 ?              50 Hz  FFFFFFFFFFFF1999
+       285 ?              50 Hz  FFFFFFFF0000199C
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA008400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?               9 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS      9 Hz  atf_temp=-7.0 ident_page=114 ident_data=0
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F637000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047B
+-- t=15.0s  23476 frames  48 IDs --
+       002 ?             100 Hz  A4F20007BF833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=12
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=12
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=15
+       182 ?              97 Hz  FF000000003F013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A4B08FFF3
+       280 ?              50 Hz  031FC00000009740
+       284 ?              50 Hz  FFFFFFFFFFFF4BCB
+       285 ?              50 Hz  FFFFFFFF00004BCE
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA088400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     11 Hz  atf_temp=-7.0 ident_page=113 ident_data=0
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F237000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?               9 Hz  470478
+-- t=16.0s  25042 frames  48 IDs --
+       002 ?             100 Hz  A4F2000773833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=0
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=0
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=1
+       182 ?              98 Hz  FF0000000031013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A7D08FFF1
+       280 ?              50 Hz  0322C00000009840
+       284 ?              50 Hz  FFFFFFFFFFFF7DFD
+       285 ?              50 Hz  FFFFFFFF00007D00
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA108400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=23 ident_data=219
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F637000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047A
+-- t=17.0s  26607 frames  48 IDs --
+       002 ?             100 Hz  A4F2000737833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=4
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=4
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=3
+       182 ?              98 Hz  FF0000000033013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AAF08FFF3
+       280 ?              50 Hz  031FC00000009740
+       284 ?              50 Hz  FFFFFFFFFFFFAF2F
+       285 ?              50 Hz  FFFFFFFF0000AF32
+       292 ?              49 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA188400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=21 ident_data=50
+       572 ?              10 Hz  38
+       580 ?               9 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  470478
+-- t=18.0s  28167 frames  48 IDs --
+       002 ?             100 Hz  A4F20007FB833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      97 Hz  torque_demand=234.0 torque_actual=201.5 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=8
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=8
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     97 Hz  torque_actual=201.5 torque_demand=234.0 pedal=0.0 counter=4
+       182 ?              97 Hz  FF0000000034013D
+       1F9 ECM_ENGINE     97 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1AE108FFF1
+       280 ?              50 Hz  0321C00000009840
+       284 ?              50 Hz  FFFFFFFFFFFFE161
+       285 ?              49 Hz  FFFFFFFF0000E063
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA008400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              16 Hz  080000
+       540 ?              10 Hz  5004000000000000
+       541 ?              10 Hz  0000000000000080
+       542 ?              10 Hz  0000000000000000
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000000
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?               9 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=19 ident_data=53
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F437000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?              10 Hz  47047A
+-- t=19.0s  29732 frames  48 IDs --
+       002 ?             100 Hz  A4F20007BF833B03
+       02A ?              10 Hz  000000
+       160 ECM_PEDAL      98 Hz  torque_demand=234.0 torque_actual=202.0 pedal=0.0 pedal_complement=99.9
+       174 TCU_GEAR      100 Hz  gear_target=10 gear_engaged=10 counter=12
+       176 TCU_SPEEDS    100 Hz  output_speed=0 turbine_speed=0 counter=12
+       177 TCU_SHIFT     100 Hz  torque_reduction=0.0 shift_type=15
+       180 ECM_TORQUE     98 Hz  torque_actual=202.0 torque_demand=234.0 pedal=0.0 counter=6
+       182 ?              98 Hz  FF0000000036013D
+       1F9 ECM_ENGINE     98 Hz  engine_speed=0.0
+       215 ?              50 Hz  FFF0FF00FFFF00
+       216 ?              50 Hz  626C
+       245 ?              50 Hz  FFFFFF1A1308FFF3
+       280 ?              50 Hz  031FC00000009740
+       284 ?              49 Hz  FFFFFFFFFFFF1292
+       285 ?              50 Hz  FFFFFFFF00001295
+       292 ?              50 Hz  7FB80F800FFF0000
+       2DE ?             100 Hz  020080FFF0001330
+       351 ?              10 Hz  0000000000424206
+       354 ?              25 Hz  FFFF0000AA088400
+       355 ?              25 Hz  00000000200060
+       358 ?              10 Hz  008A802080000000
+       35D ?              10 Hz  8003000000000000
+       385 ?              10 Hz  1A00000000000000
+       421 ?              17 Hz  080000
+       540 ?              10 Hz  5004000000000002
+       541 ?              10 Hz  0000000000000082
+       542 ?              10 Hz  0000000000000002
+       544 ?              10 Hz  00000000
+       545 ?              10 Hz  0000000000000002
+       54A ?              10 Hz  3C26770A00000049
+       54B ?              10 Hz  8308800604000000
+       54C ?              10 Hz  6761000000800408
+       54D ?              10 Hz  1080040800000000
+       54E ?              10 Hz  0000000000000000
+       551 ?              10 Hz  2D0000A0FF0080FF
+       560 TCU_STATUS     10 Hz  atf_temp=-7.0 ident_page=17 ident_data=72
+       572 ?              10 Hz  38
+       580 ?              10 Hz  000040F037000000
+       595 ?              10 Hz  00
+       5B4 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B5 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B6 ?               2 Hz  FFFFFFFFFFFFFF00
+       5B7 ?               2 Hz  FCFCFC800B000000
+       5C5 ?              10 Hz  40025855000C007F
+       5E1 ?              10 Hz  0000
+       60D ?              10 Hz  0E07000000000000
+       625 ?              10 Hz  0268FF9D2000
+       6E2 ?               9 Hz  47047B
+
+31286 frames, 48 IDs, in 20.0 s; log: projects/vk56vd-re7r01b/notes/key-on-1.log
+Not yet decoded: 002x2000 02Ax201 182x1952 215x999 216x999 245x999 280x1000 284x999 285x999 292x999 2DEx2000 351x201 354x500 355x500 358x201 35Dx200 385x200 421x333 540x200 541x200 542x200 544x200 545x200 54Ax200 54Bx200 54Cx200 54Dx200 54Ex200 551x195 572x200 580x196 595x200 5B4x40 5B5x40 5B6x40 5B7x40 5C5x200 5E1x200 60Dx200 625x200 6E2x195

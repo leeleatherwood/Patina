@@ -1,0 +1,38 @@
+Fri Dec 18 21:46:06 EST 2026
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 10 FB refused: service 10, code 12
+exit 1
+Fri Dec 18 21:46:57 EST 2026
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 00 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
+exit 1
+Fri Dec 18 21:52:54 EST 2026
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
+exit 1
+== address 4 length 1
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
+== address 3 length 2
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
+== address 2 length 1
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
+== address 2 length 2
+Asking module 7E9.
+Engine speed: 0 rpm
+Reading as nissan-ecm-vk56de-armada-2011, method nissan-ncs-can; the controller on the channel is not identified.
+error: 23 00 00 00 10 refused: service 23, code 12 (in session C0: it has no session FB)
