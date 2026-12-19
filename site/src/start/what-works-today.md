@@ -57,7 +57,7 @@ what is planned. Patina is early software: read this before you rely on it.
 | Feature | Status | Notes |
 |---|---|---|
 | Simulated drive of an engine controller and a transmission controller, with Patina's own behaviour models | Works | `patina sim`; see [Watch two controllers talk](../tutorials/simulator.md) |
-| Run a controller's own software on an emulated board, turning a simulated engine ([the virtual car](../howto/virtual-car.md)) | Works | Needs your own image of a supported controller: today a Nissan VK56DE engine controller (software 9GC4B) and a GM P59 (operating system 12587603) |
+| Run a controller's own software on an emulated board, turning a simulated engine ([the virtual car](../howto/virtual-car.md)) | Works | Needs an image of a supported controller: today a Nissan VK56DE engine controller (software 9GC4B) and a GM P59 (operating system 12587603) |
 | Record a drive of the virtual car as an MDF 4 log: every bus frame, its values, the controller's named RAM | Works | See [Run the virtual car](../howto/virtual-car.md#record-a-drive) |
 | Simulation sessions over MCP (`sim_` tools): run a controller step by step, with checkpoints, memory probes and diagnostic requests | Works | SH7058 images in their vehicle; CPU32 images, with the transmission they shift, and bare chips on their board. See [Bring up a controller](../howto/bring-up.md) |
 | Plan which controller to change for a drivetrain swap (the integration planner) | Planned | |

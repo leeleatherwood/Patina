@@ -16,9 +16,8 @@ You can use it three ways:
 > [What works today](site/src/start/what-works-today.md) and
 > [Safety and the law](site/src/start/safety.md).
 
-> **Keep this repository private.** `projects/` holds stock controller images, which are
-> their makers' copyright. The documentation site in `site/` is written to be published on its
-> own; the repository is not.
+> **Stock images.** `projects/` holds the stock controller images that the emulator tests
+> and the virtual car run on. They are their makers' copyright.
 
 ## Quick start
 

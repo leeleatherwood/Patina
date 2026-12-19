@@ -1,5 +1,4 @@
-# Tests, lints and formatting on every change. The repository holds ROM images: run this
-# only where the repository is private.
+# Tests, lints and formatting on every change.
 name: ci
 
 on:

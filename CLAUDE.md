@@ -57,7 +57,8 @@ page you need rather than guessing:
    the diff and fix what is untrue in a follow-up commit, or say nothing needs to change.
 10. **Patina's material and a user's stay apart.** Images, a vehicle build, scripts written for
     one image, captures and build notes go in a project (`projects/<name>/`, tracked in
-    Patina's repository, images included: never push it anywhere public), never in `crates/`,
+    Patina's public repository, images included; a project's `notes/` is gitignored and never
+    committed), never in `crates/`,
     `defs/` or `docs/`; a build's
     definitions go in the project's `defs/`, which loads over the library. Patina's tests use
     stock vehicles (`nissan-armada-2011`, `gm-2500-2004-lq4`), never a user's build. State Patina

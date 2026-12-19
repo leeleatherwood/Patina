@@ -2,7 +2,7 @@
 
 Patina is the tool; a **project** is what you use it on: one vehicle or one controller, with
 its images, its builds and what you found. Keeping the two apart means Patina can be updated
-without touching your work, and your images never end up in Patina's repository.
+without touching your work, and your images stay out of Patina's own folders.
 
 ## Patina's folders and yours
 
@@ -50,8 +50,8 @@ different build. A fact about a controller, or code that understands a family of
 belongs to Patina. Your vehicle build, your images and the scripts written for them belong to
 the project.
 
-Controller images are their makers' copyright. Keep them in projects, and keep a repository
-that holds them private.
+Controller images are their makers' copyright. Keep them in projects, and decide for yourself
+before you publish a repository that holds them.
 
 ## A project's definitions
 

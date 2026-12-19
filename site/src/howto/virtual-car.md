@@ -1,6 +1,6 @@
 # Run the virtual car
 
-**Status:** Works with your own image of a supported controller
+**Status:** Works with an image of a supported controller
 
 The virtual car runs a controller's own software on an emulated board, turning a simulated
 engine, in real time. You drive it from its window, and Patina reaches it over its
@@ -11,8 +11,7 @@ is modelled.
 ## Before you start
 
 - An image of a supported controller: today a Nissan VK56DE engine controller with software
-  9GC4B, or a GM P59 with operating system 12587603. Patina recognises it by its software;
-  it does not include these images.
+  9GC4B, or a GM P59 with operating system 12587603. Patina recognises it by its software.
 - The virtual car program, built from the repository folder:
 
   ```sh

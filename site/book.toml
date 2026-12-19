@@ -16,7 +16,8 @@ preferred-dark-theme = "navy"
 # No "8.1." chapter numbers in the menu: this is a reference site, not a book read in order.
 no-section-label = true
 additional-css = ["theme/custom.css"]
-# git-repository-url and edit-url-template go here once the repository has a public remote.
+git-repository-url = "https://github.com/leeleatherwood/Patina"
+edit-url-template = "https://github.com/leeleatherwood/Patina/edit/main/site/{path}"
 
 [output.html.search]
 enable = true

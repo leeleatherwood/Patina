@@ -3,8 +3,9 @@
 A project is one person's work on one vehicle or controller: their images, their builds and
 what they found. Patina is the tool; a project is what it is used on. Each folder here is a
 project, tracked in Patina's repository with everything in it, images included. Controller
-images are their makers' copyright: never push this repository anywhere public. A project's
-own `.gitignore` keeps out what should not be tracked (`reference/` clones, `.patina/` state).
+images are their makers' copyright. A project's own `.gitignore` keeps out what should not
+be tracked: `reference/` clones, `.patina/` state, and `notes/`, the notes on the owner's
+vehicles, which stay on the owner's machine.
 
 | Project | What |
 |---|---|

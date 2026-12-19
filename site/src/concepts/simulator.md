@@ -42,7 +42,7 @@ software.
 
 Today two controllers run this way: a Nissan VK56DE engine controller (software 9GC4B) and a
 GM P59 (operating system 12587603), each with its engine, and the P59 also shifting its
-4L80E transmission. Patina does not include their images: you need your own.
+4L80E transmission. Running one needs an image of its software.
 
 ### Simulation sessions
 

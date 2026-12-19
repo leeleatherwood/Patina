@@ -136,9 +136,5 @@ Proposed after the VK56DE and P59 bring-ups; none exists yet:
 
 ## Publishing the site
 
-- [ ] Set `git-repository-url` in `site/book.toml` once the site has a public home. The
-  repository itself holds ROM images and stays private, so the site is published from
-  elsewhere.
-- [ ] Before anything from `docs/KNOWLEDGE.md` is made public: it still holds the immobilizer
-  and Passlock addresses, the `27 82` key-slot behaviour and a stock-image repository link
-  (§7). The site's knowledge base leaves them out.
+- [ ] Publish the site (for example GitHub Pages from this repository, deployed by the docs
+  workflow).

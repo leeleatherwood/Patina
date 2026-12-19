@@ -1,6 +1,5 @@
 # Builds the documentation site (site/) on every change and checks its links. It does not
-# publish it: the repository holds ROM images and is never pushed anywhere public, so the
-# public site is published from elsewhere (only site/).
+# publish it yet.
 #
 # The reference pages under site/src/reference/generated/ come from the code and defs/, so
 # a change there runs this workflow too, and the build fails if they were not regenerated
