@@ -557,6 +557,7 @@ replaces the engine's value for this controller.
 | `throttle_motor` | inline table | no | SH7058: an electronic throttle's H-bridge, `open` and `close`, each [duty register, cycle register]. The springs and response come from the engine's `[sim.throttle_body]`, which must exist. |
 | `phasers` | table | no | SH7058: each cam phaser's solenoid, by the name of the wheel it turns: [duty register, cycle register]. The wheel must be wired, and the engine must have `[sim.cam_phaser]`. |
 | `evap` | inline table | no | SH7058: the EVAP valves' drives, `purge` and `vent` (forms below). The system itself is the engine's `[sim.evap]`, which must exist. |
+| `rail` | inline table | no | SH7058: `{ pump_pin = "…" }`, the output that drives the high-pressure fuel pump's solenoid, high while energized: a timer output pin or a bit of the board's `outputs` (`F726.12`). The rail and its pump are the engine's [`[sim.rail]`](engines.md#simrail), which must exist. |
 | `sensors` | array of tables | no | `[[sim.wiring.sensors]]`: sensors the engine drives. |
 
 An MC68336 board reads fuel and spark from `[sim.board.crank.outputs]` and moves its throttle
@@ -578,7 +579,6 @@ An EVAP drive (`purge`, `vent`) is an inline table in one of three forms:
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `quantity` | string | yes | What the sensor reads (list below). |
-| `rail` | inline table | no | SH7058: `{ pump_pin = "…" }`, the output that drives the high-pressure fuel pump's solenoid, high while energized: a timer output pin or a bit of the board's `outputs` (`F726.12`). The rail and its pump are the engine's [`[sim.rail]`](engines.md#simrail), which must exist. |
 | `curve` | array of [float, float] | yes | [quantity, volts] points in rising quantity; straight lines between them, held flat beyond the ends. For a `frequency` sensor the second value is hertz. |
 | `channel` | integer | no (default 0) | The A/D channel. |
 | `position` | integer | no | SH7058: the multiplexer position the sensor sits behind on `channel`. |
