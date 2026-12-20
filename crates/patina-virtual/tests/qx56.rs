@@ -1,7 +1,8 @@
 //! The 2011 QX56's own engine controller (VK56VD, software 11LS2E, read from the truck) in its
 //! virtual car: key on, then cranked, it starts and idles in closed loop with no trouble code
 //! from a device it talks to (injector drivers, VVEL module, valve timing), and it drives: away
-//! from rest through the gears, a full-pedal pull, a coast and a hard stop, without stalling.
+//! from rest through the gears, a full-pedal pull, a coast and a hard stop, without stalling and
+//! with its fuel rail on the pump it drives (no rail pressure code).
 //! On an 11LS2E image in a project's `images/` (skipped without it).
 
 use patina_defs::Library;
@@ -81,6 +82,11 @@ fn the_11ls2e_drives_and_survives_a_hard_stop() {
     let end = lines.last().expect("lines");
     assert!(end.speed_kmh.unwrap_or(0.0) < 1.0, "stopped: {:?} km/h", end.speed_kmh);
     assert!((550.0..900.0).contains(&end.rpm), "idles in gear at the end: {rpm:?}");
+    // No stored code; pending, only the blank EEPROM's P0603. With the rail a pressure by engine
+    // speed rather than the pump the ECM drives, P0088 was pending after the light cruise and
+    // P0087 after the full-pedal pull.
     let stored: Vec<String> = s.codes(3).expect("03").into_iter().flat_map(|(_, c)| c).collect();
     assert!(stored.is_empty(), "stored: {stored:?}");
+    let pending: Vec<String> = s.codes(7).expect("07").into_iter().flat_map(|(_, c)| c).collect();
+    assert!(pending.iter().all(|c| c == "P0603"), "pending: {pending:?}");
 }

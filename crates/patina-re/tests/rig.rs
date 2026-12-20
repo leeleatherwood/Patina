@@ -277,8 +277,9 @@ fn every_quantity_a_sensor_may_read_is_one_the_engine_has() {
     let lib = lib();
     let r = Rig::load(&lib, "nissan-ecm-vk56de-armada-2011", None).unwrap();
     let e = patina_re::plant::engine::Engine::detached(r.engine.unwrap(), 700.0, patina_re::sh::sh7058::board::CPU_HZ);
-    // "lambda_post" needs a catalyst named by the sensor, "rail_mpa" a direct-injected engine.
-    for q in patina_re::plant::engine::Engine::QUANTITIES.iter().filter(|q| !["lambda_post", "rail_mpa"].contains(q)) {
+    // "lambda_post" needs a catalyst named by the sensor, "rail_mpa" and "pump_share" a
+    // direct-injected engine.
+    for q in patina_re::plant::engine::Engine::QUANTITIES.iter().filter(|q| !["lambda_post", "rail_mpa", "pump_share"].contains(q)) {
         assert!(e.value(q).is_some(), "{q}");
     }
 }

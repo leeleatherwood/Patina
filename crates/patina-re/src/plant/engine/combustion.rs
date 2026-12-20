@@ -1,4 +1,4 @@
-//! The firmware's injector and spark outputs, and the burns they make.
+//! The firmware's injector, spark and fuel-pump outputs, and the burns they make.
 
 use super::{ChipView, Engine, Firing, by_first};
 
@@ -14,7 +14,7 @@ impl Engine {
         Some((self.spec.tdc + 720.0 * k as f64 / n as f64).rem_euclid(720.0))
     }
 
-    /// Read the firmware's injector and spark outputs since last time.
+    /// Read the firmware's injector, spark and high-pressure pump outputs since last time.
     pub(super) fn read_outputs(&mut self, chip: &(impl ChipView + ?Sized)) {
         let deg_per_cycle = self.rpm * 6.0 / self.cpu_hz;
         let seen = chip.pin_changes(self.pins_read, &mut |cycle, pin, high| {
@@ -25,6 +25,9 @@ impl Engine {
                     let ms = (cycle - o) as f64 * 1000.0 / self.cpu_hz;
                     self.inject(k, ms, cycle);
                 }
+            } else if self.spec.rail.as_ref().is_some_and(|r| r.pump_pin == pin) {
+                let a = (self.angle - (self.at.saturating_sub(cycle)) as f64 * deg_per_cycle).rem_euclid(720.0);
+                self.pump_solenoid(a, high);
             } else if let Some(k) = self.spec.spark.iter().position(|p| p == pin) {
                 if high != self.spec.coil_active_low {
                     self.charging[k] = Some(cycle);

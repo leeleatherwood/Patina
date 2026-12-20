@@ -54,7 +54,7 @@ impl Sensor {
 impl Engine {
     /// The quantities a sensor can read: every name [`Engine::value`] knows, and
     /// "lambda_post" (the gas after a catalyst).
-    pub const QUANTITIES: [&'static str; 23] = [
+    pub const QUANTITIES: [&'static str; 24] = [
         "rpm",
         "maf_gps",
         "throttle",
@@ -77,6 +77,7 @@ impl Engine {
         "port_c",
         "injector_dead_ms",
         "rail_mpa",
+        "pump_share",
         "lambda_post",
     ];
 
@@ -85,8 +86,9 @@ impl Engine {
     /// "fuel_c", "steering_mpa", "battery_a", "map_kpa", "lambda", "evap_kpa") and more of its
     /// state ("air_mg": a cylinder's air at the manifold's pressure now, "film_mg": the port
     /// films together, "load_nm", "port_c", "injector_dead_ms", "evap_purge" / "evap_vent":
-    /// the EVAP valves' openings 0–1, "rail_mpa": a direct injector's rail pressure). None: a
-    /// name it does not know, or "rail_mpa" on an engine without a rail.
+    /// the EVAP valves' openings 0–1, "rail_mpa": a direct injector's rail pressure,
+    /// "pump_share": the share of its last stroke the rail's high-pressure pump delivered).
+    /// None: a name it does not know, or "rail_mpa" / "pump_share" on an engine without a rail.
     pub fn value(&self, name: &str) -> Option<f64> {
         Some(match name {
             "rpm" => self.rpm,
@@ -112,6 +114,7 @@ impl Engine {
             "port_c" => self.port_c(),
             "injector_dead_ms" => self.injector_dead_ms(),
             "rail_mpa" => self.spec.rail.as_ref().map(|_| self.rail_mpa)?,
+            "pump_share" => self.spec.rail.as_ref().map(|_| self.pump_share)?,
             _ => return None,
         })
     }

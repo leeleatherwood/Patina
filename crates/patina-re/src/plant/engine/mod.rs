@@ -23,7 +23,7 @@ mod wheel;
 pub use actuators::{CamPhaser, OutputDrive, PinShare, ThrottleMotor, ValveLift};
 pub use catalyst::Catalyst;
 pub use evap::{Evap, orifice_gps};
-pub use fuel::Rail;
+pub use fuel::{Pump, Rail};
 pub use io::{ChipView, EngineIo, InputId};
 pub use sensors::Sensor;
 pub use spec::{EngineSpec, VolumetricMap};
@@ -229,6 +229,12 @@ pub struct Engine {
     evap_pins: [PinShare; 2],
     /// A direct injector's rail pressure, MPa (`spec.rail`).
     rail_mpa: f64,
+    /// The share of its stroke the high-pressure pump delivered last.
+    pump_share: f64,
+    /// The high-pressure pump's solenoid energized, and the stroke under way's travel left
+    /// when its valve closed (None: still spilling).
+    pump_held: bool,
+    pump_closed: Option<f64>,
     next_log: u64,
 }
 
@@ -266,7 +272,7 @@ impl Engine {
         let spec_sparks = spec.spark.len();
         let controls = Controls { hold_rpm: Some(rpm), ..Controls::default() };
         let plate = spec.throttle_motor.map_or(0.0, |m| m.rest);
-        let rail_mpa = spec.rail.as_ref().map_or(0.0, |r| r.held_mpa(0.0));
+        let rail_mpa = spec.rail.as_ref().map_or(0.0, |r| r.feed_mpa);
         Engine {
             spec,
             rpm,
@@ -305,6 +311,9 @@ impl Engine {
             vent_open: 1.0,
             evap_pins: Default::default(),
             rail_mpa,
+            pump_share: 0.0,
+            pump_held: false,
+            pump_closed: Some(1.0),
             next_log: 0,
         }
     }
@@ -337,7 +346,6 @@ impl Engine {
         self.turn_phasers(&*chip, (until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.move_lift((until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.vent_evap(Some(&*chip), until);
-        self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, duty);
         self.drive_sensors(chip);
         let Some((deg_per_cycle, end)) = self.spin(until) else {
@@ -355,6 +363,7 @@ impl Engine {
             }
             base += 720.0;
         }
+        self.pump_strokes(self.angle, end);
         self.close_valves(until, end);
     }
 
@@ -366,7 +375,6 @@ impl Engine {
         }
         self.move_lift((until - self.at) as f64 / self.cpu_hz * 1000.0);
         self.vent_evap(None::<&dyn ChipView>, until);
-        self.pressurize((until - self.at) as f64 / self.cpu_hz);
         self.breathe(until, None);
         let Some((_, end)) = self.spin(until) else {
             return 0.0;

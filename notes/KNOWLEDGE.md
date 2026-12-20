@@ -1975,6 +1975,39 @@ The TCM (RE7R01B; Jatco JR711E [W]):
 ## 3a. ZF 8HP Gen 1 TCU (Bosch, software 1034420267, Renesas SH7254R)
 
 Source: AllDogs Offroad's `8hp-tcu-open` (github.com/alldogsoffroad, GPL-3.0; read-only here):
+- Its high-pressure fuel pump (2026-12-19) [O, simulator unless marked]:
+  - The pump's solenoid is port A bit 12 (0xFFFFF726, with 0xFFFFF778 bit 15). A timer compare's
+    interrupt (0xD71CE; at once from 0xD717A when 0xFFFE8308 is 1) makes the pin a port output
+    (PACRH 0xFFFFF722 bit 8 cleared, PAIOR 0xFFFFF720 bit 12 set) and drives it high, unless
+    0xFFFE9FEF bit 0 is set. It sets the next compare (0xFFFFF506) 2 × 0xFFFE8F96 less
+    (0xFFFE9F04 × 0xFFFFF4E8) >> 15 counts later; that compare's handler (0xD7328) drives it low.
+    Twice a crank turn, so the pump's cam has four lobes [D].
+  - 0xFFFE8F96 is a table by battery voltage (0xFFFE8158, axis 0x16FB2, routine 0xD7D28): 312
+    in every run. 0xFFFE9F04 is a table (0xFBA4) by 0xFFFE822A and battery voltage, the duty of
+    a PWM whose period is 0xFFFFF4E8 (78) and whose duty register is 0xFFFFF4E2.
+  - The energize angle is 0xFFFE8BF8 (0.1°, copied from 0xFFFE8BFA at 0xD7084), split into crank
+    teeth (÷ 100) and a remainder timed by the tooth period (0xD767A). 0xFFFE8BFA is table
+    0x104A4 by 0xFFFE822A and battery voltage (0xD7CB4), less 10 × cal 0x83EC when 0xFFFEA05C
+    bit 7 is set: 850 at 128, 470 from 1280.
+  - 0xFFFE822A is 0xFFFE8226 / 64, and 0xFFFE8226 is engine speed × about 20.4 (copied with
+    0xFFFE8200-827F by a block copy, 0x22800): 233 at 730 rpm, 820 at 2550, 982 at 3070, the
+    same at full load and in a coast. So the energize angle is set by engine speed and battery
+    voltage only [O]. Read as a rail pressure target (0.25 kPa units) it was mistaken for one
+    (correction: it is engine speed).
+  - The ECM meters the delivery all the same: with the plant's stroke halved it let go of the
+    solenoid about 10° earlier at idle (57° into the plunger's rise instead of 67°) and held the
+    rail at the same 3.1 MPa, the delivery per stroke about 30 mm³ both ways. Where it decides
+    the release is not found: the compare's delay was 562 counts in both runs.
+  - Its sense: unpowered, the pump delivers. With the opposite sense (energized = delivering)
+    the ECM never drove the pin with the rail at the feed pressure, and set P0087 and P0090.
+  - It reads the rail on AN11 into 0xFFFE8038 (0.25 kPa a count, saturating at 0xFFFF:
+    16.38 MPa; 0x55226), filtered into 0xFFFE8034 (0x5535E). Its codes: P0088 record 363, P0087
+    364, P0193 365, P0090 63.
+  - With the plant's pump placed so the pulse begins on a plunger's way down and lets go in its
+    rise (`bdc` 66 [I]), the ECM holds the rail at about 3 MPa at idle, 3.2 at light load, 8-10
+    in a cruise and 12 at full pedal, and low in a coast. The 78 s drive leaves only P0603
+    pending: no P0087, P0088, P0090 or P0193. The coast's λ 0.5-0.6 with the rail at its relief
+    valve (20 MPa) is gone too: the injectors flow by the rail's pressure.
 `docs/spec/NN-*.md` cited as "spec NN §x", `docs/reference/*.md` by name, the root
 `1034420267_*.csv` by name. The unit is a Chrysler/Ram 8HP70 Gen 1 mechatronic. **Every fact in
 this section is graded [W]**: Patina has no 8HP image and has verified none of it. The specs'

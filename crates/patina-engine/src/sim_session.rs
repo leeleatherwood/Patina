@@ -453,6 +453,7 @@ const ENGINE_QUANTITIES: &[&str] = &[
     "fuel_c",
     "steering_mpa",
     "rail_mpa",
+    "pump_share",
 ];
 
 /// A vehicle session's line as the tool shows it: watched values with their name, scale and

@@ -113,14 +113,26 @@ fuel_vapor = [
   [88.0, 1.0, 1.0],
 ]
 
-# The fuel rail: the feed pump's pressure with the engine stopped, the high-pressure pump's
-# by engine speed [I: typical of a gasoline direct injection rail; the 11LS2E commands its pump
-# (ATU8 K–N pulses, 0.6 ms, one a channel a crank turn, are a candidate) and the rail does
-# not follow that command yet]. The ECM reads it on AN11 (the controller's sensors).
+# The fuel rail and its high-pressure pump. The 11LS2E drives the pump's solenoid from its port A
+# bit 12 (the controller's wiring), twice a crank turn, so the cam has four lobes [D]. Unpowered,
+# the pump delivers: with the opposite sense the ECM never energized the solenoid with the rail
+# at the feed pump's pressure, and set P0087 and P0090 [O, simulator, 2026-12-19]. The ECM
+# meters the delivery itself: with the stroke halved it let go of the solenoid about 10° earlier
+# at idle and held the rail at the same 3.1 MPa [O, simulator, 2026-12-19]. Where the lobes sit
+# (`bdc`) is fitted [I] so the ECM's pulse begins on a plunger's way down and lets go in its
+# rise; the ECM's loop then holds the rail at about 3 MPa at idle, 8–10 in a cruise and 12 at
+# full load, with no rail code over a drive. The rest is invented [I]: the feed pump's 0.4 MPa, a
+# relief valve at 20 MPa (its sensor reads to 21), 120 cm³ under pressure at a bulk modulus of
+# 1500 MPa, a 200 mm³ stroke (full load at λ 0.82 takes about 160 mm³ a stroke) and a 2 cm³
+# chamber. The ECM reads the pressure on AN11 (the controller's sensors). It was a pressure by
+# engine speed until 2026-12-19: P0088 in a light cruise, P0087 at full load.
 [sim.rail]
 rated_mpa = 10.0
-by_rpm = [[0.0, 0.4], [200.0, 3.0], [600.0, 4.0], [2000.0, 8.0], [4000.0, 12.0], [6500.0, 15.0]]
-tau_s = 0.3
+feed_mpa = 0.4
+relief_mpa = 20.0
+volume_cc = 120.0
+bulk_mpa = 1500.0
+pump = { lobes = 4, bdc = 66.0, stroke_mm3 = 200.0, dead_cc = 2.0 }
 
 # The crank wheel: 36 positions, two teeth missing at 16–17 and at 34–35 ("36-2-2"), 16 teeth
 # between gaps [O, simulator: the 11LS2E counts the teeth after each gap (0xFFFE8564, counted

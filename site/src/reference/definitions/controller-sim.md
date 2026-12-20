@@ -578,6 +578,7 @@ An EVAP drive (`purge`, `vent`) is an inline table in one of three forms:
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `quantity` | string | yes | What the sensor reads (list below). |
+| `rail` | inline table | no | SH7058: `{ pump_pin = "…" }`, the output that drives the high-pressure fuel pump's solenoid, high while energized: a timer output pin or a bit of the board's `outputs` (`F726.12`). The rail and its pump are the engine's [`[sim.rail]`](engines.md#simrail), which must exist. |
 | `curve` | array of [float, float] | yes | [quantity, volts] points in rising quantity; straight lines between them, held flat beyond the ends. For a `frequency` sensor the second value is hertz. |
 | `channel` | integer | no (default 0) | The A/D channel. |
 | `position` | integer | no | SH7058: the multiplexer position the sensor sits behind on `channel`. |
@@ -589,7 +590,8 @@ Quantities: `rpm`; `maf_gps` (air mass flow, g/s); `throttle` (plate opening 0�
 `intake_c`; `fuel_c`; `steering_mpa` (power steering pressure); `battery_v`; `battery_a`
 (battery current); `lambda`; `lambda_post` (after the catalyst); `evap_kpa` (the EVAP vapour
 space's pressure, kPa absolute); `rail_mpa` (a direct-injection fuel rail's pressure, MPa: the
-engine needs a [`[sim.rail]`](engines.md#simrail)).
+engine needs a [`[sim.rail]`](engines.md#simrail)); `pump_share` (the share of its stroke the
+rail's pump last delivered, 0–1).
 
 ### `[[sim.software]]`
 
@@ -704,10 +706,11 @@ before anything runs. Loading refuses:
 - An `evidence` on a hold, a fault table or a RAM value other than `M`, `O`, `I`, `D` or `W`,
   in any software entry.
 - A sensor `quantity` the engine does not have, a `lambda_post` sensor whose `cylinders`
-  match no catalyst's, and a `rail_mpa` sensor on an engine without a `[sim.rail]`.
+  match no catalyst's, and a `rail_mpa` or `pump_share` sensor or a wiring's `rail` on an
+  engine without a `[sim.rail]`.
 - SH7058: a `pulses` input that is not one of the chip's timer inputs, or a wheel wired to an
-  input the chip does not have; an `injectors` or `spark` pin that is not one of the chip's
-  outputs (`TO1A`…, `TO8A`–`TO8P`, `PULS0`–`PULS7`) or a bit of the board's `outputs`
+  input the chip does not have; an `injectors`, `spark` or `rail` pump pin that is not one of
+  the chip's outputs (`TO1A`…, `TO8A`–`TO8P`, `PULS0`–`PULS7`) or a bit of the board's `outputs`
   registers (`F754.2`).
 - A `wheels` entry naming a wheel the engine does not have; `throttle_motor`, `phasers` or
   `evap` when the engine has no `[sim.throttle_body]`, `[sim.cam_phaser]` or `[sim.evap]`; a

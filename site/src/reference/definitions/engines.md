@@ -199,17 +199,39 @@ Each tooth is a pulse whose rising edge is at its position.
 
 A direct-injection engine's fuel rail. Its injectors spray into the cylinders at the rail's
 pressure, so their flow is `injector_gps` at `rated_mpa` and goes with the square root of the
-pressure. The pressure follows what the pumps hold at the engine's speed, with a lag. A sensor
-reads it as `rail_mpa`. Without this table the injectors flow `injector_gps` always (port
-injection at a constant pressure). `vk56vd` has one.
+pressure. The pressure is the fuel in the rail against its stiffness: each injection takes fuel
+out, each stroke of the high-pressure pump puts some in, and a cm³ moves it by
+`bulk_mpa / volume_cc`. It never falls below the feed pump's pressure nor rises above the relief
+valve's. A sensor reads it as `rail_mpa`. Without this table the injectors flow `injector_gps`
+always (port injection at a constant pressure). `vk56vd` has one.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `rated_mpa` | float | yes | The pressure at which the injectors flow `injector_gps`, MPa. |
-| `by_rpm` | array of `[rpm, MPa]` pairs | yes | The pressure the pumps hold by engine speed, rows rising in rpm. The first row is the engine stopped: the feed pump alone. |
-| `tau_s` | float | yes | How fast the pressure follows, s (a time constant). |
+| `feed_mpa` | float | yes | The feed pump's pressure, MPa: the rail's with the engine stopped. |
+| `relief_mpa` | float | yes | Where the relief valve opens, MPa. |
+| `volume_cc` | float | yes | The fuel under pressure, cm³ (rails, lines and the pump's outlet). |
+| `bulk_mpa` | float | yes | The fuel's bulk modulus, MPa. |
+| `pump` | inline table | yes | The high-pressure pump (below). |
 
-The pressure does not follow the controller's pump command yet.
+The pump is cam-driven with a spill valve, as gasoline direct-injection pumps are. Its plunger
+rides `lobes` lobes on a cam turning at half the crank's speed, rising over the first half of
+each lobe (a cosine lift). Left alone, the valve closes as the plunger starts up and the whole
+stroke goes to the rail. The controller's solenoid, energized, holds the valve open: the rising
+plunger pushes fuel back to the feed, and only the travel left after the solenoid lets go
+reaches the rail. Held through the whole rise, a stroke delivers nothing. Once closed, the
+valve stays closed to the top of the stroke. What a stroke delivers is first squeezed, with the
+chamber's own fuel, from the feed's pressure to the rail's. The solenoid is the controller's
+output its wiring names (`rail` in the controller's [`[sim.wiring]`](controller-sim.md#simwiring)):
+without one, every stroke delivers in full. `pump_share` (a `sim_probe` engine quantity) is the
+share of its stroke the last one delivered.
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `lobes` | integer | yes | Lobes on the pump's cam: strokes in a 720° cycle. |
+| `bdc` | float | yes | The crank angle (the wheels' frame) at which a plunger is at the bottom and starts to rise; the others follow every 720° / `lobes`. |
+| `stroke_mm3` | float | yes | A whole stroke's fuel, mm³. |
+| `dead_cc` | float | yes | The pump chamber's volume with the plunger at the top, cm³. |
 
 ### `[sim.volumetric_map]`
 
@@ -321,7 +343,8 @@ When the simulator builds the engine for a controller (not by `patina defs`):
 - The wiring's `throttle_motor`, `phasers` and `evap` each need the engine's
   `[sim.throttle_body]`, `[sim.cam_phaser]` and `[sim.evap]`. Each phaser's wheel must be
   wired.
-- A sensor reading `rail_mpa` needs the engine's `[sim.rail]`.
+- A sensor reading `rail_mpa` or `pump_share`, and a wiring's `rail`, need the engine's
+  `[sim.rail]`.
 - `[sim.volumetric_map]`: `rpm` and `manifold` rise, and `ve` has one row per `manifold`
   point, each with one value per `rpm` point.
 - On an SH7058 board, every wheel's input is one of the chip's timer inputs.

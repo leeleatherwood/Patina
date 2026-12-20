@@ -437,6 +437,16 @@ fn engine_spec(lib: &Library, engine: &str, wiring: &toml::Table) -> Result<Engi
                 m.extend(v.as_table().cloned().ok_or("wiring.evap: a table")?);
                 t.insert("evap".into(), toml::Value::Table(m));
             }
+            // The pump solenoid's pin; the rail and its pump are the engine's.
+            "rail" => {
+                let mut m = t
+                    .get("rail")
+                    .and_then(|r| r.as_table())
+                    .cloned()
+                    .ok_or_else(|| format!("wiring has a fuel rail but engine '{}' no rail", def.id))?;
+                m.extend(v.as_table().cloned().ok_or("wiring.rail: a table")?);
+                t.insert("rail".into(), toml::Value::Table(m));
+            }
             "throttle_motor" => {
                 let mut m = v.as_table().cloned().ok_or("wiring.throttle_motor: a table")?;
                 let body =
@@ -467,8 +477,8 @@ fn engine_spec(lib: &Library, engine: &str, wiring: &toml::Table) -> Result<Engi
         if s.quantity == "lambda_post" && !spec.catalysts.iter().any(|c| c.cylinders == s.cylinders) {
             return Err(format!("engine '{}' wired: a lambda_post sensor on cylinders {:?}, and no catalyst with those cylinders", def.id, s.cylinders));
         }
-        if s.quantity == "rail_mpa" && spec.rail.is_none() {
-            return Err(format!("engine '{}' wired: a rail_mpa sensor, and the engine has no rail ([sim.rail])", def.id));
+        if ["rail_mpa", "pump_share"].contains(&s.quantity.as_str()) && spec.rail.is_none() {
+            return Err(format!("engine '{}' wired: a {} sensor, and the engine has no rail ([sim.rail])", def.id, s.quantity));
         }
     }
     if let Some(m) = &spec.volumetric_map {
@@ -559,11 +569,12 @@ impl Rig {
         rig.engine = match &s.engine {
             Some(e) => {
                 let spec = engine_spec(lib, e, &s.wiring)?;
-                // The wheels' inputs must be the chip's, and the injector and coil pins its
-                // outputs (a pin it has no such name for would never fire).
+                // The wheels' inputs must be the chip's, and the injector, coil and fuel-pump
+                // pins its outputs (a pin it has no such name for would never fire).
                 Engine::new(spec.clone(), &chip, 0.0, CPU_HZ).map_err(|x| format!("{}: {x}", c.id))?;
                 let pins = chip.output_pins(&rig.board.outputs);
-                if let Some(p) = spec.injectors.iter().chain(&spec.spark).find(|p| !pins.contains(p)) {
+                let pump = spec.rail.iter().map(|r| &r.pump_pin).filter(|p| !p.is_empty());
+                if let Some(p) = spec.injectors.iter().chain(&spec.spark).chain(pump).find(|p| !pins.contains(p)) {
                     return Err(format!("{}: [sim.wiring] output pin '{p}': no such output on the SH7058 or the board's output registers", c.id));
                 }
                 Some(spec)

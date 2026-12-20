@@ -476,6 +476,41 @@ The result [O, emulated], one 78 s run from `sim_open`:
 `crates/patina-virtual/tests/qx56.rs` checks the drive: it never stalls, reaches 7th and
 110 km/h, stops and idles, and stores no code.
 
+### 15. Its fuel pump: the rail on the ECM's own command (2026-12-19)
+
+The plant's rail was a pressure by engine speed [I], and the ECM wanted something else: P0088
+after the gentle drive, P0087 after full pedal. The rail is now a volume balance: injections
+take fuel out, strokes of a cam-driven spill-valve pump put it in. The pump's solenoid comes
+from the ECM.
+
+- **Which output.** `sim_probe` `pins` and `writes` on the ports found port A bit 12 switching
+  twice a crank turn from two timer interrupts (0xD71CE drives it high, 0xD7328 low). It went
+  into the board's `outputs` as pin `F726.12`, and the wiring's new `rail` key ties it to the
+  pump. Twice a crank turn means four lobes on the pump's cam [D].
+- **Which sense.** Taken first as "energized = delivering", the rail sat at the feed pump's
+  0.4 MPa: the ECM never drove the pin, and set P0087 and P0090. So unpowered, the pump
+  delivers, and the solenoid holds the spill valve open [O].
+- **What it commands.** `trace_variable` and `watch` took apart the two edges. The energize
+  angle is a table by a value that turned out to be engine speed, and battery voltage. The time
+  to the let-go is a table by battery voltage less a PWM share. The value it looks the angle up
+  by (0xFFFE822A) had first been read as a pressure target; watched beside `rpm` over a drive
+  it is engine speed × a constant, at full load and in a coast alike (correction in the
+  knowledge log).
+- **It closes the loop anyway.** With the plant's stroke halved, the ECM let go of the
+  solenoid about 10° earlier and held its idle rail at the same 3.1 MPa. Where it decides that
+  is not found. The fits before showed the same thing from the other side: with the plunger's
+  rise placed where the ECM's pulse could not span it (`bdc` 118–121 [I]), the ECM's let-go
+  had too little range, the rail ran away to the relief valve after the start or a lift-off,
+  and P0088, P0090 and P0193 followed.
+- **The fit.** With the rise placed so the pulse begins on a plunger's way down and lets go in
+  its rise (`bdc` 66 [I]), the ECM holds the rail at about 3 MPa at idle, 3.2 at light load,
+  8–10 in a cruise and 12 at full pedal, and low in a coast. Stroke (200 mm³), rail volume
+  (120 cm³) and the rest are invented [I].
+
+The 78 s drive again [O, emulated]: no stored code, and only P0603 pending; no P0087, P0088,
+P0090 or P0193. With the rail no longer at 20 MPa in the coast, its λ there is about 1.0
+instead of 0.5–0.6. `qx56.rs` now checks the pending codes too.
+
 ## Scripts, and what became of them
 
 Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
@@ -524,3 +559,6 @@ Kept in `scripts/`; run with `python -X utf8 -I scripts/NAME.py FILE...`.
   engine's intake valve lift, commanded over the bus (step 13).
 - The engine model's burns carry the injector pulses that made their fuel (`pulses_ms`),
   shown by `sim_probe` `burns: each` (step 14).
+- The engine model's fuel rail is a volume balance with a cam-driven spill-valve pump
+  (`[sim.rail]` `pump`), its solenoid wired to a controller output (`[sim.wiring]` `rail`);
+  `pump_share` shows what each stroke delivered (step 15).

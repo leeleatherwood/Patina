@@ -114,6 +114,15 @@ key = [0xffff_f75e, 0x10]
 # after-run (0x2956A), after which the firmware pulses port L bit 5 until the key is turned on
 # again [O].
 power_hold = [0xffff_f75e, 0x40]
+# Port A bit 12 (0xFFFFF726) drives the high-pressure fuel pump's solenoid [O, simulator,
+# 2026-12-19]: a timer compare's interrupt (handler 0xD71CE, or at once from 0xD717A) switches
+# the pin to a port output (PACRH 0xFFFFF722 bit 8 cleared, PAIOR 0xFFFFF720 bit 12 set), drives
+# it high with 0xFFFFF778 bit 15, and sets the next compare (0xFFFFF506) a time later, from
+# 0xFFFE8F96 (by battery voltage) less a share of a PWM period (0xFFFE9F04); that compare's
+# handler (0xD7328) drives both low. Twice a crank turn, energized from an angle the ECM sets
+# by engine speed and battery voltage (0xFFFE8BF8: table 0x104A4 at 0xD7CB4). Logged as pin
+# `F726.12` (the wiring's `rail`).
+outputs = [[0xffff_f726, 0x1000]]
 
 # Analog multiplexers sharing one select, port bits 15–13 of 0xFFFFF74E, as on the 9GC4B's
 # board, but in front of other inputs [O, simulator, 2026-12-19]: the routine that steps the
@@ -269,6 +278,9 @@ phasers = { intake_cam_bank1 = [0xffff_f592, 0xffff_f58a], intake_cam_bank2 = [0
 # written at 0x42D7E from 0xFFFF4906 bit 2), high (driven, valve closed) only while a leak
 # test holds the system sealed: 529.6–550.0 s in a test drive [O, simulator].
 evap = { purge = { pin = "TO3B" }, vent = { register = 0xffff_f754, mask = 0x4 } }
+# The high-pressure fuel pump's solenoid: port A bit 12, high while energized (the board's
+# `outputs`) [O]. The pump is the engine's `[sim.rail]`.
+rail = { pump_pin = "F726.12" }
 
 # Sensors: this board's own, found by sweeping each A/D input (each position of the
 # multiplexers on the inputs behind them) with map_analog_inputs and asking the ECM for its
